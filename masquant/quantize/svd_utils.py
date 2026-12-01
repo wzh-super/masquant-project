@@ -26,6 +26,9 @@ import functools
 from custom_dataset import prepare_dataset, prepare_dataset_before_quant
 from quantize.quantizer import UniformAffineQuantizer
 
+# cuSOLVER's default Jacobi SVD stalls on rank-deficient Gram matrices. QR-based gesvd gives the same factors.
+SVD_DRIVER = "gesvd"
+
 def trans_scales(scales, down_shape, model_type):
     # 将omniquant的三模态scale文件格式，转换为smoothquant的单独scale文件格式
     text_scales = {}
@@ -167,7 +170,7 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
             #     scaling_diag_matrix = torch.linalg.cholesky(raw_scaling_diag_matrix)
             #     eigenvalues = None
             #     del eigenvalues
-            u, s, vh = torch.linalg.svd(raw_scaling_diag_matrix, full_matrices=False)
+            u, s, vh = torch.linalg.svd(raw_scaling_diag_matrix, full_matrices=False, driver=SVD_DRIVER)
             s_sqrt = s.sqrt()
             white_matrix[name] = (u * s_sqrt).T.cpu() #右乘，需要转置一下
             print("gen whtie matrix: ", name, white_matrix[name].shape)
@@ -180,14 +183,14 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
 def _svd(white_matrix, wo_eq):
     wo_eq = wo_eq.to(torch.float64)
     if white_matrix is None:
-        return torch.linalg.svd(wo_eq, full_matrices=False)
+        return torch.linalg.svd(wo_eq, full_matrices=False, driver=SVD_DRIVER)
     else:
         mat = torch.matmul(white_matrix, wo_eq) #左乘白化矩阵
         if torch.isnan(mat).any():
             print("Warning: svd input matrix contains NaN!")
         elif torch.isinf(mat).any():
             print("Warning: svd input matrix contains Inf!")
-        return torch.linalg.svd(mat, full_matrices=False)
+        return torch.linalg.svd(mat, full_matrices=False, driver=SVD_DRIVER)
 
 def _low_rank(u, sigma, v, T, rank, dtype):
     if rank <= 1: #此时输入的是一个rank比例
@@ -269,7 +272,7 @@ def modality_err_low_rank_decomposition(model, text_scales, multimodal_scales, w
             print(f"[{name}] Effective Rank: {erank_ratio}")
 
             if rank_rows is not None:
-                raw_sigma = torch.linalg.svdvals(modality_err.double()) if T is not None else sigma
+                raw_sigma = torch.linalg.svdvals(modality_err.double(), driver=SVD_DRIVER) if T is not None else sigma
                 before, _, _ = get_effectivate_rank(raw_sigma, modality_err)
                 rank_rows.append((name, modality, min_dim, before.item(), effective_rank.item()))
 
