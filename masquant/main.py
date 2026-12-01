@@ -553,6 +553,9 @@ def main_entry(args=None):
     for modality in ("text", "vision", "audio"):
         parser.add_argument(f"--lambda-{modality}", type=float, default=1.0)
     parser.add_argument("--parameters-out", type=Path)
+    parser.add_argument("--scale-search", choices=("awq", "mbq"))
+    parser.add_argument("--baseline-scales", type=Path, help="Named AWQ/MBQ scales to write during search or apply during evaluation")
+    parser.add_argument("--write-mbq-gradients", type=Path)
     parser.add_argument("--grad_info_path", default="")    
     parser.add_argument("--eval_omni_task", action="store_true")
     parser.add_argument(
@@ -666,6 +669,18 @@ def main_entry(args=None):
         "n_bits": 16,
         "metric": "fix0to1",
     }
+
+    if args.scale_search or args.write_mbq_gradients:
+        from quantize.baseline_search import calibrate
+        if args.scale_search and not args.baseline_scales:
+            parser.error("--scale-search requires --baseline-scales")
+        if args.scale_search == "mbq" and grad_info is None:
+            parser.error("MBQ search requires --grad_info_path")
+        calibrate(llm.model, args, grad_info)
+        return
+    if args.baseline_scales:
+        from quantize.baseline_search import apply_scales
+        apply_scales(llm.model, args.baseline_scales)
 
     if args.multigpu:
         gpu_id = get_lowest_occupied_gpu(wait_memory=5000)

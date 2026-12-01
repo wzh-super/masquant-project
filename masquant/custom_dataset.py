@@ -3,14 +3,16 @@ from typing import Dict
 from experiment_data import DATA_ROOT, SYSTEM, read_rows, resolve_media, sharegpt_rows
 
 
-def prepare_dataset(n_sample: int = 8, data_type: str = 'text-vision', data_root=DATA_ROOT):
+def prepare_dataset(n_sample: int = 8, data_type: str = 'text-vision', data_root=DATA_ROOT, with_captions=False):
+    if with_captions and data_type not in ("text-vision", "vision-only"):
+        raise ValueError("Supervised VL calibration requires the ShareGPT4V captions")
     if data_type == "text-only":
         from datasets import load_dataset
         rows = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split=f"train[:{n_sample}]")
         return [[{"role": "system", "content": [{"type": "text", "text": SYSTEM}]},
                  {"role": "user", "content": [{"type": "text", "text": row["text"]}]}] for row in rows]
     if data_type in ("text-vision", "vision-only"):
-        rows = islice(sharegpt_rows(), n_sample)
+        rows = islice(sharegpt_rows(with_captions), n_sample)
     else:
         files = {"audio-only": "libri_test_other", "text-audio": "libri_test_other",
                  "text-audio-vision": "omnibench", "mas_mix_dataset": "mas_mix_dataset",
@@ -62,7 +64,7 @@ def prepare_dataset_before_quant(processor, calibration_dataset, batch_size: int
                 traceback.print_exc()
                 continue
         else:
-            text = processor.apply_chat_template(batch, tokenize=False, add_generation_prompt=True)
+            text = processor.apply_chat_template(batch, tokenize=False, add_generation_prompt=batch[0][-1]["role"] != "assistant")
             if is_qwen_vl == False:
                 audios, images, videos = process_mm_info(batch, use_audio_in_video=False)
                 inputs = processor(text=text, images=images, videos=videos, audio=audios, padding=True, return_tensors="pt")

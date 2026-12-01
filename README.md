@@ -1,6 +1,6 @@
 # MASQuant reproduction on Slurm
 
-Run activation calibration, modality-aware smoothing (MAS), cross-modal compensation (CMC), and evaluation through one job script. It supports Qwen2.5-VL-3B/7B-Instruct and Qwen2.5-Omni-3B/7B at W4A16, W8A8, W4A8 and W4A6. On Omni, quantization replaces projections in the Thinker **language decoder**. The vision and audio encoders retain their loaded weights. Accuracy experiments use PyTorch fake quantization. GPU execution and numerical agreement with the paper await cluster validation. [Paper](https://arxiv.org/abs/2603.04800) · [upstream source](https://github.com/alibaba/EfficientAI/tree/3d32ae4)
+Run AWQ, MBQ, RTN, SmoothQuant, modality-aware smoothing (MAS) and cross-modal compensation (CMC) through one calibration and evaluation launcher. It supports Qwen2.5-VL-3B/7B-Instruct and Qwen2.5-Omni-3B/7B at W4A16, W8A8, W4A8 and W4A6. On Omni, quantization replaces projections in the Thinker **language decoder**. The vision and audio encoders retain their loaded weights. Accuracy experiments use PyTorch fake quantization. GPU execution and numerical agreement with the paper await cluster validation. [Paper](https://arxiv.org/abs/2603.04800) · [upstream source](https://github.com/alibaba/EfficientAI/tree/3d32ae4)
 
 ## Environment
 
@@ -53,7 +53,7 @@ tar -xzf "$MASQUANT_DATA_ROOT/test-other.tar.gz" -C "$MASQUANT_DATA_ROOT"
 
 The builder writes portable media paths under `jsonls/` and extracts embedded media under `media/` relative to the data root. Use `--only sharegpt|libri_test_other|omnibench|wenetspeech_test_net|mas_mix_dataset` to rebuild one manifest. The mixed manifest needs the first three source manifests. It interleaves one ShareGPT image/text, one LibriSpeech audio/text and one OmniBench image/audio/text prompt per round until the shortest stream ends. This is a reconstruction of the release's “balanced mixed dataset”. The release supplies neither its rows nor its exact proportions.
 
-VL calibration uses the **first N** shipped ShareGPT rows, the last human turn with the image marker and newlines removed, and the named COCO image. It omits the assistant caption. Omni calibration uses the first N OmniBench prompts by default. The release selects prefixes without shuffling. Its OmniBench calibration therefore overlaps the full evaluation and the first 32 SQNR inputs. We retain that protocol and use only prompt content during calibration. The original evaluation prompts, subsets and ASR normalization were unpublished.
+VL calibration uses the **first N** shipped ShareGPT rows, the last human turn with the image marker and newlines removed, and the named COCO image. VL MBQ includes the GPT caption from that row for gradient supervision and the caption-token reconstruction loss. Other methods use the user prompt. Omni calibration uses the first N OmniBench prompts by default. The release selects prefixes without shuffling. Its OmniBench calibration therefore overlaps the full evaluation and the first 32 SQNR inputs. Omni calibration reads only prompt content, including when regenerating MBQ gradients. The original evaluation prompts, subsets and ASR normalization were unpublished.
 
 ### Hugging Face cache for evaluation
 
@@ -93,6 +93,15 @@ SMOKE=1 bash scripts/job.sh submit all Qwen2.5-VL-3B-Instruct W4A8 cmc mmmu_val,
 SMOKE=1 bash scripts/job.sh submit all Qwen2.5-Omni-3B W4A8 cmc mmmu_val,libri_test_other,wenetspeech_test_net,omnibench,ppl,sqnr
 ```
 
+For the new baselines, submit these four smoke jobs. Each searches on two examples and runs one paper metric. VL MBQ also generates caption gradients. Omni MBQ loads the released 3B gradients. Look for `awq-scales.pt` or `mbq-scales.pt` under the bit configuration, then `lmms_results.json` (VL) or `omnibench.json` (Omni) in the evaluation output.
+
+```bash
+SMOKE=1 bash scripts/job.sh submit all Qwen2.5-VL-3B-Instruct W4A16 awq mmmu_val
+SMOKE=1 bash scripts/job.sh submit all Qwen2.5-VL-3B-Instruct W4A8 mbq mmmu_val
+SMOKE=1 bash scripts/job.sh submit all Qwen2.5-Omni-3B W4A16 awq omnibench
+SMOKE=1 bash scripts/job.sh submit all Qwen2.5-Omni-3B W4A8 mbq omnibench
+```
+
 The default request is one A100 on GPU80G, one task, and 16 CPUs. The `submit` command requests one hour with `SMOKE=1` and five days otherwise. Set `TIME` to override either limit, up to `5-00:00:00`. Jobs set `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1` and `HF_DATASETS_OFFLINE=1`. The script invokes the configured absolute Python path directly. For another allocation use, for example, `PARTITION=GPU40G GPUS=1 bash scripts/job.sh submit eval Qwen2.5-VL-3B-Instruct W4A8 rtn ppl`. The submit mode calculates 16 CPUs per GPU for N=1–4. The paper pipeline runs one model process on one device. Extra allocated GPUs do not shard its calibration or SVD. Use GPU80G first for SQNR, which keeps a floating reference as well as the quantized model.
 
 ## Stages and controls
@@ -104,11 +113,13 @@ bash scripts/job.sh submit STAGE MODEL BITS METHOD [COMMA_SEPARATED_TASKS]
 | Stage | Inputs and outputs |
 |---|---|
 | `scales` | Collect per-channel maxima by modality using `generate_act_scale_shift.py`. |
+| `gen_grad` | Generate MBQ gradient statistics from the selected calibration rows. Write `mbq-gradients.pt` under the model, dataset, sample count and attention directory. |
+| `search` | Search AWQ or MBQ scales and write `<bits>/<method>-scales.pt`. MBQ reads gradient statistics. |
 | `mas` | Load activation maxima and fit `mas_parameters.pth` with `main.py`. `METHOD=uniform` shares a smoothing vector across modalities. |
 | `cmc` | Read split MAS parameters. `infer_mas.py` and `quantize/svd_utils.py` collect the Gram matrices, compute whitening and factor the modality residual. Persist whitening, adapters and per-projection effective ranks. |
 | `eval` | Evaluate the named method. CMC reuses adapters when available and builds them from MAS parameters on first use. |
 | `dominance` | Use existing activation scales or collect them. Write channel shares and pairwise range ratios. |
-| `all` | Run each prerequisite and the selected evaluations in order. RTN and dense evaluate directly. SmoothQuant collects scales. MAS and uniform fit scales. CMC runs all four stages. |
+| `all` | Run each prerequisite and the selected evaluations in order. RTN and dense evaluate directly. SmoothQuant collects scales. MAS and uniform fit scales. CMC runs all four stages. AWQ searches then evaluates. MBQ first loads or generates gradients. |
 
 `NSAMPLES=128`, `EPOCHS=2`, `RANK_RATIO=0.1`, `LAMBDA_TEXT=1`, `LAMBDA_VISION=1`, `LAMBDA_AUDIO=1` are the course defaults. Set `MODALITY_LOSS=paper` to train with Eq. 13. The paper does not identify one rank for every table row. Upstream examples also use 0.2 (VL) and 1.0 (Omni). The release floors positive ranks at 32. W4A16 uses asymmetric weight groups of 128. The other configurations use symmetric per-output-channel weights and per-token activation quantization. MAS and CMC use BF16 storage. Dense uses FP16.
 
@@ -125,7 +136,14 @@ V=Qwen2.5-VL-3B-Instruct
 O=Qwen2.5-Omni-3B
 bits=(W4A16 W8A8 W4A8 W4A6)
 job() { bash scripts/job.sh submit "$@"; }
+baseline_rows() {
+    for m in "$@"; do
+        job all "$m" W4A16 awq
+        for b in "${bits[@]}"; do job all "$m" "$b" mbq; done
+    done
+}
 bench() {
+    baseline_rows "$@"
     for m in "$@"; do
         job all "$m" W4A8 dense
         for b in "${bits[@]}"; do
@@ -133,6 +151,13 @@ bench() {
         done
     done
 }
+```
+
+To submit just the AWQ and MBQ rows, run one command per table.
+
+```bash
+baseline_rows Qwen2.5-VL-{3,7}B-Instruct  # Table 1
+baseline_rows Qwen2.5-Omni-{3,7}B         # Table 2
 ```
 
 | Paper item | Command or derivation | Measurement |
@@ -147,7 +172,7 @@ bench() {
 | Figure 3, architecture | `job all "$V" W4A8 cmc ppl` | Runs the illustrated MAS/CMC workflow. The decoder path is in `quantize/int_linear.py`. |
 | Figure 4, dominance and range ratios | `for m in "$O" "$V"; do job dominance "$m" W4A8; done` | `data_analysis/dominance.py` exports modality shares and channel ratios. Ties split a channel's contribution equally. |
 | Figure 5, effective rank | `for m in "$V" "$O"; do job all "$m" W4A8 cmc sqnr; done` | `ranks.csv` contains entropy-based effective ranks before and after whitening for each compensated projection and modality. Normalize by the recorded minimum matrix dimension. |
-| Figure 6, SQNR versus rank | `for r in 0 0.02 0.04 0.08 0.1 0.2 0.4 0.6 0.8 1; do for w in no-white text-audio-vision; do RANK_RATIO=$r WHITENING=$w job all "$O" W4A6 cmc sqnr; done; done; job all "$O" W4A6 mas sqnr` | `rank_sqnr.csv` gives one point per CMC job. Use the final decoder-layer mean SQNR. The final MAS job supplies the independent-scales reference. The MBQ reference requires an external implementation. |
+| Figure 6, SQNR versus rank | `for r in 0 0.02 0.04 0.08 0.1 0.2 0.4 0.6 0.8 1; do for w in no-white text-audio-vision; do RANK_RATIO=$r WHITENING=$w job all "$O" W4A6 cmc sqnr; done; done; job all "$O" W4A6 mas sqnr` | `rank_sqnr.csv` gives one point per CMC job. Use the final decoder-layer mean SQNR. The final MAS job supplies the independent-scales reference. Use `job all "$O" W4A6 mbq sqnr` for the MBQ reference. |
 | Table 6, analytical decode cost | Evaluate the paper's expressions for hidden size `d`, rank `r`, and `m` extra modalities. Text base gives computation `d` and extra memory `0`. Another base gives `d+2*r*d` and `2*m*r*d`. | The text decode path skips the low-rank products for a single generated token. |
 | Table 7, RTX 4090 fused W4A4 latency | Requires the authors' fused kernel and RTX 4090 benchmark. This release contains the fake-quantized PyTorch projections. | Phase 1 supplies accuracy and reconstruction measurements. The published kernel speedup cannot be measured with this release. |
 
@@ -170,7 +195,16 @@ done
 
 Use one sweep per input selection when collecting curve points. The upstream helpers also accept paths directly. `show_act_scale.py SCALES` summarizes tensor ranges, `show_grid_info.py GRAD_FILE` inspects the supplied Omni gradient dictionaries, and `show_sqnr_diff.py CSV1 CSV2` compares last columns. These utilities live in `masquant/data_analysis/`.
 
-## Changes from upstream and interpretation
+## Changes from upstream MBQ
+
+- Both baselines use the imported Qwen projection groups, the 20-point channel-scale grid and the upstream scale-folding functions. Search scores attention, the gated MLP and its down projection on each calibration row with its own attention mask and rotary embeddings. The four paper models use grouped-query attention, so the upstream shape rule skips the attention output scale. [Imported MBQ source](mbq/qmllm/methods/mbq/quantize/auto_scale.py)
+- AWQ minimizes squared reconstruction error over all prompt tokens. MBQ minimizes absolute error weighted by each modality’s gradient relative to text. Each ratio has the upstream cross-layer median as its lower bound. Omni adds audio to both the loss and the gradient statistics. The Qwen configs disable distorted inputs, few-shot packing and Pile-val interleaving. The first N framework rows are used directly. No Pile-val download is needed. [Upstream Qwen configs](mbq/configs/qwen2_vl/MBQ_search) · [MBQ paper](https://arxiv.org/abs/2412.19509)
+- VL MBQ supervises the final assistant turn of the staged ShareGPT4V conversation. Omni MBQ reads the shipped 3B or 7B gradient dictionary and applies its layer ratio to both attention and MLP. Optional `gen_grad` uses the same gradient hooks on either family and writes separate attention-output and MLP-output statistics. On Omni, non-media prompt tokens supply the text targets. Benchmark answers are excluded. The imported `gen_grad.py` was empty. The upstream hook and median rule are in [pre_quant.py](mbq/qmllm/methods/mbq/quantize/pre_quant.py).
+- To reuse a gradient file, set `MBQ_GRADIENTS` to its absolute path for `search` or `all`. For example, after a full Omni `gen_grad` job with a fixed `RUN_ID`, use `MBQ_GRADIENTS="$MASQUANT_OUTPUT_ROOT/$RUN_ID/$O/text-audio-vision-n128-sdpa/mbq-gradients.pt"`. Set a new run ID when changing gradient sources. The original Omni files do not record their calibration row IDs.
+- Search quantizes the scaled weight and inversely scaled input with the framework’s configured quantizers. Evaluation folds every named scale, including the up-to-down projection scale, into the dense language decoder before the standard zero-epoch fake-quant evaluation. The MASQuant release’s positional converter replaces the down-projection scale with ones. [Scale search and loading](masquant/quantize/baseline_search.py)
+- **These baselines need no extra pip packages.** The launcher imports the vendored search directly. The existing environment supplies PyTorch, transformers 4.52.0, Accelerate and tqdm. The existing evaluation pipeline uses lmms-eval 0.4.0. Skip the upstream MBQ requirements installer and the LLaVA-NeXT and lmms-eval submodules.
+
+## Changes from upstream MASQuant and interpretation
 
 - Replaced private paths, missing JSONL inputs, a nonexistent VL inference script, unsupported `--modalities`, and fixed GPU IDs. The numbered examples now call the shared launcher.
 - Fixed the VL calibration processor and nested prompt list, dense VL SDPA projection calls, multi-image handling, and attention selection in both the model loader and the replaced quantized decoder. The Omni benchmark adapter now uses the loaded quantized Thinker.
@@ -178,4 +212,4 @@ Use one sweep per input selection when collecting curve points. The upstream hel
 - `--modality-loss release` (default) pools masked errors with the upstream weights. `--modality-loss paper` implements Eq. 13 by summing the lambda-weighted mean errors of present modalities.
 - Added generation scoring behind `--eval_omni_task`. `scripts/score_omni.py` computes corpus edit distance divided by total reference words. English uses normalized whitespace tokens. Mandarin uses jieba 0.42.1 with HMM disabled for word segmentation. OmniBench expects a leading option letter. These prompt and scoring choices affect comparison to the paper.
 - Fixed limited-PPL normalization, an extra zero SQNR column, tuple indexing of hidden states, truncated Omni visual answers and lmms-eval CLI context. CMC handles singular calibration matrices with a pseudoinverse. Its adapter files retain inference precision. Effective ranks and sweep points are machine-readable.
-- AWQ and MBQ have no end-to-end baseline in this release. The MBQ scale-format converter and two Omni gradient files do not implement the MBQ search. MiniCPM-V-2.6 remains an upstream experimental path with placeholder vision-token handling. Its metrics are outside this Qwen run matrix.
+- MiniCPM-V-2.6 remains an upstream experimental path with placeholder vision-token handling. Its metrics are outside this Qwen run matrix.

@@ -18,13 +18,17 @@ def add_runtime_args(parser):
                         default=os.getenv("MASQUANT_ATTN", "sdpa"))
 
 
-def sharegpt_rows():
+def sharegpt_rows(with_captions=False):
     for row in json.loads(SHAREGPT.read_text()):
         question = next(x["value"] for x in reversed(row["conversations"]) if x["from"] == "human")
-        yield {"id": row["id"], "prompt": [{"role": "user", "content": [
+        prompt = [{"role": "user", "content": [
             {"type": "image", "image": row["image"]},
             {"type": "text", "text": question.replace("<image>", "").replace("\n", "")},
-        ]}]}
+        ]}]
+        if with_captions:
+            caption = next(x["value"] for x in reversed(row["conversations"]) if x["from"] == "gpt")
+            prompt.append({"role": "assistant", "content": [{"type": "text", "text": caption}]})
+        yield {"id": row["id"], "prompt": prompt}
 
 
 def resolve_media(prompt, root):
