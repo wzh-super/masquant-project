@@ -40,7 +40,7 @@ unzip -nq "$MASQUANT_DATA_ROOT/train2017.zip" -d "$MASQUANT_DATA_ROOT/coco"
 curl -fL --retry 3 -C - -o "$MASQUANT_DATA_ROOT/test-other.tar.gz" https://www.openslr.org/resources/12/test-other.tar.gz
 tar -xzf "$MASQUANT_DATA_ROOT/test-other.tar.gz" -C "$MASQUANT_DATA_ROOT"
 "$hf" download --repo-type dataset m-a-p/OmniBench --include 'data/train-*.parquet' --local-dir "$MASQUANT_DATA_ROOT/OmniBench"
-"$hf" download --repo-type dataset zxsddcs/wenetspeech_S --include 'TEST_NET/test-net-*.parquet' --local-dir "$MASQUANT_DATA_ROOT/WenetSpeech"
+"$hf" download --repo-type dataset TwinkStart/WenetSpeech --include 'data/test_net-*.parquet' --local-dir "$MASQUANT_DATA_ROOT/WenetSpeech"
 "$MASQUANT_PYTHON" masquant/prepare_data.py
 ```
 
@@ -49,7 +49,7 @@ tar -xzf "$MASQUANT_DATA_ROOT/test-other.tar.gz" -C "$MASQUANT_DATA_ROOT"
 | [COCO 2017](https://cocodataset.org/#download) and [ShareGPT4V](https://huggingface.co/datasets/Lin-Chen/ShareGPT4V) | Extract `coco/train2017/*.jpg`. Use the **shipped** `masquant/dataset/sharegpt4v_instruct_gpt4-vision_cap100k_filtered_coco_image.json`. Its 50,027 rows determine the image and prompt order. COCO annotations and a separate HF ShareGPT download are unnecessary. |
 | [LibriSpeech](https://www.openslr.org/12/) | Official `test-other.tar.gz`. Read each `LibriSpeech/test-other/<speaker>/<chapter>/*.trans.txt` and matching utterance `.flac`. Sort transcript paths and preserve line order. |
 | [OmniBench](https://huggingface.co/datasets/m-a-p/OmniBench) | HF `m-a-p/OmniBench`, config `default`, split `train` (the published benchmark). Read all three `data/train-0000{0,1,2}-of-00003.parquet` shards. Use embedded audio and image bytes, question, options, answer and index. |
-| [WenetSpeech TEST_NET](https://huggingface.co/datasets/zxsddcs/wenetspeech_S/tree/main/TEST_NET) | Segmented Mandarin test-net audio and references from `zxsddcs/wenetspeech_S`, files `TEST_NET/test-net-0000000{0,1,2}.parquet`. Only this directory is consumed. |
+| [WenetSpeech TEST_NET](https://huggingface.co/datasets/TwinkStart/WenetSpeech) | Segmented Mandarin test-net audio (Opus) and references from `TwinkStart/WenetSpeech` (revision `ec930f77`, the UltraEval-Audio redistribution), files `data/test_net-0000{0,1}-of-00002.parquet`, 24,774 utterances as in the official TEST_NET. The official WenetSpeech release is license-gated. |
 
 The builder writes portable media paths under `jsonls/` and extracts embedded media under `media/` relative to the data root. Use `--only sharegpt|libri_test_other|omnibench|wenetspeech_test_net|mas_mix_dataset` to rebuild one manifest. The mixed manifest needs the first three source manifests. It interleaves one ShareGPT image/text, one LibriSpeech audio/text and one OmniBench image/audio/text prompt per round until the shortest stream ends. This is a reconstruction of the release's “balanced mixed dataset”. The release supplies neither its rows nor its exact proportions.
 
@@ -207,10 +207,12 @@ Use one sweep per input selection when collecting curve points. The upstream hel
 ## Changes from upstream MASQuant and interpretation
 
 - Raised the pinned transformers from 4.52.0 to the 4.52.4 patch release. In 4.52.0 `from_pretrained` overwrites `device_map` with `None` when no tensor-parallel plan is given, so `device_map='auto'` silently loads every model on the CPU.
+- CMC SVDs use the cuSOLVER `gesvd` driver. The default Jacobi driver stalls on the rank-deficient covariances from small calibration sets (7B CMC 33 min → 17 min at two samples). The factorization is the same; effective ranks and PPL matched the default driver within run-to-run noise.
 - Replaced private paths, missing JSONL inputs, a nonexistent VL inference script, unsupported `--modalities`, and fixed GPU IDs. The numbered examples now call the shared launcher.
 - Fixed the VL calibration processor and nested prompt list, dense VL SDPA projection calls, multi-image handling, and attention selection in both the model loader and the replaced quantized decoder. The Omni benchmark adapter now uses the loaded quantized Thinker.
 - Fixed a baseline ambiguity. RTN uses `main.py --mode train --epochs 0`, merged scales initialized to one, and no activation file. SmoothQuant adds `--act-scales` with merged scales, zero epochs, no resume and no LET optimization. Upstream silently ignored that file without `--let`. MAS uses split scales and the `--let` parameter fit. Uniform uses the same optimizer with a shared scale.
 - `--modality-loss release` (default) pools masked errors with the upstream weights. `--modality-loss paper` implements Eq. 13 by summing the lambda-weighted mean errors of present modalities.
+- LibriSpeech and WenetSpeech prompts use the Qwen2.5-Omni speech-recognition system prompt "You are a speech recognition model." with "Transcribe the English audio into text without any punctuation marks." or "请将这段中文语音转换为纯文本，去掉标点符号。" With the virtual-human system prompt the dense model chats about the audio instead of transcribing it. The mixed calibration manifest inherits the LibriSpeech prompt.
 - Added generation scoring behind `--eval_omni_task`. `scripts/score_omni.py` computes corpus edit distance divided by total reference words. English uses normalized whitespace tokens. Mandarin uses jieba 0.42.1 with HMM disabled for word segmentation. OmniBench expects a leading option letter. These prompt and scoring choices affect comparison to the paper.
 - Fixed limited-PPL normalization, an extra zero SQNR column, tuple indexing of hidden states, truncated Omni visual answers and lmms-eval CLI context. CMC handles singular calibration matrices with a pseudoinverse. Its adapter files retain inference precision. Effective ranks and sweep points are machine-readable.
 - MiniCPM-V-2.6 remains an upstream experimental path with placeholder vision-token handling. Its metrics are outside this Qwen run matrix.

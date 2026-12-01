@@ -7,10 +7,14 @@ from tempfile import NamedTemporaryFile
 
 from experiment_data import DATA_ROOT, SYSTEM, read_rows, sharegpt_rows
 
+# English ASR prompts follow the Qwen2.5-Omni speech-recognition cookbook (QwenLM/Qwen2.5-Omni issue #79).
+# The Mandarin prompt is the Chinese counterpart commonly used with Qwen2.5-Omni.
+ASR_SYSTEM = "You are a speech recognition model."
 
-def example(uid, content, reference):
+
+def example(uid, content, reference, system=SYSTEM):
     return {"id": str(uid), "reference": reference, "prompt": [
-        {"role": "system", "content": [{"type": "text", "text": SYSTEM}]},
+        {"role": "system", "content": [{"type": "text", "text": system}]},
         {"role": "user", "content": content},
     ]}
 
@@ -23,24 +27,23 @@ def libri(root):
             if not path.is_file():
                 raise FileNotFoundError(path)
             yield example(uid, [{"type": "audio", "audio": str(path.relative_to(root))},
-                                {"type": "text", "text": "Transcribe the speech in English."}], text)
+                                {"type": "text", "text": "Transcribe the English audio into text without any punctuation marks."}],
+                          text, ASR_SYSTEM)
 
 
 def parquet_rows(root, dataset):
     import pyarrow.parquet as pq
 
     omni = dataset == "omnibench"
-    pattern = "OmniBench/data/train-{:05d}-of-00003.parquet" if omni else "WenetSpeech/TEST_NET/test-net-{:08d}.parquet"
     media = root / "media" / dataset
     media.mkdir(parents=True, exist_ok=True)
-    for i in range(3):
-        shard = root / pattern.format(i)
+    for shard in sorted(root.glob("OmniBench/data/train-*.parquet" if omni else "WenetSpeech/data/test_net-*.parquet")):
         for batch in pq.ParquetFile(shard).iter_batches(batch_size=8):
             for row in batch.to_pylist():
-                uid = str(row["index"]) if omni else Path(row["audio_path"]).stem
+                uid = str(row["index"]) if omni else Path(row["audio"]["path"]).stem
                 content = []
                 for kind in (("image", "audio") if omni else ("audio",)):
-                    suffix = Path(row[kind + "_path"]).suffix
+                    suffix = Path(row[kind]["path"]).suffix
                     path = media / (uid + suffix)
                     path.write_bytes(row[kind]["bytes"])
                     content.append({"type": kind, kind: str(path.relative_to(root))})
@@ -50,9 +53,9 @@ def parquet_rows(root, dataset):
                     question = "\n".join([row["question"], *choices, "Answer with the option letter only."])
                     reference = chr(65 + options.index(row["answer"]))
                 else:
-                    question = "请用中文转写这段语音。"
+                    question = "请将这段中文语音转换为纯文本，去掉标点符号。"
                     reference = row["text"]
-                yield example(uid, [*content, {"type": "text", "text": question}], reference)
+                yield example(uid, [*content, {"type": "text", "text": question}], reference, SYSTEM if omni else ASR_SYSTEM)
 
 
 def rows(name, root):
