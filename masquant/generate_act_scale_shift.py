@@ -12,10 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from transformers import AutoModel, AutoTokenizer, AutoProcessor, AutoModelForCausalLM
+from utils import save_tensor_file
+
 # Monkey patch for MiniCPM Resampler to fix _initialize_weights issue
 def patch_minicpm_resampler():
     """Patch MiniCPM's Resampler class to add missing _initialize_weights method."""
-    original_import = __builtins__.__import__
+    import builtins
+    original_import = builtins.__import__
     
     def custom_import(name, *args, **kwargs):
         module = original_import(name, *args, **kwargs)
@@ -33,18 +37,11 @@ def patch_minicpm_resampler():
                     Resampler._initialize_weights = _initialize_weights
         return module
     
-    __builtins__.__import__ = custom_import
-
-patch_minicpm_resampler()
+    builtins.__import__ = custom_import
 
 import torch
 import os
 
-from transformers import (
-    AutoModelForCausalLM,
-    AutoTokenizer,
-    AutoConfig
-)
 import argparse
 import torch.nn as nn
 import transformers
@@ -59,7 +56,7 @@ except ImportError:
     print("If want to quantize llave models, you should manually install llava from https://github.com/haotian-liu/LLaVA")
 
 # 仅考虑vision/audio/text 的情况，其中 vision/audio 是不包含各自的 start/end token; text 是其余 system/start/end/video 相关的.
-def get_act_scales(model, dataloader, num_samples=128, model_type="qwen"):
+def get_act_scales(model, dataloader, num_samples=128, model_type="qwen", example_path=None):
     if isinstance(model, transformers.models.qwen2_5_vl.modeling_qwen2_5_vl.Qwen2_5_VLForConditionalGeneration):
         audio_token_index = -1
         image_token_index = model.config.image_token_id
@@ -144,7 +141,10 @@ def get_act_scales(model, dataloader, num_samples=128, model_type="qwen"):
             text_mask = all_true & ~audio_mask & ~image_mask
             inputs = {k: v.to(device) for k, v in dataloader[i].items()}
             
-            model(**inputs)             
+            model(**inputs)
+            if i == 0 and example_path:
+                example = {key: value for key, value in act_scales.items() if ".layers.0." in key}
+                save_tensor_file(example, example_path)
 
     for h in hooks:
         h.remove()
@@ -152,15 +152,15 @@ def get_act_scales(model, dataloader, num_samples=128, model_type="qwen"):
     print(f'act_scales: {act_scales}')
     return act_scales
 
-from transformers import AutoModel, AutoTokenizer, AutoProcessor, AutoModelForCausalLM
-
-def build_model_and_tokenizer(model_name):
+def build_model_and_tokenizer(model_name, attention):
+    if "MiniCPM" in model_name:
+        patch_minicpm_resampler()
     processor = AutoProcessor.from_pretrained(model_name, trust_remote_code=True)
     
     # 注意，我们只使用 omni 的 thinker 模块
     if 'Qwen2.5-Omni' in model_name:
         from transformers import Qwen2_5OmniForConditionalGeneration    
-        kwargs = {"torch_dtype": torch.bfloat16, "device_map": 'auto', 'enable_audio_output': False, 'attn_implementation': 'flash_attention_2'}
+        kwargs = {"torch_dtype": torch.bfloat16, "device_map": 'auto', 'enable_audio_output': False, 'attn_implementation': attention}
         model = Qwen2_5OmniForConditionalGeneration.from_pretrained(model_name, **kwargs)
         model.to('cuda')
     elif 'MiniCPM' in model_name:
@@ -175,7 +175,7 @@ def build_model_and_tokenizer(model_name):
         print(f'we will use minicpm llm model only.')
     elif 'Qwen2.5-VL' in model_name:
         from transformers import Qwen2_5_VLForConditionalGeneration    
-        kwargs = {"torch_dtype": torch.bfloat16, "device_map": 'auto', "trust_remote_code": True, 'attn_implementation': 'flash_attention_2'}
+        kwargs = {"torch_dtype": torch.bfloat16, "device_map": 'auto', "trust_remote_code": True, 'attn_implementation': attention}
         model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_name, **kwargs)
         model.to('cuda')        
     else:
@@ -184,9 +184,10 @@ def build_model_and_tokenizer(model_name):
     return model, processor
 
 def parse_args():
+    from experiment_data import add_runtime_args
     parser = argparse.ArgumentParser()
-    parser.add_argument('--model', type=str,
-                        default='/nas/yuehu/models/vl/Qwen2.5-VL-3B-Instruct', help='model name')
+    add_runtime_args(parser)
+    parser.add_argument("--activation-example", help="Save the first prompt's layer-0 per-modality channel maxima")
     parser.add_argument('--scales-output-path', type=str, default='./act_scales/',
                         help='where to save the act scales')
     parser.add_argument("--calib_dataset",type=str,default="omnibench",
@@ -220,7 +221,10 @@ def parse_args():
 @torch.no_grad()
 def main():
     args = parse_args()
-    model, tokenizer = build_model_and_tokenizer(args.model)
+    os.makedirs(args.cache_dir, exist_ok=True)
+    if args.batch_size != 1:
+        raise ValueError("Calibration expects batch_size=1")
+    model, tokenizer = build_model_and_tokenizer(args.model, args.attn_implementation)
     args.net = args.model.rstrip('/').split('/')[-1]
     args.model_family = args.net.split('-')[0]
     cache_dataloader = f'{args.cache_dir}/dataloader_{args.net}_{args.dataset_type}_{args.nsamples}.cache'
@@ -230,17 +234,12 @@ def main():
     else:     
         if 'Qwen' in args.model or 'MiniCPM' in args.model:
             from custom_dataset import prepare_dataset, prepare_dataset_before_quant
-            from transformers import (
-                AutoModelForCausalLM,
-                AutoTokenizer,
-                AutoProcessor,
-            )
-            calibration_dataset = prepare_dataset(n_sample=args.nsamples, data_type=args.dataset_type)
+            calibration_dataset = prepare_dataset(n_sample=args.nsamples, data_type=args.dataset_type, data_root=args.data_root)
             # Use the tokenizer/processor already created in build_model_and_tokenizer
             processor = tokenizer
             is_minicpm = 'MiniCPM' in args.model
             # For MiniCPM, we simplified to use text-only data
-            dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=args.batch_size, is_minicpm=is_minicpm)
+            dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=args.batch_size, is_minicpm=is_minicpm, is_qwen_vl="Qwen2.5-VL" in args.model)
         else:
             dataloader, _ = get_loaders(
                 args.calib_dataset,
@@ -249,7 +248,7 @@ def main():
                 model=args.model,
                 seqlen=args.seq_len,
             )
-        torch.save(dataloader, cache_dataloader)    
+        save_tensor_file(dataloader, cache_dataloader)
     
     # Determine model type
     model_type = "qwen"  # default
@@ -258,10 +257,10 @@ def main():
     elif 'Qwen2.5-VL' in args.model or 'Qwen2.5-Omni' in args.model:
         model_type = "qwen"
     
-    act_scales = get_act_scales(model, dataloader, args.nsamples, model_type=model_type)
+    act_scales = get_act_scales(model, dataloader, args.nsamples, model_type=model_type, example_path=args.activation_example)
     save_path = os.path.join(args.scales_output_path,f'{args.net}-{args.dataset_type}-{args.nsamples}.pt')
     os.makedirs(os.path.dirname(save_path), exist_ok=True)
-    torch.save(act_scales, save_path)
+    save_tensor_file(act_scales, save_path)
 
 if __name__ == '__main__':
     main()

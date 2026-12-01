@@ -35,7 +35,6 @@ from transformers.utils import (
     auto_docstring,
     check_torch_load_is_safe,
     is_flash_attn_2_available,
-    is_flash_attn_greater_or_equal_2_10,
     is_torch_flex_attn_available,
     logging,
 )
@@ -54,6 +53,9 @@ if is_torch_flex_attn_available():
 
 if is_flash_attn_available():
     from transformers.modeling_flash_attention_utils import _flash_attention_forward
+
+
+logger = logging.get_logger(__name__)
 
 
 class QuantQwenMLP(nn.Module):
@@ -100,6 +102,7 @@ class QuantQwenAttentionV2(nn.Module):
                  config: LlamaConfig,
                  args=None, layer_idx=0):
         super().__init__()
+        self.attention = args.attn_implementation
         self.config = config
         self.hidden_size = config.hidden_size
         self.num_heads = config.num_attention_heads
@@ -153,7 +156,7 @@ class QuantQwenAttentionV2(nn.Module):
         # self.forward = org_module.forward
         self.rope_scaling = config.rope_scaling
         self.attention_dropout = config.attention_dropout
-        self._flash_attn_uses_top_left_mask = not is_flash_attn_greater_or_equal_2_10()
+        self._flash_attn_uses_top_left_mask = flash_attn_supports_top_left_mask()
         self.is_causal = True
 
     def _shape(self, tensor: torch.Tensor, seq_len: int, bsz: int):
@@ -351,7 +354,7 @@ class QuantQwenAttentionV2(nn.Module):
 
         # forward_flash_attn
         # forward_sdpa
-        if True or self.training:
+        if self.attention == "sdpa":
             # if False:
             # if self.training:
             return self.forward_sdpa(

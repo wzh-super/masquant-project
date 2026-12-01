@@ -20,6 +20,19 @@ from termcolor import colored
 import sys
 import os
 import time
+from tempfile import NamedTemporaryFile
+
+
+def save_tensor_file(value, path):
+    """Publish a complete torch file for subsequent Slurm stages."""
+    tmp = NamedTemporaryFile(dir=os.path.dirname(os.path.abspath(path)), delete=False)
+    try:
+        with tmp:
+            torch.save(value, tmp)
+        os.replace(tmp.name, path)
+    finally:
+        if os.path.exists(tmp.name):
+            os.unlink(tmp.name)
 
 
 @torch.no_grad()

@@ -16,10 +16,9 @@ import torch
 import os
 from collections import OrderedDict
 
-# file_path = "grad_info/qwen2.5-omni-3b-grad.pth"
-file_path = "grad_info/qwen2.5-vl-3b-grad-128-sample.pth"
-# file_path = "grad_info/qwen2.5-omni-7b-grad-128-sample.pth"
+import sys
 
+file_path = sys.argv[1]
 
 try:
     state_dict = torch.load(file_path)

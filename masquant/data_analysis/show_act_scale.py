@@ -111,9 +111,5 @@ def analyze_tensor_stats_and_save(file_path):
 
     print(f"\n🎉 统计报告已成功保存到文件: {output_file_path}")
 
-# --- 主执行部分 ---
-# 假设的文件路径，请根据你的实际情况修改
-# file_to_load = "act_scales/Qwen2.5-Omni-3B-text-audio-vision-128.pt"
-file_to_load = "act_scales/Qwen2.5-Omni-3B-mas_mix_dataset-128.pt"
-
-analyze_tensor_stats_and_save(file_to_load)
+if __name__ == "__main__":
+    analyze_tensor_stats_and_save(sys.argv[1])

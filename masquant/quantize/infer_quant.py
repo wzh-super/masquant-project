@@ -32,7 +32,7 @@ def mas_quantize_model(
         if "omni" in args.model.lower():
             qlayer = QuantQwenDecoderLayerV2(model.config.text_config, layer, args, layer_idx=i)
         else:
-            qlayer = QuantQwenDecoderLayerV2(model.config, layer, args, layer_idx=i) #vl模型
+            qlayer = QuantQwenDecoderLayerV2(model.config.text_config, layer, args, layer_idx=i) #vl模型
         qlayer = qlayer.to(dev)
         qlayer.set_quant_state(weight_quant=True, act_quant=True)
         layers[i] = qlayer
@@ -40,12 +40,12 @@ def mas_quantize_model(
     for name, m in model.named_modules():
         #复制低秩分支
         if isinstance(m, QuantLinear) and not any(f in name for f in filter_modules):
-            if args.rank > 0 and name in low_rank_adapters["vision"].keys():
-                m.Lv = low_rank_adapters["vision"][name]["L"].to(m.weight.dtype)
-                m.Rv = low_rank_adapters["vision"][name]["R"].to(m.weight.dtype)
+            if name in low_rank_adapters.get("vision", {}):
+                m.Lv = low_rank_adapters["vision"][name]["L"].to(m.weight)
+                m.Rv = low_rank_adapters["vision"][name]["R"].to(m.weight)
                 if "audio" in low_rank_adapters.keys():
-                    m.La = low_rank_adapters["audio"][name]["L"].to(m.weight.dtype)
-                    m.Ra = low_rank_adapters["audio"][name]["R"].to(m.weight.dtype)
+                    m.La = low_rank_adapters["audio"][name]["L"].to(m.weight)
+                    m.Ra = low_rank_adapters["audio"][name]["R"].to(m.weight)
                 else:
                     m.La = None
                     m.Ra = None

@@ -20,9 +20,8 @@ import numpy as np
 
 from transformers import AutoTokenizer, AutoModelForCausalLM
 # from models.int_qwen_omni_layer import omni_quantize_model
-from quantize.svd_utils import get_id_matrix, get_white_matrix, modality_err_low_rank_decomposition, trans_scales, compute_sqnr
+from quantize.svd_utils import get_white_matrix, modality_err_low_rank_decomposition, trans_scales
 from models.LMClass import LMClass
-import os
 from main import evaluate
 import utils
 import argparse
@@ -34,26 +33,21 @@ from transformers import (
 from quantize.infer_quant import mas_quantize_model
 
 
+from experiment_data import add_runtime_args
 parser = argparse.ArgumentParser()
+add_runtime_args(parser)
 parser.add_argument("--input_file", type=str) #sqnr推理数据集
 parser.add_argument("--output_file", type=str) #sqnr推理结果保存
-parser.add_argument("--mode", type=str, default="train", choices=['train', 'infer'])
+parser.add_argument("--mode", type=str, default="infer", choices=['train', 'infer'])
 parser.add_argument("--cache_dir", default="./cache", type=str, help="cache dir of dataset, leading to faster debug")
 parser.add_argument("--output_dir", default="./log/", type=str, help="direction of logging file")
 parser.add_argument("--output_dir_postfix", type=str, default="", help="post fix for output dir")
 parser.add_argument("--batch_size", default=1, type=int)
 
-parser.add_argument("--model", type=str, default="meta-llama/Llama-2-7b-hf")
 parser.add_argument(
     "--scales_path",
     type=str,
-    default="act_scales/llama-2-7b.pt",
-)
-parser.add_argument(
-    "--attn_implementation",
-    type=str, required=False, default="eager",
-    choices=["eager", "sdpa", "flash_attention_2"],
-    help="attention implementation that the model works with",
+    required=True,
 )
 net_choices = [
     "qwen2.5-omni-3b",
@@ -62,12 +56,12 @@ net_choices = [
     "qwen2.5-vl-7b",
 ]
 
-parser.add_argument("--net", type=str, default="qwen2.5-omni-3b", choices=net_choices)
+parser.add_argument("--net", type=str, default=None, choices=net_choices)
 parser.add_argument("--limit", type=int, default=-1)
 parser.add_argument("--n_cali_samples", type=int, default=8)  # 白化校准集样本数
 parser.add_argument("--cali_data_type", type=str, default="text-audio-vision")  # 白化校准集类型
 parser.add_argument("--n_samples", type=int, default=None)  # 评测ppl测试集样本数
-parser.add_argument("--rank", type=float, default=None)  # 低秩分解的rank
+parser.add_argument("--rank", type=float, default=0.1)  # 低秩分解的rank
 parser.add_argument("--quant_cmc", type=int, default=0)  # 白化矩阵存储
 parser.add_argument("--save_white_matrix_path", type=str, default="")  # 白化矩阵存储
 parser.add_argument("--save_low_rank_adapters", type=str, default="")  # 低秩适配器存储
@@ -88,10 +82,15 @@ parser.add_argument("--multigpu", action="store_true", help="at eval, map model 
 parser.add_argument("--sqnr_result", default="outputs/sqnr_result.csv")
 parser.add_argument("--ppl_result", default="outputs/ppl_result.csv")
 
+parser.add_argument("--rank-result", type=Path)
 args = parser.parse_args()
+if args.net is None:
+    args.net = Path(args.model).name
+Path(args.cache_dir).mkdir(parents=True, exist_ok=True)
 
 scales_path = args.scales_path
-scales_path_prefix = os.path.basename(os.path.dirname(scales_path))
+artifact_dir = Path(scales_path).parent
+artifact_key = f"{args.net}-w{args.wbits}a{args.abits}-{Path(scales_path).stem}-{args.cali_data_type}-n{args.n_cali_samples}"
 n_samples = args.n_samples
 n_cali_samples = args.n_cali_samples
 # cali_data_type = args.cali_data_type
@@ -101,18 +100,17 @@ np.random.seed(args.seed)
 torch.manual_seed(args.seed)
 torch.cuda.manual_seed(args.seed)
 
-Path("./white_matrix/").mkdir(parents=True, exist_ok=True)
 if args.save_white_matrix_path == "":
-    save_white_matrix_path = f"./white_matrix/white_matrix_{scales_path_prefix}_{args.cali_data_type}.pt"
+    save_white_matrix_path = artifact_dir / f"white-{artifact_key}.pt"
 else:
     save_white_matrix_path = args.save_white_matrix_path
 
-Path("./low_rank_adapters/").mkdir(parents=True, exist_ok=True)
 if args.save_low_rank_adapters == "":
-    save_low_rank_adapters = f"./low_rank_adapters/low_rank_adapters_{scales_path_prefix}_{args.cali_data_type}_quantcmc{int(args.quant_cmc)}_rank{args.rank}.pt"
+    save_low_rank_adapters = artifact_dir / f"adapters-{artifact_key}-q{args.quant_cmc}-r{args.rank}.pt"
 else:
     save_low_rank_adapters = args.save_low_rank_adapters
-print(save_low_rank_adapters)
+for path in (save_white_matrix_path, save_low_rank_adapters):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
 
 args.weight_quant_params = {'n_bits': args.wbits, 'per_channel_axes': [0], 'symmetric': args.abits < 16,
                             'dynamic_method': 'per_channel', 'group_size': 128 if args.abits == 16 else 0,
@@ -179,7 +177,7 @@ elif "vl" in args.model.lower():
     model_type = "vl"
 else:
     raise Exception("Unknown model type")
-scales = torch.load(scales_path)
+scales = torch.load(scales_path, map_location="cpu")
 if model_type == "omni":
     down_shape = llm.model.model.layers[0].mlp.down_proj.weight.shape[1]
 else:
@@ -191,23 +189,24 @@ text_scales, vision_scales, audio_scales = trans_scales(scales, down_shape, mode
 white_matrix = None
 low_rank_adapters = None
 if args.LR:
-    if os.path.isfile(save_low_rank_adapters): #如果已经做好了低秩分解，直接读取
+    scales_time = Path(scales_path).stat().st_mtime_ns
+    if not args.rank_result and Path(save_low_rank_adapters).is_file() and Path(save_low_rank_adapters).stat().st_mtime_ns >= scales_time: #如果已经做好了低秩分解，直接读取
         low_rank_adapters = torch.load(save_low_rank_adapters)
     elif rank > 0:
         # 先计算白化矩阵
-        if os.path.isfile(save_white_matrix_path):
+        if Path(save_white_matrix_path).is_file() and Path(save_white_matrix_path).stat().st_mtime_ns >= scales_time:
             white_matrix = torch.load(save_white_matrix_path)
         else:
-            if args.cali_data_type == "text-audio-vision": #使用omnibench128校准:
+            if args.cali_data_type in ("text-vision", "text-audio-vision", "mas_mix_dataset"): #使用omnibench128校准:
                 vision_white_matrix = get_white_matrix(llm.model, processor, vision_scales, args,  2048,
-                                                       "text-audio-vision", "vision")
+                                                       args.cali_data_type, "vision")
                 if model_type == "omni":
                     audio_white_matrix = get_white_matrix(llm.model, processor, audio_scales, args, 2048,
-                                                       "text-audio-vision", "audio")
+                                                       args.cali_data_type, "audio")
             elif args.cali_data_type == "no-white": #不做白化
-                vision_white_matrix = get_id_matrix(llm.model)
+                vision_white_matrix = None
                 if model_type == "omni":
-                    audio_white_matrix = get_id_matrix(llm.model)
+                    audio_white_matrix = None
             elif args.cali_data_type == "vision-audio-only": #使用coco + libri-test 数据集校准
                 vision_white_matrix = get_white_matrix(llm.model, processor, vision_scales, args, 2048,
                                                        "vision-only", "vision")
@@ -221,19 +220,26 @@ if args.LR:
             if model_type == "omni":
                 white_matrix["audio"] = audio_white_matrix
             if save_white_matrix_path:
-                torch.save(white_matrix, save_white_matrix_path)
+                utils.save_tensor_file(white_matrix, save_white_matrix_path)
         # 再计算低秩分解后的L1L2
+        rank_rows = [] if args.rank_result else None
         vision_low_rank_adapters = modality_err_low_rank_decomposition(llm.model, text_scales, vision_scales, white_matrix["vision"],
-                                                                rank, args.weight_quant_params, args.quant_cmc)
+                                                                rank, args.weight_quant_params, args.quant_cmc, rank_rows, "vision")
         if model_type == "omni":
             audio_low_rank_adapters = modality_err_low_rank_decomposition(llm.model, text_scales, audio_scales, white_matrix["audio"],
-                                                                rank, args.weight_quant_params, args.quant_cmc)
+                                                                rank, args.weight_quant_params, args.quant_cmc, rank_rows, "audio")
+        if args.rank_result:
+            import csv
+            with args.rank_result.open("w", newline="") as output:
+                writer = csv.writer(output)
+                writer.writerow(["module", "modality", "dimension", "effective_rank_before", "effective_rank_after"])
+                writer.writerows(rank_rows)
         low_rank_adapters = dict()
         low_rank_adapters["vision"] = vision_low_rank_adapters
         if model_type == "omni":
             low_rank_adapters["audio"] = audio_low_rank_adapters
         if save_low_rank_adapters:
-            torch.save(low_rank_adapters, save_low_rank_adapters)
+            utils.save_tensor_file(low_rank_adapters, save_low_rank_adapters)
 
     # smooth_lm(model, text_scales)  # 按照文本模态的scale先平滑权重
     else:
@@ -258,4 +264,11 @@ if args.quantize:
     import gc
     gc.collect()
     torch.cuda.empty_cache()
-evaluate(llm, args, logger)
+if args.tasks or args.tasks_multimodal or args.eval_ppl or args.eval_sqnr or args.eval_omni_task:
+    results = evaluate(llm, args, logger)
+    if args.eval_sqnr:
+        import csv
+        with Path(args.sqnr_result).with_name("rank_sqnr.csv").open("w", newline="") as output:
+            writer = csv.writer(output)
+            writer.writerow(["model", "wbits", "abits", "whitening", "rank_ratio", "final_layer_sqnr_db"])
+            writer.writerow([args.net, args.wbits, args.abits, args.cali_data_type, rank, results["final_layer_sqnr_db"]])

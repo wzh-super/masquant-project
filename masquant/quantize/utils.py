@@ -98,7 +98,8 @@ class TruncateFunction(torch.autograd.Function):
     @staticmethod
     def forward(ctx, input, threshold):
         truncated_tensor = input.clone()
-        truncated_tensor[truncated_tensor.abs() < threshold] = truncated_tensor[truncated_tensor.abs() < threshold].sign() * threshold
+        small = truncated_tensor.abs() < threshold
+        truncated_tensor[small] = torch.copysign(torch.full_like(truncated_tensor[small], threshold), truncated_tensor[small])
         return truncated_tensor
         
 

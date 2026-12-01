@@ -1,3 +1,6 @@
 third_party/
 docs/discussion-map.md
 __pycache__/
+
+hpc.env
+slurm-*.out

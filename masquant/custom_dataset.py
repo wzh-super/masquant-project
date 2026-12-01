@@ -1,149 +1,34 @@
-
-from datasets import load_dataset
+from itertools import islice
 from typing import Dict
-from qwen_omni_utils import process_mm_info
-import json
+from experiment_data import DATA_ROOT, SYSTEM, read_rows, resolve_media, sharegpt_rows
 
-def prepare_dataset(n_sample: int = 8, data_type: str = 'text-vision') -> list[list[dict]]:
-    from datasets import load_dataset
 
-    if data_type == 'text-only':
-        dataset = load_dataset('wikitext', 'wikitext-2-raw-v1', split=f"train[:{n_sample}]")
-        return [
-            [
-                {
-                    "role": "system",
-                    "content": [
-                        {"type": "text", "text": "You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech."}
-                    ],
-                },            
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": sample['text']},
-                    ],
-                }
-            ]
-            for sample in dataset
-        ]
-    elif data_type == 'audio-only':
-        dataset_json = '/nas/yuehu/NEW/qwen_compressor/dataset/libri_test_other.jsonl'
-        prefix_path = "file:///nas/yuehu/assets/omni_data"
-        conversations = []
-        with open(dataset_json, "r") as json_file:
-            lines = json_file.readlines()
-            for line in lines:
-                dataset = json.loads(line)
-                prompt = dataset["prompt"]
-                for item in prompt:
-                    if item["role"] == "user":
-                        item["content"] = [entry for entry in item["content"] if entry["type"] != "text"]
-                
-                conversations.append(prompt)
-        return conversations[:n_sample]
-    elif data_type == 'vision-only':
-        dataset_json = '/nas/yuehu/NEW/qwen_compressor/dataset/sharegpt4v_instruct_gpt4-vision_cap100k_filtered_coco_image.json'
-        with open(dataset_json, "r") as json_file:
-            dataset = json.load(json_file)
-            
-        prefix_path = "file:///nas/yuehu/assets/dataset/"
-
-        dataset_ret = []
-        for i in range(n_sample):
-            data_item = dataset[i]
-
-            conversations = data_item["conversations"]
-            for conv in conversations:
-                if conv["from"] == "human":
-                    user_text = conv["value"]
-                    if "<image>" in user_text:
-                        user_text = user_text.replace("<image>", "")
-                    if "\n" in user_text:
-                        user_text = user_text.replace("\n", "")
-                if conv["from"] == "gpt":
-                    asst_text = conv["value"]
-            image_path = data_item["image"]
-            item = [
-                {
-                    "role": "system",
-                    "content": [
-                        {"type": "text", "text": "You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech."}
-                    ],
-                },
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "image", "image": prefix_path + image_path}
-                    ]
-                }
-            ]
-            dataset_ret.append(item)
-
-        return dataset_ret
-    elif data_type == 'text-audio':
-        dataset_json = '/nas/yuehu/NEW/qwen_compressor/dataset/libri_test_other.jsonl'
-        prefix_path = "file:///nas/yuehu/assets/omni_data"
-        conversations = []
-        with open(dataset_json, "r") as json_file:
-            lines = json_file.readlines()
-            for line in lines:
-                dataset = json.loads(line)
-                conversations.append(dataset["prompt"])
-        return conversations[:n_sample]
-    elif data_type == 'text-vision':
-        dataset_json = '/nas/yuehu/NEW/qwen_compressor/dataset/sharegpt4v_instruct_gpt4-vision_cap100k_filtered_coco_image.json'
-        with open(dataset_json, "r") as json_file:
-            dataset = json.load(json_file)
-            
-        prefix_path = "file:///nas/yuehu/assets/dataset/"
-
-        dataset_ret = []
-        for i in range(n_sample):
-            data_item = dataset[i]
-
-            conversations = data_item["conversations"]
-            for conv in conversations:
-                if conv["from"] == "human":
-                    user_text = conv["value"]
-                    if "<image>" in user_text:
-                        user_text = user_text.replace("<image>", "")
-                    if "\n" in user_text:
-                        user_text = user_text.replace("\n", "")
-                if conv["from"] == "gpt":
-                    asst_text = conv["value"]
-            image_path = data_item["image"]
-            item = [
-                # {
-                #     "role": "system",
-                #     "content": [
-                #         {"type": "text", "text": "You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech."}
-                #     ],
-                # },
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "image", "image": prefix_path + image_path},
-                        {"type": "text", "text": user_text}
-                    ],
-                }
-            ]
-            dataset_ret.append(item)
-
-        return dataset_ret
-    elif data_type == 'text-audio-vision' or data_type == 'mas_mix_dataset' :
-        dataset_json = 'data/jsonls/omnibench.jsonl'
-        if data_type == 'mas_mix_dataset':
-            dataset_json = 'data/jsonls/mas_mix_dataset.jsonl'        
-        conversations = []
-        with open(dataset_json, "r") as json_file:
-            lines = json_file.readlines()
-            for line in lines:
-                dataset = json.loads(line)
-                conversations.append(dataset["prompt"])
-        return conversations[:n_sample]        
+def prepare_dataset(n_sample: int = 8, data_type: str = 'text-vision', data_root=DATA_ROOT):
+    if data_type == "text-only":
+        from datasets import load_dataset
+        rows = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split=f"train[:{n_sample}]")
+        return [[{"role": "system", "content": [{"type": "text", "text": SYSTEM}]},
+                 {"role": "user", "content": [{"type": "text", "text": row["text"]}]}] for row in rows]
+    if data_type in ("text-vision", "vision-only"):
+        rows = islice(sharegpt_rows(), n_sample)
     else:
-        print(f'data_type: {data_type} is not supported yet.')
-        return []
+        files = {"audio-only": "libri_test_other", "text-audio": "libri_test_other",
+                 "text-audio-vision": "omnibench", "mas_mix_dataset": "mas_mix_dataset",
+                 "vision-audio": "omnibench"}
+        rows = read_rows(data_root / "jsonls" / (files[data_type] + ".jsonl"), n_sample)
+    prompts = []
+    for row in rows:
+        prompt = resolve_media(row["prompt"], data_root)
+        if data_type in ("vision-only", "audio-only", "vision-audio"):
+            for turn in prompt:
+                if turn["role"] == "user":
+                    turn["content"] = [item for item in turn["content"] if item["type"] != "text"]
+            if data_type == "vision-only":
+                prompt.insert(0, {"role": "system", "content": [{"type": "text", "text": SYSTEM}]})
+        prompts.append(prompt)
+    if len(prompts) != n_sample:
+        raise ValueError(f"{data_type}: requested {n_sample} samples, found {len(prompts)}")
+    return prompts
 
 
 def batched(iterable, n: int, process_func):
@@ -161,10 +46,7 @@ def preprocess_dataset(sample: Dict) -> Dict:
     return sample
 
 def prepare_dataset_before_quant(processor, calibration_dataset, batch_size: int = 1, is_qwen_vl: bool = False, is_minicpm: bool = False):
-    import torch
-    from PIL import Image
-    import requests
-    from io import BytesIO
+    from qwen_omni_utils import process_mm_info
     
     calib_data = []
     for batch in batched(calibration_dataset, batch_size, process_func=preprocess_dataset):
@@ -188,7 +70,7 @@ def prepare_dataset_before_quant(processor, calibration_dataset, batch_size: int
                 from qwen_vl_utils import process_vision_info
                 image_inputs, video_inputs = process_vision_info(batch)
                 inputs = processor(
-                    text=[text],
+                    text=text,
                     images=image_inputs,
                     videos=video_inputs,
                     padding=True,

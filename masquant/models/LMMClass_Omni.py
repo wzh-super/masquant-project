@@ -28,7 +28,6 @@ from transformers import (
     AutoProcessor,
     AutoModel
 )
-from lmms_eval.models.simple.qwen2_5_omni import Qwen2_5_Omni
 from lmms_eval.api.model import lmms
 from typing import List, Optional, Tuple, Union
 from lmms_eval.api.instance import Instance
@@ -48,7 +47,7 @@ from qwen_omni_utils import process_mm_info
 from transformers import Qwen2_5OmniForConditionalGeneration, Qwen2_5OmniProcessor
 
 class LMMClass(lmms):
-    def __init__(self, model_path):
+    def __init__(self, model_path, quant_model=None, attention="sdpa"):
         super().__init__()
         self._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model_name = model_path
@@ -57,8 +56,8 @@ class LMMClass(lmms):
         if 'Qwen2.5-Omni' in model_path:
             from transformers import Qwen2_5OmniForConditionalGeneration
             import copy
-            kwargs = {"device_map": 'auto', 'enable_audio_output': False, 'attn_implementation': 'flash_attention_2'}
-            self._model = Qwen2_5OmniForConditionalGeneration.from_pretrained(model_path, **kwargs, torch_dtype=torch.float16)
+            kwargs = {"device_map": 'auto', 'enable_audio_output': False, 'attn_implementation': attention}
+            self._model = quant_model if quant_model is not None else Qwen2_5OmniForConditionalGeneration.from_pretrained(model_path, **kwargs, torch_dtype=torch.float16)
             self.model = self._model.to('cuda')
             self._config = self._model.config
             self.processor = Qwen2_5OmniProcessor.from_pretrained(model_path)
@@ -75,7 +74,7 @@ class LMMClass(lmms):
             self._model.eval()
         elif 'MiniCPM' in model_path:
             import copy
-            kwargs = {"torch_dtype": 'auto', "device_map": 'auto', "trust_remote_code": True, "attn_implementation": "flash_attention_2"}
+            kwargs = {"torch_dtype": 'auto', "device_map": 'auto', "trust_remote_code": True, "attn_implementation": attention}
             model = AutoModel.from_pretrained(model_path, **kwargs)
             self.model_origin = copy.deepcopy(model)
             self.model_config_origin = model.config            
@@ -83,7 +82,7 @@ class LMMClass(lmms):
             processor = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
             print(f'we will use minicpm llm model only.')            
         else:
-            self.model = AutoModelForCausalLM.from_pretrained(model_path, config=config, device_map='cpu',torch_dtype=torch.float16)
+            self.model = AutoModelForCausalLM.from_pretrained(model_path, device_map='cpu',torch_dtype=torch.float16)
             self.seqlen = self.model.config.max_position_embeddings
             
             self.model_origin = self.model
@@ -199,7 +198,6 @@ class LMMClass(lmms):
             task = task[0]
             split = split[0]
             visuals = [doc_to_visual[0](self.task_dict[task][split][ids]) for ids in doc_id]
-            visuals = self.flatten(visuals)
 
             gen_kwargs = all_gen_kwargs[0]
 
@@ -268,7 +266,6 @@ class LMMClass(lmms):
             audios, images, videos = process_mm_info(message, use_audio_in_video=current_use_audio)
             inputs = self.processor(text=text, audio=audios, images=images, videos=videos, return_tensors="pt", padding=True, use_audio_in_video=current_use_audio)
 
-            self.model = self.model.to(torch.bfloat16)
 
             if self.device_map == "auto":
                 inputs = inputs.to("cuda").to(self.model.dtype)
@@ -276,7 +273,7 @@ class LMMClass(lmms):
                 inputs = inputs.to(self.model.device).to(self.model.dtype)
 
             if "max_new_tokens" not in gen_kwargs:
-                gen_kwargs["max_new_tokens"] = 4096
+                gen_kwargs["max_new_tokens"] = 128
             if "temperature" not in gen_kwargs:
                 gen_kwargs["temperature"] = 0
             if "top_p" not in gen_kwargs:
@@ -298,7 +295,7 @@ class LMMClass(lmms):
                     top_p=gen_kwargs["top_p"],
                     num_beams=gen_kwargs["num_beams"],
                     # max_new_tokens=gen_kwargs["max_new_tokens"],
-                    max_new_tokens=2,
+                    thinker_max_new_tokens=gen_kwargs["max_new_tokens"],
                     use_cache=self.use_cache,
                     use_audio_in_video=current_use_audio,
                     thinker_do_sample=False,

@@ -42,12 +42,13 @@ class LMClass(BaseLM):
             args.model, attn_implementation=args.attn_implementation, trust_remote_code=True
         )
         self.tokenizer = AutoTokenizer.from_pretrained(args.model, use_fast=False,legacy=False, trust_remote_code=True)
+        dtype = torch.float16 if args.wbits == args.abits == 16 else torch.bfloat16
         # 注意，我们只使用 omni 的 thinker 模块
         if 'Qwen2.5-Omni' in args.model:
             # from transformers import Qwen2_5OmniForConditionalGeneration
             from models.modeling_qwen2_5_omni import Qwen2_5OmniForConditionalGeneration
             import copy
-            kwargs = {"device_map": 'auto', 'enable_audio_output': False, 'attn_implementation': 'flash_attention_2', 'torch_dtype': torch.bfloat16}
+            kwargs = {"device_map": 'auto', 'enable_audio_output': False, 'attn_implementation': args.attn_implementation, 'torch_dtype': dtype}
             model = Qwen2_5OmniForConditionalGeneration.from_pretrained(args.model, **kwargs)
             # import pdb;pdb.set_trace()
             # model.half()
@@ -57,12 +58,13 @@ class LMClass(BaseLM):
                 self.model_origin = model
             self.model_config_origin = model.config
             
+            self.omni_model = model
             self.model = model.thinker
             print(f'we will use omni-thinker model only.')
         elif 'Qwen2.5-VL' in args.model:
             from models.modeling_qwen2_5_vl import Qwen2_5_VLForConditionalGeneration
             import copy
-            kwargs = {"torch_dtype": torch.bfloat16, "device_map": 'auto', "trust_remote_code": True, 'attn_implementation': 'flash_attention_2'}
+            kwargs = {"torch_dtype": dtype, "device_map": 'auto', "trust_remote_code": True, 'attn_implementation': args.attn_implementation}
             model = Qwen2_5_VLForConditionalGeneration.from_pretrained(args.model, **kwargs)
             if args.eval_sqnr:
                 self.model_origin = copy.deepcopy(model)
@@ -73,7 +75,7 @@ class LMClass(BaseLM):
             self.model = model
         elif 'MiniCPM' in args.model:
             import copy
-            kwargs = {"torch_dtype": 'auto', "device_map": 'auto', "trust_remote_code": True, "attn_implementation": "flash_attention_2"}
+            kwargs = {"torch_dtype": 'auto', "device_map": 'auto', "trust_remote_code": True, "attn_implementation": args.attn_implementation}
             model = AutoModel.from_pretrained(args.model, **kwargs)
             self.model_origin = copy.deepcopy(model)
             self.model_config_origin = model.config            

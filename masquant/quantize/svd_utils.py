@@ -15,6 +15,7 @@
 import os
 import sys
 import argparse
+from utils import save_tensor_file
 import torch.jit
 from tqdm import tqdm
 import torch
@@ -113,7 +114,7 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
     def stat_tensor(name, tensor, multimodal_mask=None):
         tmp_tensor = tensor.div(multimodal_scales[name]) #先除以vision_token_scale,这是vision_token的真实激活
         multimodal_mask = multimodal_mask.squeeze().unsqueeze(-1).expand_as(tensor).cuda()
-        multimodal_tensor = tmp_tensor * multimodal_mask
+        multimodal_tensor = (tmp_tensor * multimodal_mask).float()
         adds = torch.matmul(multimodal_tensor.transpose(1, 2), multimodal_tensor)
         adds_sum = torch.sum(adds, dim=0)
         if name in covs:
@@ -132,17 +133,17 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
         if isinstance(m, nn.Linear) and not any(f in name for f in filter_modules):
             hooks.append(m.register_forward_hook(functools.partial(stat_input_hook, name=name)))
 
-    cache_dataloader = f'{args.cache_dir}/dataloader_{args.model_family}_{data_type}_{args.n_cali_samples}.cache'
+    cache_dataloader = f'{args.cache_dir}/dataloader_{args.net}_{data_type}_{args.n_cali_samples}.cache'
     if os.path.exists(cache_dataloader):
         dataloader = torch.load(cache_dataloader, weights_only=False)
         print(f"load calibration from {cache_dataloader}")
     else:
         if 'qwen' in args.net.lower():
-            calibration_dataset = prepare_dataset(n_sample=args.n_cali_samples, data_type=data_type)
-            dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=args.batch_size)
+            calibration_dataset = prepare_dataset(n_sample=args.n_cali_samples, data_type=data_type, data_root=args.data_root)
+            dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=args.batch_size, is_qwen_vl="vl" in args.net.lower())
         else:
             raise ValueError
-        torch.save(dataloader, cache_dataloader)
+        save_tensor_file(dataloader, cache_dataloader)
 
     for i in tqdm(range(args.n_cali_samples), desc="Collecting activation stats"):
         multimodal_mask = (dataloader[i]['input_ids'] == multimodal_token_index)
@@ -216,7 +217,7 @@ def _low_rank(u, sigma, v, T, rank, dtype):
         lb = clamp_tensor(torch.matmul(sigma_mat, vr).float())
         return la, lb, rank
     else:
-        Tinv = torch.linalg.inv(T)
+        Tinv = torch.linalg.pinv(T)
         la = torch.matmul(Tinv, ur)
         lb = torch.matmul(sigma_mat, vr)
         la = clamp_tensor(la).to(dtype)
@@ -240,7 +241,7 @@ def get_effectivate_rank(sigma, modality_err): #计算残差矩阵的有效秩
     erank_ratio = effective_rank / min_dim  # 有效秩比例（越小越低秩）
     return effective_rank, min_dim, erank_ratio
 
-def modality_err_low_rank_decomposition(model, text_scales, multimodal_scales, white_matrix, rank, weight_quant_params, quant_cmc):
+def modality_err_low_rank_decomposition(model, text_scales, multimodal_scales, white_matrix, rank, weight_quant_params, quant_cmc, rank_rows=None, modality=None):
     low_rank_adapters = {}
     effective_ranks = {}
     for name, m in model.named_modules():
@@ -267,11 +268,16 @@ def modality_err_low_rank_decomposition(model, text_scales, multimodal_scales, w
                 effective_rank.detach().cpu().item(), min_dim, erank_ratio.detach().cpu().item())
             print(f"[{name}] Effective Rank: {erank_ratio}")
 
+            if rank_rows is not None:
+                raw_sigma = torch.linalg.svdvals(modality_err.double()) if T is not None else sigma
+                before, _, _ = get_effectivate_rank(raw_sigma, modality_err)
+                rank_rows.append((name, modality, min_dim, before.item(), effective_rank.item()))
+
             l, r, rank_svd = _low_rank(u, sigma, v, T, rank, torch.float64) #高精度存储
             reconstruct = torch.matmul(l,r)
             e = reconstruct - modality_err.T
             print("矩阵重构误差: ", e.mean().item())
-            adapters = {"L": l, "R": r, "rank": rank_svd}
+            adapters = {"L": l.to(device="cpu", dtype=dtype), "R": r.to(device="cpu", dtype=dtype), "rank": rank_svd}
             low_rank_adapters[name] = adapters
     return low_rank_adapters
 

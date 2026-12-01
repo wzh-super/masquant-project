@@ -8,6 +8,8 @@
 # import os
 # os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 
+from experiment_data import resolve_media
+
 # Monkey patch for MiniCPM Resampler to fix _initialize_weights issue
 def patch_minicpm_resampler():
     """Patch MiniCPM's Resampler class to add missing _initialize_weights method."""
@@ -41,7 +43,7 @@ from models.LMClass import LMClass
 import torch
 import time
 from datautils import get_loaders
-from lmms_eval import evaluator as eval_multimodal
+from itertools import islice
 # from lm_eval import evaluator
 # from lm_eval import evaluator
 from pprint import pprint
@@ -137,6 +139,7 @@ def compute_sqnr_per_token(original, quantized):
     # original/quantized shape: (batch_size, sequence_length, hidden_size)
 
     # 1. 计算误差 (噪声)
+    original, quantized = original.float(), quantized.float()
     error = original - quantized
 
     # 2. 计算信号功率：对每个 token 向量在 hidden_size 维度上求均值
@@ -158,6 +161,7 @@ def compute_sqnr_per_token(original, quantized):
 
 @torch.no_grad()
 def evaluate(llm, args, logger):
+    llm.model.eval()
     results = {}
     if args.multigpu:
         if "opt" in args.net.lower():
@@ -198,55 +202,38 @@ def evaluate(llm, args, logger):
             llm.model.transformer = llm.model.transformer.to(llm.device)
 
     if args.eval_sqnr:
-        from more_itertools import batched
-        import json
+        from custom_dataset import batched, prepare_dataset_before_quant
         from transformers import AutoProcessor
         processor = AutoProcessor.from_pretrained(args.model)
-        from qwen_omni_utils import process_mm_info
-        USE_AUDIO_IN_VIDEO = False
         cur_index = 0
         sqnr_total = []
         csv_file_path = args.sqnr_result
         llm.model.eval()
         llm.model_origin.eval()
         with open(args.input_file) as f:
-            for lines in batched(f, args.batch_size):
+            for lines in batched(islice(f, args.limit if args.limit > 0 else None), args.batch_size, None):
                 datas = [json.loads(line) for line in lines]
 
-                conversations = [data["prompt"] for data in datas]
+                conversations = [resolve_media(data["prompt"], args.data_root) for data in datas]
 
-                text = processor.apply_chat_template(
-                    conversations,
-                    add_generation_prompt=True,
-                    tokenize=False,
-                )
-                audios, images, videos = process_mm_info(
-                    conversations, use_audio_in_video=False
-                )
-
-                inputs = processor(
-                    text=text,
-                    audio=audios,
-                    images=images,
-                    videos=videos,
-                    return_tensors="pt",
-                    padding=True,
-                    use_audio_in_video=USE_AUDIO_IN_VIDEO,
+                inputs, = prepare_dataset_before_quant(
+                    processor, conversations, batch_size=len(datas), is_qwen_vl="VL" in args.net.upper()
                 )
                 inputs = inputs.to(llm.device).to(llm.model.dtype)
                 
                 llm.model_origin.to(llm.device)
+                inputs["use_cache"] = False
                 inputs['output_hidden_states'] = True
                 output_quant = llm.model(**inputs)
                 if "omni" in args.net.lower():
                     output_float = llm.model_origin.thinker(**inputs)
                 else:
-                    output_float = llm.model_origin.model(**inputs)
+                    output_float = llm.model_origin(**inputs)
                 
-                all_hidden_states_float = output_float[2]
-                all_hidden_states_quant = output_quant[2]
+                all_hidden_states_float = output_float.hidden_states
+                all_hidden_states_quant = output_quant.hidden_states
                 # 对每个样本记录每一层的 SQNR
-                layer_sqnr = [0] * (len(all_hidden_states_float) ) # 初始化每层 SQNR 列表
+                layer_sqnr = [0] * (len(all_hidden_states_float) - 1) # 初始化每层 SQNR 列表
                 
                 for layer_index in range(1, len(all_hidden_states_float)):
                     sqnr = compute_sqnr_per_token(all_hidden_states_float[layer_index], all_hidden_states_quant[layer_index])
@@ -267,7 +254,7 @@ def evaluate(llm, args, logger):
         mean_sqnr = [sum(layer)/cur_index for layer in zip(*sqnr_total)]
 
         # 将结果写入 CSV 文件
-        os.makedirs(os.path.dirname(csv_file_path), exist_ok=True)
+        Path(csv_file_path).parent.mkdir(parents=True, exist_ok=True)
         with open(csv_file_path, mode='w', newline='') as csv_file:
             # 设定表头，只包含每层的 SQNR 值
             fieldnames = [f'layer_{i}_sqnr' for i in range(1, len(mean_sqnr)+1)]
@@ -281,13 +268,12 @@ def evaluate(llm, args, logger):
             
             # 写入平均值行
             writer.writerow({f'layer_{i+1}_sqnr': mean_sqnr[i] for i in range(len(mean_sqnr))})
-            print({f'layer_{i+1}_sqnr': mean_sqnr[i] for i in range(len(mean_sqnr))})
+            results["final_layer_sqnr_db"] = mean_sqnr[-1]
 
         print(f'完成 SQNR 计算，结果已写入 {csv_file_path} \n')
 
     if args.eval_omni_task:
-        from more_itertools import batched
-        import json
+        from custom_dataset import batched
         from transformers import AutoProcessor
         processor = AutoProcessor.from_pretrained(args.model)
         from qwen_omni_utils import process_mm_info
@@ -297,7 +283,7 @@ def evaluate(llm, args, logger):
         print(f'allocated:  {allocated:.2f} MB')
         
         with open(args.input_file) as f, open(args.output_file, "w", encoding='utf-8') as fw:
-            for lines in batched(f, args.batch_size):
+            for lines in batched(islice(f, args.limit if args.limit > 0 else None), args.batch_size, None):
                 datas = [json.loads(line) for line in lines]
                 file_index += 1
 
@@ -307,7 +293,7 @@ def evaluate(llm, args, logger):
                 allocated = torch.cuda.memory_allocated(llm.device) / 1024**2
                 # print(f'allocated_{file_index}:  {allocated:.2f} MB, before load data')
 
-                conversations = [data["prompt"] for data in datas]
+                conversations = [resolve_media(data["prompt"], args.data_root) for data in datas]
 
                 text = processor.apply_chat_template(
                     conversations,
@@ -360,7 +346,7 @@ def evaluate(llm, args, logger):
         csv_file_path = args.ppl_result
         # for dataset in ["wikitext2", "c4-new"]:
         for dataset in ["wikitext2"]:
-            cache_testloader = f'{args.cache_dir}/testloader_{args.model_family}_{dataset}_all.cache'
+            cache_testloader = f'{args.cache_dir}/testloader_{args.net}_{dataset}_all.cache'
             if os.path.exists(cache_testloader):
                 testloader = torch.load(cache_testloader, weights_only=False)
                 logger.info(f"load calibration from {cache_testloader}")
@@ -371,7 +357,7 @@ def evaluate(llm, args, logger):
                     model=args.model,
                     seqlen=llm.seqlen,
                 )
-                torch.save(testloader, cache_testloader)
+                utils.save_tensor_file(testloader, cache_testloader)
             if "c4" in dataset:
                 testenc = testloader
             else:
@@ -409,15 +395,15 @@ def evaluate(llm, args, logger):
                 ].to(llm.model.lm_head.weight.device)
                 loss_fct = nn.CrossEntropyLoss()
                 loss = loss_fct(
-                    shift_logits.view(-1, shift_logits.size(-1)),
+                    shift_logits.float().view(-1, shift_logits.size(-1)),
                     shift_labels.view(-1),
                 )
                 neg_log_likelihood = loss.float() * llm.seqlen
                 nlls.append(neg_log_likelihood)
-                if i == args.limit:
+                if i + 1 == args.limit:
                     break
 
-            ppl = torch.exp(torch.stack(nlls).sum() / (nsamples * llm.seqlen))
+            ppl = torch.exp(torch.stack(nlls).sum() / (len(nlls) * llm.seqlen))
             logger.info(f'{dataset} : {ppl.item()}')
             if 'Qwen2.5-Omni' in args.model:
                 llm.model.config.text_config.use_cache = use_cache
@@ -438,6 +424,7 @@ def evaluate(llm, args, logger):
 
         print(f'完成 PPL 计算，结果已写入 {csv_file_path} \n')        
     if args.tasks != "":
+        from lm_eval import evaluator
         t_results = evaluator.simple_evaluate(
             llm,
             tasks=args.tasks,
@@ -477,41 +464,41 @@ def evaluate(llm, args, logger):
     
     if args.tasks_multimodal != "":
         
+        from lmms_eval import evaluator as eval_multimodal
+        from lmms_eval.tasks import TaskManager
+        from types import SimpleNamespace
         if 'Omni' in args.model:
-            print(f'--------->>>>>>>>>>>>>>>>>>>> omni model !!!!!!!!!!!')
             from models.LMMClass_Omni import LMMClass
-            vlm = LMMClass(args.model)
-            vlm.model.thinker.model = llm.model.model
-            t_results = eval_multimodal.simple_evaluate(
-                vlm,
-                tasks=args.tasks_multimodal.split(","),
-                num_fewshot=args.num_fewshot,
-                limit=None if args.limit_multimodal == 1.0 else args.limit_multimodal
-            )
-            results.update(t_results['results'])
-            logger.info(results)
+            model = llm.omni_model
+            model_name = "qwen2_5_omni"
         else:
             from models.LMMClass import LMMClass
-            vlm = LMMClass(args.model, llm.model)
-            
+            model = llm.model
+            model_name = "qwen2_5_vl"
+        task_manager = TaskManager(model_name=model_name)
+        # lmms-eval 0.4 converts a fractional limit to a count inside its task loop.
+        for task in args.tasks_multimodal.split(","):
+            vlm = LMMClass(args.model, model, args.attn_implementation)
             t_results = eval_multimodal.simple_evaluate(
-                vlm,
-                tasks=args.tasks_multimodal.split(","),
-                num_fewshot=args.num_fewshot,
-                limit=None if args.limit_multimodal == 1.0 else args.limit_multimodal,
-                gen_kwargs="max_new_tokens=128"
+                vlm, tasks=[task], num_fewshot=args.num_fewshot,
+                gen_kwargs="max_new_tokens=128",
+                limit=None if args.limit_multimodal == 1 else args.limit_multimodal,
+                task_manager=task_manager,
+                cli_args=SimpleNamespace(output_path=args.output_dir, process_with_media=False),
             )
-            results.update(t_results['results'])
-            logger.info(results)
-            print(f'tasks_multimodal:  {results}')
+            results.update(t_results["results"])
+        with open(Path(args.output_dir) / "lmms_results.json", "w") as dest:
+            json.dump(results, dest, indent=2, default=str)
+        logger.info(results)
     return results
 
 
 def main_entry(args=None):
     import argparse
 
+    from experiment_data import add_runtime_args
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", type=str, help="model name of model path")
+    add_runtime_args(parser)
     parser.add_argument("--mode", type=str, default="train", choices=['train', 'infer'], help="training or inference mode")
     parser.add_argument("--cache_dir", default="./cache", type=str, help="cache dir of dataset, leading to faster debug")
     parser.add_argument("--output_dir", default="./log/", type=str, help="direction of logging file")
@@ -534,6 +521,7 @@ def main_entry(args=None):
     parser.add_argument("--loss_multi_modal", action="store_true")
     parser.add_argument("--loss_multi_modal_mae", action="store_true")
     parser.add_argument("--loss_multi_modal_mae_alpha", action="store_true")
+    parser.add_argument("--modality-loss", choices=("release", "paper"), default="release")
     parser.add_argument("--ppl_result", default="ppl_result.csv")
     parser.add_argument("--eval_sqnr", action="store_true")
     parser.add_argument("--sqnr_result", default="sqnr_result.csv")
@@ -557,17 +545,14 @@ def main_entry(args=None):
     parser.add_argument("--limit_multimodal", type=float, default=1.0)
     parser.add_argument("--multigpu", action="store_true", help="at eval, map model to multiple gpus")
     parser.add_argument("--deactive_amp", action="store_true", help="deactivate AMP when 8<=bits<16")
-    parser.add_argument(
-        "--attn_implementation",
-        type=str, required=False, default="eager",
-        choices=["eager", "sdpa", "flash_attention_2"],
-        help="attention implementation that the model works with",
-    )
-    parser.add_argument("--net", type=str, default=None, choices=net_choices)
+    parser.add_argument("--net", type=str, default=None)
     parser.add_argument("--act-scales", type=str, default=None)
     parser.add_argument("--act-shifts", type=str, default=None)
     parser.add_argument("--input_file", default="")
     parser.add_argument("--output_file", default="")    
+    for modality in ("text", "vision", "audio"):
+        parser.add_argument(f"--lambda-{modality}", type=float, default=1.0)
+    parser.add_argument("--parameters-out", type=Path)
     parser.add_argument("--grad_info_path", default="")    
     parser.add_argument("--eval_omni_task", action="store_true")
     parser.add_argument(
@@ -610,8 +595,10 @@ def main_entry(args=None):
         args.deactive_amp = True
 
     # load model
+    if args.batch_size != 1 and (args.epochs > 0 or args.eval_sqnr):
+        parser.error("Layerwise calibration and per-sample SQNR require --batch_size 1")
     if args.net is None:
-        args.net = args.model.split('/')[-1]
+        args.net = Path(args.model).name
 
     # init logger
     if args.output_dir:
@@ -686,7 +673,7 @@ def main_entry(args=None):
         logger.info(f"set quantization in gpu {gpu_id}")
 
     # act scales and shifts
-    if args.act_scales is None:
+    if args.let and args.act_scales is None:
         args.act_scales = f'./act_scales/{args.net}-{args.dataset_type}-{args.nsamples}.pt'
     if args.act_shifts is None:
         args.act_shifts = f'./act_shifts/{args.net}-{args.dataset_type}.pt'
@@ -698,7 +685,9 @@ def main_entry(args=None):
         # load calibration dataset
         cache_dataloader = f'{args.cache_dir}/dataloader_{args.net}_{args.dataset_type}_{args.nsamples}.cache'
         print(f'try to load cache from: {cache_dataloader}')
-        if os.path.exists(cache_dataloader):
+        if args.epochs == 0:
+            dataloader = []
+        elif os.path.exists(cache_dataloader):
             dataloader = torch.load(cache_dataloader, weights_only=False)
             print(f"load calibration from {cache_dataloader}")
         else:     
@@ -709,10 +698,10 @@ def main_entry(args=None):
                     AutoTokenizer,
                     AutoProcessor,
                 )
-                calibration_dataset = prepare_dataset(n_sample=args.nsamples, data_type=args.dataset_type)
+                calibration_dataset = prepare_dataset(n_sample=args.nsamples, data_type=args.dataset_type, data_root=args.data_root)
                 processor = AutoProcessor.from_pretrained(args.model, trust_remote_code=True)
                 is_minicpm = 'MiniCPM' in args.model
-                dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=args.batch_size, is_minicpm=is_minicpm)
+                dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=args.batch_size, is_minicpm=is_minicpm, is_qwen_vl="Qwen2.5-VL" in args.model)
             else:
                 dataloader, _ = get_loaders(
                     args.calib_dataset,
@@ -721,10 +710,10 @@ def main_entry(args=None):
                     model=args.model,
                     seqlen=llm.seqlen,
                 )
-            torch.save(dataloader, cache_dataloader)
+            utils.save_tensor_file(dataloader, cache_dataloader)
             
         act_scales = None
-        if args.let and (args.resume is None):
+        if args.act_scales and args.resume is None:
             act_scales = torch.load(args.act_scales)
         masquant(
             llm,
@@ -751,7 +740,8 @@ def main_entry(args=None):
                     del module.fc1_smooth_shift           
         llm.model.save_pretrained(args.save_dir)  
         llm.tokenizer.save_pretrained(args.save_dir) 
-    evaluate(llm, args,logger)
+    if args.tasks or args.tasks_multimodal or args.eval_ppl or args.eval_sqnr or args.eval_omni_task:
+        evaluate(llm, args,logger)
 
 
 if __name__ == "__main__":

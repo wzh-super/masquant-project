@@ -36,24 +36,7 @@
 
 ## 🔧 Installation
 
-See [INSTALL.md](INSTALL.md) for detailed installation instructions.
-
-**Quick Install:**
-
-```bash
-# Create conda environment
-conda create -n masquant python=3.10 -y
-conda activate masquant
-
-# Install MAS-Quant
-pip install -e .
-
-# Install Flash Attention
-pip install flash-attn==2.7.4.post1 --no-build-isolation --no-cache-dir
-
-# Install lmms-eval for multimodal evaluation
-pip install lmms-eval
-```
+Use the [course environment and offline download instructions](../README.md). The course pins the release requirements and uses SDPA by default. [INSTALL.md](INSTALL.md) contains the upstream installation notes.
 
 ## 🚀 Quick Start
 
@@ -62,14 +45,14 @@ pip install lmms-eval
 ```bash
 # Step 1: Generate activation scales
 python generate_act_scale_shift.py \
-    --model /path/to/Qwen2.5-VL-3B-Instruct \
+    --model "$MASQUANT_MODEL" \
     --dataset-type text-vision \
     --nsamples 128
 
 # Step 2: Train modality-aware scales and evaluate (W4A8)
 export inference_mode="split_scales"
 python main.py \
-    --model /path/to/Qwen2.5-VL-3B-Instruct \
+    --model "$MASQUANT_MODEL" \
     --mode train \
     --epochs 2 \
     --wbits 4 --abits 8 \
@@ -88,14 +71,14 @@ python main.py \
 ```bash
 # Step 1: Generate activation scales for all three modalities
 python generate_act_scale_shift.py \
-    --model /path/to/Qwen2.5-Omni-3B \
+    --model "$MASQUANT_MODEL" \
     --dataset-type text-audio-vision \
     --nsamples 128
 
 # Step 2: Train modality-aware scales and evaluate
 export inference_mode="split_scales"
 python main.py \
-    --model /path/to/Qwen2.5-Omni-3B \
+    --model "$MASQUANT_MODEL" \
     --mode train \
     --epochs 2 \
     --wbits 4 --abits 8 \
@@ -210,16 +193,16 @@ python main.py \
     --wbits <weight_bits> \
     --abits <activation_bits> \
     --let \
-    --tasks_multimodal textvqa,scienceqa,vizwiz_vqa \
+    --tasks_multimodal textvqa_val,scienceqa_img,vizwiz_vqa_val \
     --resume <path_to_mas_parameters.pth>
 ```
 #### Cross-Modal Compensation Calibration and Evaluation
 ```bash
 python infer_mas.py \
     --mode infer \
-    --model /path/to/vl_model \
+    --model "$MASQUANT_MODEL" \
     --net qwen2.5-vl-3b \
-    --scales_path /path/to/scales \
+    --scales_path "$MASQUANT_SCALES" \
     --wbits 4 \
     --abits 8 \
     --LR \
@@ -321,4 +304,4 @@ For questions or issues, please open an issue on the GitHub repository.
 
 ---
 
-**Note:** Replace `/path/to/model` with actual model paths before running the commands. Refer to [examples](./examples/) for complete working scripts.
+**Note:** Replace `"$MASQUANT_MODEL"` with actual model paths before running the commands. Refer to [examples](./examples/) for complete working scripts.

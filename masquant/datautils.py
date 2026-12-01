@@ -21,8 +21,8 @@ def compute_sqnr(original, quantized):
 
 def get_wikitext2(nsamples, seed, seqlen, model):
     print("get_wikitext2")
-    traindata = load_dataset('wikitext', 'wikitext-2-raw-v1', split='train')
-    testdata = load_dataset('wikitext', 'wikitext-2-raw-v1', split='test')
+    traindata = load_dataset('Salesforce/wikitext', 'wikitext-2-raw-v1', split='train')
+    testdata = load_dataset('Salesforce/wikitext', 'wikitext-2-raw-v1', split='test')
 
     tokenizer = AutoTokenizer.from_pretrained(model, use_fast=False, trust_remote_code=True)
     trainenc = tokenizer("\n\n".join(traindata['text']), return_tensors='pt')
@@ -43,8 +43,8 @@ def get_wikitext2(nsamples, seed, seqlen, model):
 
 def get_wikitext2_new(nsamples, seed, seqlen, model):
     print("get_wikitext2 new")
-    traindata = load_dataset('wikitext', 'wikitext-2-raw-v1', split='train')
-    testdata = load_dataset('wikitext', 'wikitext-2-raw-v1', split='test')
+    traindata = load_dataset('Salesforce/wikitext', 'wikitext-2-raw-v1', split='train')
+    testdata = load_dataset('Salesforce/wikitext', 'wikitext-2-raw-v1', split='test')
 
     tokenizer = AutoTokenizer.from_pretrained(model, use_fast=False, trust_remote_code=True)
     trainenc = tokenizer("\n\n".join(traindata['text']), return_tensors='pt')

@@ -103,12 +103,6 @@ def count_file1_greater_than_file2_detailed(file1_path, file2_path):
         print(f"❌ 发生未知错误: {e}")
         return -1
 
-# --- 示例用法 (请替换为您的实际文件路径) ---
-
-file_path_1 = './poc/sqnr_text_audio_vision_8_sample//sqnr_Qwen2.5-Omni-3B_split_scales_omnibench_20percent_w4a8.csv'  # <-- **请替换**
-file_path_2 = './poc/sqnr_cali_8_sample//sqnr_Qwen2.5-Omni-3B_split_scales_omnibench_20percent_w4a8.csv'  # <-- **请替换**
-
-# 注意：运行此代码需要确保您有这两个文件，并且它们位于指定的路径
-# 运行统计函数
-count = count_file1_greater_than_file2_detailed(file_path_1, file_path_2)
-
+if __name__ == "__main__":
+    import sys
+    count_file1_greater_than_file2_detailed(*sys.argv[1:])

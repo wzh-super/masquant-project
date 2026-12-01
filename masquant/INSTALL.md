@@ -1,4 +1,8 @@
-# Installation Guide
+# Upstream installation notes
+
+Use the [pinned course environment](../README.md) for these experiments.
+
+## Installation Guide
 
 This guide provides step-by-step instructions for installing MAS-Quant and its dependencies.
 
@@ -32,13 +36,12 @@ pip install -e .
 
 This will install all the required dependencies specified in `pyproject.toml`.
 
-## Step 3: Install Flash Attention (Required)
+## Step 3: Install Flash Attention (optional for SDPA)
 
-Flash Attention is required for efficient attention computation in multimodal models:
+To select the FlashAttention backend, first install the pinned torch environment, then run:
 
 ```bash
-pip uninstall -y flash-attn
-pip install flash-attn==2.7.4.post1 --no-build-isolation --no-cache-dir
+python -m pip install flash_attn==2.8.3 --no-build-isolation
 ```
 
 **Note:** Flash Attention installation may take several minutes and requires a compatible CUDA version.
@@ -174,7 +177,7 @@ Run a quick test to verify everything is working:
 python -c "from quantize.masquant import masquant; print('MAS-Quant imported successfully')"
 
 # Test model loading (requires a model path)
-# python main.py --model /path/to/model --epochs 0 --wbits 16 --abits 16
+# python main.py --model "$MASQUANT_MODEL" --epochs 0 --wbits 16 --abits 16
 ```
 
 ## Next Steps

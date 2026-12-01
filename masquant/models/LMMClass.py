@@ -31,7 +31,6 @@ from transformers import (
     AutoProcessor,
     AutoModel
 )
-from lmms_eval.models.simple.qwen2_5_omni import Qwen2_5_Omni
 from lmms_eval.api.model import lmms
 from typing import List, Optional, Tuple, Union
 from lmms_eval.api.instance import Instance
@@ -51,7 +50,7 @@ from qwen_omni_utils import process_mm_info
 from transformers import Qwen2_5OmniForConditionalGeneration, Qwen2_5OmniProcessor
 
 class LMMClass(lmms):
-    def __init__(self, model_path, quant_model = None):
+    def __init__(self, model_path, quant_model=None, attention="sdpa"):
         super().__init__()
         self._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model_name = model_path
@@ -60,8 +59,8 @@ class LMMClass(lmms):
         if 'Qwen2.5-Omni' in model_path:
             from transformers import Qwen2_5OmniForConditionalGeneration
             import copy
-            kwargs = {"device_map": 'auto', 'enable_audio_output': False, 'attn_implementation': 'flash_attention_2'}
-            self._model = Qwen2_5OmniForConditionalGeneration.from_pretrained(model_path, **kwargs, torch_dtype=torch.float16)
+            kwargs = {"device_map": 'auto', 'enable_audio_output': False, 'attn_implementation': attention}
+            self._model = quant_model if quant_model is not None else Qwen2_5OmniForConditionalGeneration.from_pretrained(model_path, **kwargs, torch_dtype=torch.float16)
             self.model = self._model.to('cuda')
             self._config = self._model.config
             self.processor = Qwen2_5OmniProcessor.from_pretrained(model_path)
@@ -79,7 +78,7 @@ class LMMClass(lmms):
         elif 'Qwen2.5-VL' in model_path:
             from models.modeling_qwen2_5_vl import Qwen2_5_VLForConditionalGeneration
             import copy
-            kwargs = {"device_map": 'auto', 'attn_implementation': 'flash_attention_2'}
+            kwargs = {"device_map": 'auto', 'attn_implementation': attention}
             if quant_model is None:
                 self._model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_path, **kwargs, torch_dtype=torch.float16)
             else:
@@ -208,7 +207,6 @@ class LMMClass(lmms):
             task = task[0]
             split = split[0]
             visuals = [doc_to_visual[0](self.task_dict[task][split][ids]) for ids in doc_id]
-            visuals = self.flatten(visuals)
 
             gen_kwargs = all_gen_kwargs[0]
 
@@ -346,7 +344,6 @@ class LMMClass(lmms):
             task = task[0]
             split = split[0]
             visuals = [doc_to_visual[0](self.task_dict[task][split][ids]) for ids in doc_id]
-            visuals = self.flatten(visuals)
 
             gen_kwargs = all_gen_kwargs[0]
 

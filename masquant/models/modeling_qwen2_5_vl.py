@@ -733,9 +733,9 @@ class Qwen2_5_VLAttention(nn.Module):
     ) -> Tuple[torch.Tensor, Optional[torch.Tensor], Optional[Tuple[torch.Tensor]]]:
         bsz, q_len, _ = hidden_states.size()
 
-        query_states = self.q_proj(hidden_states, multi_modal_mask)
-        key_states = self.k_proj(hidden_states, multi_modal_mask)
-        value_states = self.v_proj(hidden_states, multi_modal_mask)
+        query_states = self.q_proj(hidden_states)
+        key_states = self.k_proj(hidden_states)
+        value_states = self.v_proj(hidden_states)
 
         query_states = query_states.view(bsz, q_len, -1, self.head_dim).transpose(1, 2)
         key_states = key_states.view(bsz, q_len, -1, self.head_dim).transpose(1, 2)
@@ -779,7 +779,7 @@ class Qwen2_5_VLAttention(nn.Module):
         attn_output = attn_output.transpose(1, 2).contiguous()
         attn_output = attn_output.reshape(bsz, q_len, -1)
 
-        attn_output = self.o_proj(attn_output, multi_modal_mask)
+        attn_output = self.o_proj(attn_output)
 
         if not output_attentions:
             attn_weights = None
@@ -939,9 +939,9 @@ class Qwen2_5_VLSdpaAttention(Qwen2_5_VLAttention):
 
         bsz, q_len, _ = hidden_states.size()
 
-        query_states = self.q_proj(hidden_states, multi_modal_mask)
-        key_states = self.k_proj(hidden_states, multi_modal_mask)
-        value_states = self.v_proj(hidden_states, multi_modal_mask)
+        query_states = self.q_proj(hidden_states)
+        key_states = self.k_proj(hidden_states)
+        value_states = self.v_proj(hidden_states)
 
         query_states = query_states.view(bsz, q_len, -1, self.head_dim).transpose(1, 2)
         key_states = key_states.view(bsz, q_len, -1, self.head_dim).transpose(1, 2)
@@ -987,7 +987,7 @@ class Qwen2_5_VLSdpaAttention(Qwen2_5_VLAttention):
         attn_output = attn_output.transpose(1, 2).contiguous()
         attn_output = attn_output.view(bsz, q_len, -1)
 
-        attn_output = self.o_proj(attn_output, multi_modal_mask)
+        attn_output = self.o_proj(attn_output)
 
         return attn_output, None, past_key_value
 
@@ -1054,7 +1054,7 @@ class Qwen2_5_VLDecoderLayer(nn.Module):
 
         hidden_states = self.input_layernorm(hidden_states)
         if torch.isnan(hidden_states).any():
-            import pdb;pdb.set_trace()
+            raise FloatingPointError("Non-finite values in decoder computation")
 
         # Self Attention
         hidden_states, self_attn_weights, present_key_value = self.self_attn(

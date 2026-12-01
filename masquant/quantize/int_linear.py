@@ -90,9 +90,7 @@ class QuantLinear(nn.Module):
         # 检查形状
         if mask_value is None or mask_value.shape != input_tensor.shape:
             # 使用 torch.zeros_like 创建一个与 input_tensor 相同形状的零张量
-            print(f'do not support !!!!')
-            import pdb;
-            pdb.set_trace()
+            raise ValueError("Modality mask and linear input must have the same shape")
 
         # 使用 torch.where 进行掩码选择
         return torch.where(mask_value, input_tensor, torch.zeros_like(input_tensor))
@@ -111,6 +109,8 @@ class QuantLinear(nn.Module):
         return indices, tensor1[indices], tensor2[indices]
 
     def forward_mas_train(self, input: torch.Tensor, multi_modal_mask=None):
+        if not self.use_weight_quant and not self.use_act_quant:
+            return self.fwd_func(input, self.weight, self.bias)
         cur_dtype = input.dtype
         target_dtype = torch.bfloat16
         inference_mode = self.inference_mode
@@ -220,8 +220,7 @@ class QuantLinear(nn.Module):
             # print(f'layer_{self.layer_index}, name: {self.name}, out_text: {out_text.mean()}, out_audio: {out_audio.mean()}, out_vision: {out_vision.mean()}')
             out = out_text + out_vision + out_audio
             if torch.isnan(out_vision).any() or torch.isnan(out_text).any() or torch.isnan(out_audio).any():
-                import pdb;
-                pdb.set_trace()
+                raise FloatingPointError("Non-finite values in decoder computation")
 
             out = out.to(cur_dtype)
 
@@ -230,6 +229,9 @@ class QuantLinear(nn.Module):
         # return out, input_text, input_vision, input_audio, weight_text, weight_vision, weight_audio
 
     def forward_mas_infer(self, input: torch.Tensor, multi_modal_mask=None):
+        if input.shape[1] == 1:
+            x = self.act_quantizer(input / self.text_smooth_scale)
+            return self.fwd_func(x, self.q_weight, self.bias)
         # 三模态补偿模式
         cur_dtype = input.dtype
         target_dtype = torch.bfloat16

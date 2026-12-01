@@ -4406,6 +4406,8 @@ class Qwen2_5OmniForConditionalGeneration(Qwen2_5OmniPreTrainedModel, Generation
             weights_only=weights_only,
             **kwargs,
         )
+        if not model.has_talker:
+            return model
         spk_path = cached_file(
             pretrained_model_name_or_path,
             "spk_dict.pt",
@@ -4465,7 +4467,7 @@ class Qwen2_5OmniForConditionalGeneration(Qwen2_5OmniPreTrainedModel, Generation
                 - **Text** (`torch.Tensor`): Generated text token sequence.
                 - **Audio waveform** (`torch.Tensor`): Generated audio waveform.
         """
-        if speaker not in self.speaker_map:
+        if self.has_talker and return_audio is not False and speaker not in self.speaker_map:
             raise ValueError(f"{speaker} is not available, available speakers: {self.speaker_map.keys()}")
         if return_audio and not self.has_talker:
             raise ValueError(
@@ -4516,7 +4518,6 @@ class Qwen2_5OmniForConditionalGeneration(Qwen2_5OmniPreTrainedModel, Generation
                 talker_kwargs[key] = value
             if key not in token2wav_kwargs:
                 token2wav_kwargs[key] = value
-        speaker_params = self.speaker_map[speaker]
 
         # 1. Generate from thinker module
         generate_audio = return_audio and self.has_talker
@@ -4529,6 +4530,7 @@ class Qwen2_5OmniForConditionalGeneration(Qwen2_5OmniPreTrainedModel, Generation
         if not generate_audio:
             return thinker_result
 
+        speaker_params = self.speaker_map[speaker]
         # 2. Generate speech tokens from talker module
         embeds_to_talker = thinker_result.hidden_states[0][0].clone().to(self.talker.device)
         if thinker_kwargs.get("input_features", None) is not None:

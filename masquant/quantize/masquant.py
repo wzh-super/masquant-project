@@ -197,7 +197,7 @@ def masquant(
         layers = model.model.layers
         model.model.embed_tokens = model.model.embed_tokens.to(dev)
         model.model.norm = model.model.norm.to(dev)
-        model.visual = model.visual.to(dev)
+        model.visual.to(dev)
         model.visual.rotary_pos_emb = model.visual.rotary_pos_emb.to(dev)
         model.model.rotary_emb = model.model.rotary_emb.to(dev)
         model.audio_tower = model.audio_tower.to(dev)
@@ -220,7 +220,7 @@ def masquant(
         layers = model.language_model.layers
         model.language_model.embed_tokens = model.language_model.embed_tokens.to(dev)
         model.language_model.norm = model.language_model.norm.to(dev)
-        model.visual = model.visual.to(dev)
+        model.visual.to(dev)
         model.visual.rotary_pos_emb = model.visual.rotary_pos_emb.to(dev)
         model.language_model.rotary_emb = model.language_model.rotary_emb.to(dev)
         
@@ -257,6 +257,9 @@ def masquant(
     multi_modal_mask_cache = []
         
     # catch the first layer input
+    class CapturedInput(Exception):
+        pass
+
     class Catcher(nn.Module):
         def __init__(self, module):
             super().__init__()
@@ -289,7 +292,7 @@ def masquant(
                 multi_modal_mask_cache.append(kwargs['multi_modal_mask'])
             
             if torch.isnan(inp).any():
-                import pdb;pdb.set_trace()
+                raise FloatingPointError("Non-finite values in decoder computation")
             inps.append(inp.squeeze(0))
             cache["i"] += 1
             if 'position_embeddings' in kwargs:
@@ -297,7 +300,7 @@ def masquant(
             attention_mask_cache.append(kwargs["attention_mask"])
             if self.is_llama:
                 position_ids_cache.append(kwargs["position_ids"])
-            raise ValueError
+            raise CapturedInput
 
     layers[0] = Catcher(layers[0])
     layers[0].is_llama = is_llama
@@ -316,7 +319,7 @@ def masquant(
                         model(**inputs)
                     else:                
                         model(batch["input_ids"].to(dev), batch['attention_mask'])
-                except ValueError:
+                except CapturedInput:
                     pass
     # move embedding layer and first layer to cpu
     layers[0] = layers[0].module
@@ -371,7 +374,7 @@ def masquant(
             elif "llama" in args.net.lower():
                 qlayer = DecoderLayer(lm.model.config, layer, args)
             elif 'Qwen2.5-VL' in args.model:
-                qlayer = DecoderLayer(lm.model.config, layer, args, layer_idx=i)
+                qlayer = DecoderLayer(lm.model.config.text_config, layer, args, layer_idx=i)
         qlayer = qlayer.to(dev)
 
         # obtain output of full-precision model
@@ -388,7 +391,7 @@ def masquant(
                             fp_inps[j] = qlayer(fp_inps[j].unsqueeze(0) if fp_inps[j].dim() == 2 else fp_inps[j], attention_mask=attention_mask_cache[j])[0]
                         
                         if torch.isnan(fp_inps[j]).any() == True:
-                            import pdb;pdb.set_trace()
+                            raise FloatingPointError("Non-finite values in decoder computation")
                         
                         if args.aug_loss:
                             if len(position_embeddings_cache) and len(multi_modal_mask_cache):
@@ -403,7 +406,7 @@ def masquant(
         use_shift = True 
         if is_llama or args.abits == 16:
             use_shift = False                   # deactivate channel-wise shifting for llama model and weight-only quantization
-        if args.let and args.resume is None:
+        if act_scales is not None and args.resume is None:
             for name,module in qlayer.named_modules():
                 if isinstance(module, QuantLinear):
                     for key in pairs.keys():
@@ -569,46 +572,36 @@ def masquant(
                             
                             total_mask = (text_mask.sum() + audio_mask.sum() + image_mask.sum())
                             loss = (text_diff.sum() + audio_diff.sum() + vision_diff.sum()) / total_mask
-                        elif args.loss_multi_modal_mae_alpha: 
+                        elif args.loss_multi_modal_mae_alpha:
                             (audio_mask, image_mask, text_mask) = multi_modal_mask_cache[j]
-                            quant_diff = (quant_out-fp_inps[j]).abs()
-                            text_diff = quant_diff*text_mask
-                            total_mask = text_mask.sum()
-                            
-                            if audio_mask is not None:
-                                audio_diff = quant_diff*audio_mask
-                                total_mask += audio_mask.sum()
-                                audio_grad = 1.0
-                                if grad_info is not None:
-                                    # 这个是实际通过 MBQ 的梯度信息去读取的，实际发现，效果并不好，不如取所有 layer中的 max 梯度作为各层的梯度的值，所以这个0.5478636880998574是 qwen2.5-omni-3b 的值.
-                                    audio_grad = grad_info[f'layers.{i}']['aud_avg_grad'] / grad_info[f'layers.{i}']['cap_avg_grad']
-                                    # audio_grad = 0.5478636880998574
-                                audio_diff = audio_grad * audio_diff
-                                
-                            if image_mask is not None:
-                                vision_diff = quant_diff*image_mask
-                                total_mask += image_mask.sum()
-                                # 针对 qwen-omni 模型，这个 0.5 是瞎猜的,  text : audio : vision = 1 : 1 : 0.5 
-                                vision_grad = 0.5
-                                if grad_info is not None:
-                                    # 这个 0.14992747247178426 的意义同audio_grad
-                                    # 针对 qwen-vl-3b 模型，这个0.126 是通过 MBQ 进行 per-layer梯度信息采集得到的 0.12593715319890053. text: vision = 1: 0.126
-                                    # 针对qwen-vl-7b 0.11022980689742588，接近于 0.11
-                                    vision_grad = grad_info[f'layers.{i}']['vis_avg_grad'] / grad_info[f'layers.{i}']['cap_avg_grad']
-                                    # vision_grad = 0.14992747247178426
-                                    vision_grad = 0.126
-                                vision_diff = vision_grad * vision_diff
-                            if audio_mask is not None and image_mask is not None:
-                                loss = (text_diff.sum() + audio_diff.sum() + vision_diff.sum()) / total_mask
+                            if text_mask is None and audio_mask is None and image_mask is None:
+                                text_mask = torch.ones_like(quant_out, dtype=torch.bool)
+                            masks = (text_mask, audio_mask, image_mask)
+                            if args.modality_loss == "paper":
+                                error = (quant_out.float() - fp_inps[j].float()).abs()
+                                weights = (args.lambda_text, args.lambda_audio, args.lambda_vision)
+                                loss = sum(weight * error.masked_select(mask).mean()
+                                           for mask, weight in zip(masks, weights) if mask is not None and mask.any())
                             else:
-                                loss = (text_diff.sum() + vision_diff.sum()) / total_mask
+                                error = (quant_out - fp_inps[j]).abs()
+                                audio_weight = 1.0
+                                if grad_info is not None and audio_mask is not None:
+                                    gradients = grad_info[f"layers.{i}"]
+                                    audio_weight = gradients["aud_avg_grad"] / gradients["cap_avg_grad"]
+                                # Upstream overrides the per-layer vision gradient ratio with 0.126.
+                                vision_weight = 0.126 if grad_info is not None else 0.5
+                                weights = (args.lambda_text, args.lambda_audio * audio_weight,
+                                           args.lambda_vision * vision_weight)
+                                total_error = sum((weight * (error * mask)).sum()
+                                                  for mask, weight in zip(masks, weights) if mask is not None)
+                                loss = total_error / sum(mask.sum() for mask in masks if mask is not None)
                         else:
                             loss = loss_func(fp_inps[j].to(torch.float32), quant_out.to(torch.float32))
                         if args.aug_loss:
                             loss += loss_func(fp_inps_2[j], quant_out)
                     if not math.isfinite(loss.item()):
                         logger.info("Loss is NAN, stopping training")
-                        import pdb; pdb.set_trace()
+                        raise FloatingPointError("Non-finite values in decoder computation")
                         
                     loss_list.append(loss.detach().cpu())
                     optimizer.zero_grad()
@@ -618,7 +611,7 @@ def masquant(
                     
                     if not check_gradient(qlayer):
                         print("梯度爆炸！训练终止。")
-                        import pdb;pdb.set_trace()
+                        raise FloatingPointError("Non-finite values in decoder computation")
 
                 if len(loss_list) > 0:
                     loss_mean = torch.stack(loss_list).mean()
@@ -633,6 +626,7 @@ def masquant(
                 if args.auto_epochs and loss_mean.data > 1.0 and max_epochs <= args.epochs:
                     max_epochs += max_epochs
                     logger.info(f"Extending training. New max_epochs: {max_epochs}")
+            truncate_scale(qlayer, args)
             clear_temp_variable(qlayer)
             del optimizer        
         # real smooth and quantization
@@ -653,7 +647,7 @@ def masquant(
             register_scales_and_zeros(qlayer)
             layers[i] = qlayer.to("cpu")
             mas_parameters[i] = mas_state_dict(qlayer)
-            torch.save(mas_parameters, os.path.join(args.output_dir, f"mas_parameters.pth"))
+            utils.save_tensor_file(mas_parameters, os.path.join(args.output_dir, "mas_parameters.pth"))
         else:
             #  merge_scale的情况下，才需要进行 reuse，这说明是在跑 MAS-Quant 训练出来的模式
             # args.resume 为 False，但是 act_scale 为 True，这说明是在跑 smoothquant 原始的效果
@@ -661,10 +655,14 @@ def masquant(
                 reuse_scale(qlayer, args)
             register_scales_and_zeros(qlayer)
             layers[i] = qlayer.to("cpu")
+            if args.parameters_out is not None:
+                mas_parameters[i] = mas_state_dict(qlayer)
         del layer
         torch.cuda.empty_cache()
 
-    del inps
+    if args.parameters_out is not None:
+        utils.save_tensor_file(mas_parameters, args.parameters_out)
+    inps.clear()
     del quant_inps
     del fp_inps
     del fp_inps_2
