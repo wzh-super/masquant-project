@@ -216,3 +216,7 @@ Use one sweep per input selection when collecting curve points. The upstream hel
 - Added generation scoring behind `--eval_omni_task`. `scripts/score_omni.py` reproduces the WER of Qwen2-Audio `eval_audio/evaluate_asr.py`, the protocol Qwen2.5-Omni ASR results are usually checked against: corpus edit distance over total reference tokens. English applies the Whisper English and basic normalizers and scores words. Mandarin applies the speechio `cn_tn` normalizer and scores characters. The normalizers are copied unchanged into `scripts/qwen2_audio_eval/`. OmniBench expects a leading option letter. The paper does not state its ASR normalization.
 - Fixed limited-PPL normalization, an extra zero SQNR column, tuple indexing of hidden states, truncated Omni visual answers and lmms-eval CLI context. CMC handles singular calibration matrices with a pseudoinverse. Its adapter files retain inference precision. Effective ranks and sweep points are machine-readable.
 - MiniCPM-V-2.6 remains an upstream experimental path with placeholder vision-token handling. Its metrics are outside this Qwen run matrix.
+
+## License
+
+Apache License 2.0 ([LICENSE](LICENSE)), the license of the upstream MASQuant release. Vendored code keeps its own license: `mbq/` is MIT ([mbq/LICENSE](mbq/LICENSE)); `scripts/qwen2_audio_eval/` holds the openai/whisper normalizers (MIT) and speechio `cn_tn.py` (Apache-2.0), see [SOURCE.md](scripts/qwen2_audio_eval/SOURCE.md).

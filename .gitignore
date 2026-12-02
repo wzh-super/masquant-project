@@ -5,3 +5,4 @@ __pycache__/
 hpc.env
 slurm-*.out
 docs/paper/
+CLAUDE.md
