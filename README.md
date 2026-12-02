@@ -22,7 +22,7 @@ rm "$req"
 
 Run the entry points from the checkout. The upstream editable-install metadata pins sacrebleu 1.5.0, while its environment freeze pins 2.5.1. The commands above use the freeze.
 
-The release freeze pins PyTorch/torchaudio 2.9.0, torchvision 0.24.0, CUDA 12.8 runtime libraries, transformers 4.52.4, lmms-eval 0.4.0, datasets 4.4.1, qwen-vl-utils 0.0.14 and qwen-omni-utils 0.0.8. The driver must support this CUDA build. SDPA is the default. For FlashAttention, install `flash_attn==2.8.3` with the environment's Python and `--no-build-isolation` after installing torch. Select it with `MASQUANT_ATTN=flash_attention_2`. The environment needs a working audio decoder for FLAC, WAV and MP3. [Pinned requirements](masquant/requirements.txt)
+The release freeze pins PyTorch/torchaudio 2.9.0, torchvision 0.24.0, CUDA 12.8 runtime libraries, transformers 4.52.4, lmms-eval 0.4.0, datasets 4.4.1, qwen-vl-utils 0.0.14 and qwen-omni-utils 0.0.8. The driver must support this CUDA build. FlashAttention 2 is the default, as in the upstream release, which hard-codes `flash_attention_2`. With SDPA the vision encoders materialize a full attention mask and run out of memory on large MMMU and OmniBench images, even on 80 GB. Install `flash_attn==2.8.3` with the environment's Python and `--no-build-isolation` after installing torch, or a prebuilt wheel matching torch 2.9 and CUDA 12.8. Select SDPA with `MASQUANT_ATTN=sdpa`. The jobs need an `ffmpeg` binary on `PATH`: nine OmniBench clips are AAC in M4A containers despite their `.mp3` names, and librosa decodes them through audioread. [Pinned requirements](masquant/requirements.txt)
 
 ## Downloads for offline compute nodes
 

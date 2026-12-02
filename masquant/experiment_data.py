@@ -15,7 +15,7 @@ def add_runtime_args(parser):
     parser.add_argument("--model", default=model, required=model is None)
     parser.add_argument("--data-root", type=Path, default=DATA_ROOT)
     parser.add_argument("--attn_implementation", choices=["sdpa", "flash_attention_2"],
-                        default=os.getenv("MASQUANT_ATTN", "sdpa"))
+                        default=os.getenv("MASQUANT_ATTN", "flash_attention_2"))
 
 
 def sharegpt_rows(with_captions=False):
