@@ -15,7 +15,7 @@ set +a
 python3.10 -m venv "${MASQUANT_PYTHON%/bin/python}"
 req=$(mktemp)
 sed '/^flash_attn==/d' masquant/requirements.txt > "$req"
-"$MASQUANT_PYTHON" -m pip install -r "$req" jieba==0.42.1 matplotlib==3.10.7
+"$MASQUANT_PYTHON" -m pip install -r "$req" more-itertools==10.8.0 matplotlib==3.10.7
 "$MASQUANT_PYTHON" -m pip check
 rm "$req"
 ```
@@ -213,6 +213,6 @@ Use one sweep per input selection when collecting curve points. The upstream hel
 - Fixed a baseline ambiguity. RTN uses `main.py --mode train --epochs 0`, merged scales initialized to one, and no activation file. SmoothQuant adds `--act-scales` with merged scales, zero epochs, no resume and no LET optimization. Upstream silently ignored that file without `--let`. MAS uses split scales and the `--let` parameter fit. Uniform uses the same optimizer with a shared scale.
 - `--modality-loss release` (default) pools masked errors with the upstream weights. `--modality-loss paper` implements Eq. 13 by summing the lambda-weighted mean errors of present modalities.
 - LibriSpeech and WenetSpeech prompts use the Qwen2.5-Omni speech-recognition system prompt "You are a speech recognition model." with "Transcribe the English audio into text without any punctuation marks." or "请将这段中文语音转换为纯文本，去掉标点符号。" With the virtual-human system prompt the dense model chats about the audio instead of transcribing it. The mixed calibration manifest inherits the LibriSpeech prompt.
-- Added generation scoring behind `--eval_omni_task`. `scripts/score_omni.py` computes corpus edit distance divided by total reference words. English uses normalized whitespace tokens. Mandarin uses jieba 0.42.1 with HMM disabled for word segmentation. OmniBench expects a leading option letter. These prompt and scoring choices affect comparison to the paper.
+- Added generation scoring behind `--eval_omni_task`. `scripts/score_omni.py` reproduces the WER of Qwen2-Audio `eval_audio/evaluate_asr.py`, the protocol Qwen2.5-Omni ASR results are usually checked against: corpus edit distance over total reference tokens. English applies the Whisper English and basic normalizers and scores words. Mandarin applies the speechio `cn_tn` normalizer and scores characters. The normalizers are copied unchanged into `scripts/qwen2_audio_eval/`. OmniBench expects a leading option letter. The paper does not state its ASR normalization.
 - Fixed limited-PPL normalization, an extra zero SQNR column, tuple indexing of hidden states, truncated Omni visual answers and lmms-eval CLI context. CMC handles singular calibration matrices with a pseudoinverse. Its adapter files retain inference precision. Effective ranks and sweep points are machine-readable.
 - MiniCPM-V-2.6 remains an upstream experimental path with placeholder vision-token handling. Its metrics are outside this Qwen run matrix.

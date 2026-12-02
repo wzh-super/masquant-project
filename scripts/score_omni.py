@@ -5,14 +5,21 @@ import json
 import re
 import unicodedata
 
+from qwen2_audio_eval.cn_tn import TextNorm
+from qwen2_audio_eval.whisper_normalizer.basic import BasicTextNormalizer
+from qwen2_audio_eval.whisper_normalizer.english import EnglishTextNormalizer
+
+# Normalizers and tokenization of Qwen2-Audio eval_audio/evaluate_asr.py compute_wer.
+CHINESE = TextNorm(to_banjiao=False, to_upper=False, to_lower=False, remove_fillers=False,
+                   remove_erhua=False, check_chars=False, remove_space=False, cc_mode="")
+ENGLISH, BASIC = EnglishTextNormalizer(), BasicTextNormalizer()
+
 
 def words(text, chinese):
-    text = unicodedata.normalize("NFKC", text).casefold().replace("’", "'")
-    text = re.sub(r"[^\w\s']", " ", text)
-    if chinese:
-        import jieba
-        return [word for word in jieba.cut(text, HMM=False) if word.strip()]
-    return text.split()
+    text = CHINESE(text) if chinese else BASIC(ENGLISH(text))
+    kept = " ".join(t for t in text.split(" ") if not all(unicodedata.category(c)[0] == "P" for c in t))
+    items = kept.lower().split()
+    return list("".join(items)) if chinese else items
 
 
 def edits(a, b):
