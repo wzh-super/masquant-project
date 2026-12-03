@@ -116,7 +116,7 @@ bash scripts/job.sh submit STAGE MODEL BITS METHOD [COMMA_SEPARATED_TASKS]
 | `gen_grad` | Generate MBQ gradient statistics from the selected calibration rows. Write `mbq-gradients.pt` under the model, dataset, sample count and attention directory. |
 | `search` | Search AWQ or MBQ scales and write `<bits>/<method>-scales.pt`. MBQ reads gradient statistics. |
 | `mas` | Load activation maxima and fit `mas_parameters.pth` with `main.py`. `METHOD=uniform` shares a smoothing vector across modalities. |
-| `cmc` | Read split MAS parameters. `infer_mas.py` and `quantize/svd_utils.py` collect the Gram matrices, compute whitening and factor the modality residual. Persist whitening, adapters and per-projection effective ranks. |
+| `cmc` | Read split MAS parameters. `infer_mas.py` and `quantize/svd_utils.py` collect the Gram matrices, compute whitening and factor the modality residual. Persist adapters and per-projection effective ranks, then delete the whitening matrices (7 to 40 GB per fit), so each CMC job recomputes them. |
 | `eval` | Evaluate the named method. CMC reuses adapters when available and builds them from MAS parameters on first use. |
 | `dominance` | Use existing activation scales or collect them. Write channel shares and pairwise range ratios. |
 | `all` | Run each prerequisite and the selected evaluations in order. RTN and dense evaluate directly. SmoothQuant collects scales. MAS and uniform fit scales. CMC runs all four stages. AWQ searches then evaluates. MBQ first loads or generates gradients. |

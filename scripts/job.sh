@@ -131,6 +131,8 @@ search() {
 }
 compensate() {
     "$MASQUANT_PYTHON" "${infer[@]}" --rank-result "$cmc/ranks.csv"
+    # Evaluation loads adapters.pt. The whitening matrices take 7 to 40 GB per fit.
+    rm -f "$fit/white-$white.pt"
 }
 evaluate() {
     local cmd=("${zero_epoch[@]}")
