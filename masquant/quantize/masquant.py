@@ -21,6 +21,7 @@ from models.int_falcon_layer import QuantFalconDecoderLayer
 from models.int_minicpm_layer import QuantMiniCPMDecoderLayerV2
 from quantize.int_linear import QuantLinear
 from contextlib import nullcontext
+from functools import partial
 import copy
 import math
 import utils
@@ -355,6 +356,25 @@ def masquant(
         mas_parameters = torch.load(args.resume)
     else:
         mas_parameters = {}
+
+    use_salience = ('Qwen2.5-VL' in args.model and args.salience_gamma > 0
+                    and args.loss_multi_modal_mae_alpha and args.modality_loss == "release")
+    if use_salience:
+        from quantize.salience import salience_weights
+        previous_scores = [None] * args.nsamples
+        vision_weights = [None] * args.nsamples
+
+        def capture_salience(sample, attn, _, kwargs):
+            image_mask = kwargs["multi_modal_mask"][1]
+            if image_mask is not None:
+                token_mask = image_mask[..., 0]
+                weights, previous_scores[sample] = salience_weights(
+                    attn, kwargs["hidden_states"], kwargs["position_embeddings"],
+                    token_mask, previous_scores[sample], args.salience_gamma,
+                )
+                coefficients = torch.ones_like(token_mask, dtype=weights.dtype)
+                coefficients[token_mask] = weights
+                vision_weights[sample] = coefficients.unsqueeze(-1)
     
     for i in range(len(layers)):
         logger.info(f"=== Start quantize layer {i} ===")
@@ -384,7 +404,12 @@ def masquant(
                 with torch.cuda.amp.autocast(dtype=dtype):
                     for j in range(args.nsamples):
                         if len(position_embeddings_cache) and len(multi_modal_mask_cache):
-                            fp_inps[j] = qlayer(fp_inps[j].unsqueeze(0) if fp_inps[j].dim() == 2 else fp_inps[j], attention_mask=attention_mask_cache[j], position_embeddings=position_embeddings_cache[j], multi_modal_mask=multi_modal_mask_cache[j])[0]
+                            hook = nullcontext()
+                            if use_salience:
+                                hook = qlayer.self_attn.register_forward_pre_hook(
+                                    partial(capture_salience, j), with_kwargs=True)
+                            with hook:
+                                fp_inps[j] = qlayer(fp_inps[j].unsqueeze(0) if fp_inps[j].dim() == 2 else fp_inps[j], attention_mask=attention_mask_cache[j], position_embeddings=position_embeddings_cache[j], multi_modal_mask=multi_modal_mask_cache[j])[0]
                         elif len(position_embeddings_cache):
                             fp_inps[j] = qlayer(fp_inps[j].unsqueeze(0) if fp_inps[j].dim() == 2 else fp_inps[j], attention_mask=attention_mask_cache[j], position_embeddings=position_embeddings_cache[j])[0]
                         else:
@@ -592,8 +617,14 @@ def masquant(
                                 vision_weight = 0.126 if grad_info is not None else 0.5
                                 weights = (args.lambda_text, args.lambda_audio * audio_weight,
                                            args.lambda_vision * vision_weight)
-                                total_error = sum((weight * (error * mask)).sum()
-                                                  for mask, weight in zip(masks, weights) if mask is not None)
+                                total_error = 0
+                                for mask, weight in zip(masks, weights):
+                                    if mask is None:
+                                        continue
+                                    term = weight * (error * mask)
+                                    if use_salience and mask is image_mask:
+                                        term = term * vision_weights[j].to(error.dtype)
+                                    total_error = total_error + term.sum()
                                 loss = total_error / sum(mask.sum() for mask in masks if mask is not None)
                         else:
                             loss = loss_func(fp_inps[j].to(torch.float32), quant_out.to(torch.float32))

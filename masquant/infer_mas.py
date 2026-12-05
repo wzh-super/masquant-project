@@ -98,6 +98,8 @@ Path(args.cache_dir).mkdir(parents=True, exist_ok=True)
 scales_path = args.scales_path
 artifact_dir = Path(scales_path).parent
 artifact_key = f"{args.net}-w{args.wbits}a{args.abits}-{Path(scales_path).stem}-{args.cali_data_type}-n{args.n_cali_samples}"
+if 'Qwen2.5-VL' in args.model and args.salience_gamma > 0:
+    artifact_key += f"-g{args.salience_gamma}"
 n_samples = args.n_samples
 n_cali_samples = args.n_cali_samples
 # cali_data_type = args.cali_data_type

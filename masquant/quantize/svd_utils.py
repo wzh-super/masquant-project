@@ -100,6 +100,10 @@ def get_id_matrix(model):
             white_matrix[name] = torch.eye(m.weight.shape[1], dtype=torch.float64)
     return white_matrix
 
+def uses_salience(args, output_type="vision"):
+    return 'Qwen2.5-VL' in args.model and output_type == "vision" and args.salience_gamma > 0
+
+
 def load_calibration(processor, args, data_type):
     from utils import save_tensor_file
 
@@ -110,7 +114,8 @@ def load_calibration(processor, args, data_type):
     else:
         if 'qwen' in args.net.lower():
             calibration_dataset = prepare_dataset(n_sample=args.n_cali_samples, data_type=data_type, data_root=args.data_root)
-            dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=args.batch_size, is_qwen_vl="vl" in args.net.lower())
+            batch_size = 1 if uses_salience(args) else args.batch_size  # Salience assumes one unpadded sample.
+            dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=batch_size, is_qwen_vl="vl" in args.net.lower())
         else:
             raise ValueError
         save_tensor_file(dataloader, cache_dataloader)
@@ -152,12 +157,31 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
         else:
             multimodal_token_index = model.config.audio_token_index
 
+    hooks = []
+    use_salience = uses_salience(args, output_type)
+    if use_salience:
+        from quantize.salience import salience_weights
+
+        def capture_salience(attn, _, kwargs):
+            nonlocal token_weights, previous_score
+            weights, previous_score = salience_weights(
+                attn, kwargs["hidden_states"], kwargs["position_embeddings"],
+                multimodal_mask, previous_score, args.salience_gamma,
+            )
+            token_weights = torch.zeros(multimodal_mask.shape, device=weights.device)
+            token_weights[multimodal_mask] = weights
+            token_weights = token_weights.unsqueeze(-1)
+
+        for layer in model.model.language_model.layers:
+            hooks.append(layer.self_attn.register_forward_pre_hook(capture_salience, with_kwargs=True))
+
     def stat_tensor(name, tensor, multimodal_mask=None):
         tmp_tensor = tensor.div(multimodal_scales[name]) #先除以vision_token_scale,这是vision_token的真实激活
         multimodal_mask = multimodal_mask.unsqueeze(-1).expand_as(tensor).cuda()
         scaled_input = tmp_tensor * multimodal_mask
         multimodal_tensor = scaled_input.float()
-        adds = torch.matmul(multimodal_tensor.transpose(1, 2), multimodal_tensor)
+        weighted = multimodal_tensor * token_weights if use_salience else multimodal_tensor
+        adds = torch.matmul(weighted.transpose(1, 2), multimodal_tensor)
         adds_sum = torch.sum(adds, dim=0)
         if name in covs:
             covs[name] = covs[name] + adds_sum
@@ -166,7 +190,7 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
 
         if projections is not None:
             quantized = act_quantizer(scaled_input).float()
-            cross = torch.matmul(multimodal_tensor.transpose(1, 2), quantized).sum(dim=0)
+            cross = torch.matmul(weighted.transpose(1, 2), quantized).sum(dim=0)
             if name in cross_products:
                 cross_products[name].add_(cross)
             else:
@@ -177,13 +201,13 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
             x = x[0]
         stat_tensor(name, x, multimodal_mask=multimodal_mask)
 
-    hooks = []
     for name, m in compensated_linears(model):
         hooks.append(m.register_forward_hook(functools.partial(stat_input_hook, name=name)))
 
     dataloader = load_calibration(processor, args, data_type)
     for batch in tqdm(dataloader, desc="Collecting activation stats"):
-        multimodal_mask = (batch['input_ids'] == multimodal_token_index)
+        multimodal_mask = (batch['input_ids'] == multimodal_token_index).to(device)
+        token_weights = previous_score = None
         inputs = {k: v.to(device) for k, v in batch.items()}
         with torch.no_grad():
             model(**inputs)

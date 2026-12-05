@@ -29,8 +29,10 @@ stage=${1:?stage: all, scales, gen_grad, search, mas, cmc, eval or dominance}
 model=${2:?use the Hugging Face model directory name}
 bits=${3:-W4A8}
 method=${4:-cmc}
+gamma=0
 case "$model" in
     Qwen2.5-VL-[37]B-Instruct)
+        gamma=${SALIENCE_GAMMA:-0}
         dataset=text-vision
         sqnr_data=sharegpt
         default_tasks=mmmu_val,ocrbench,vizwiz_vqa_val,scienceqa_img,textvqa_val
@@ -83,6 +85,7 @@ loss=${MODALITY_LOSS:-release}
 run=${RUN_ID:-${SLURM_JOB_ID:-local}}
 out="$MASQUANT_OUTPUT_ROOT/$run/$model/$dataset-n$samples-${MASQUANT_ATTN:-flash_attention_2}"
 fit="$out/$bits/$inference_mode-$loss-e$epochs-t$lt-v$lv-a$la"
+if awk -v gamma="$gamma" 'BEGIN { exit (gamma == 0) }'; then fit+="-g$gamma"; fi
 cmc="$fit/cmc-$white-r$rank"
 white_path="$fit/white-$white.pt"
 if [[ $rank_mode != fixed ]]; then cmc+="-$rank_mode"; fi
@@ -93,7 +96,7 @@ if [[ $method == cmc ]]; then result=$cmc; fi
 job="$result/${SLURM_JOB_ID:-local}"
 mkdir -p "$cmc" "$job/cache"
 cd "$repo/masquant"
-common=(--model "$MASQUANT_MODEL_ROOT/$model" --cache_dir "$job/cache")
+common=(--model "$MASQUANT_MODEL_ROOT/$model" --cache_dir "$job/cache" --salience-gamma "$gamma")
 act="$out/$model-$dataset-$samples.pt"
 params="$fit/mas_parameters.pth"
 quant=(--wbits "$wbits" --abits "$abits")
