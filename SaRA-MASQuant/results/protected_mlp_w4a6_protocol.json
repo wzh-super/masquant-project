@@ -1,0 +1,53 @@
+{
+  "method": "Transfer the W4A8 block-1 gate/up rank floor unchanged to W4A6",
+  "activation_bits": 6,
+  "weight_bits": 4,
+  "gamma": 0.5,
+  "target_rank_ratio": 0.02,
+  "positive_fixed_rank_floor": 32,
+  "protected": [
+    "1.mlp.gate_proj",
+    "1.mlp.up_proj"
+  ],
+  "protected_rank_each": 40,
+  "seed": 2,
+  "calibration_samples": 128,
+  "calibration_epochs": 2,
+  "comparisons": [
+    "protected-mlp-w4a6 versus E5-w4a6",
+    "protected-mlp-w4a6 versus E2-w4a6",
+    "E5-w4a6 versus E2-w4a6"
+  ],
+  "questions": "The same 500 held-out questions as the W4A8 confirmation, five tasks with 100 questions each. This tests transfer across bit widths on the same questions.",
+  "selection": "Projection names and rank floors are fixed from the W4A8 discovery. No W4A6 holdout responses were generated before this extension. The W4A6 unprotected 120-question pilot was already observed.",
+  "splits": {
+    "mmmu": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "ef3851cbc6115e3302a7123e41fab71e526486846c01d971a763140d0a037515"
+    },
+    "ocrbench": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "ff8f4a2fe11c8fc0c081511a500a42f81d6852b15ef2d3520d7c883f48bb42de"
+    },
+    "vizwiz": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "95d12f2207eb963053312f94724930b0489b35e291ca01548e366b64a669e199"
+    },
+    "scienceqa": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "492596fd6cab1bfec5030a66a4cc9aa4c07cd0726734672d7ac23434e56737e1"
+    },
+    "textvqa": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "8ebf63a665536765874db484674ca724af1abc14790150aa0fc77a2b786fbc5e"
+    }
+  },
+  "generation": "Use the full-task decoding and complete parent batches, scoring indices 24 through 123 in the fixed per-task permutation.",
+  "bootstrap_replicates": 3000,
+  "diagnostic": "First 12 held-out TextVQA images, mean visual-token SQNR over 36 blocks and at block 1",
+  "parent_protocol_sha256": "3e0199a560e4476253c2d0c50fd9f00791bebfe1891da39009c4eac1a8528b11",
+  "config_sha256": {
+    "upstream-w4a6-g0": "9ce4fd0e68874acb6ce981c297ebb45d3b436a4f3e2b63490603b0f866a228de",
+    "upstream-w4a6-g05": "f10f7f1e6f97b65751317841b6365c63a1b5b279d18c3b9780328defedf6b9e2"
+  }
+}

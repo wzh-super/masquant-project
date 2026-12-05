@@ -1,0 +1,8 @@
+{"id": "validation_Math_16", "index": 675, "prediction": "B", "reference": "D", "points": 0.0, "input_hash": "4e781f89b9a94bba1d440531d9978cf022822b0d298d502cd5e4eb193cf72c7e", "effective_batch": 8}
+{"id": "validation_Diagnostics_and_Laboratory_Medicine_28", "index": 357, "prediction": "D.", "reference": "D", "points": 1.0, "input_hash": "e8cb62f6fbfa03064715ff613268755f9f9c5cdea53b5b162fc89c5a5f337790", "effective_batch": 8}
+{"id": "validation_Geography_23", "index": 502, "prediction": "B", "reference": "D", "points": 0.0, "input_hash": "5556098e2f23dcf65e5b97c221936eb900e7b2152b95f55d3b1fe39e73cdfe31", "effective_batch": 8}
+{"id": "validation_Music_21", "index": 740, "prediction": "A", "reference": "C", "points": 0.0, "input_hash": "6a19a378d42a78d8a6dddfb2e401d68ef3c24f79dd2752917c5dedd3ba92db0e", "effective_batch": 8}
+{"id": "validation_Chemistry_26", "index": 235, "prediction": "A.", "reference": "C", "points": 0.0, "input_hash": "e75cf5254d1be970b08f76c672d9bdf839ce4bcf4fb4efe3c492312fc3d01ccb", "effective_batch": 8}
+{"id": "validation_Architecture_and_Engineering_2", "index": 61, "prediction": "B", "reference": "A", "points": 0.0, "input_hash": "d7a1dcbe6ab3030169d8f7d4fbb5a7050d9ff526844880f8b255eae53c76d9bc", "effective_batch": 8}
+{"id": "validation_Mechanical_Engineering_29", "index": 718, "prediction": "B", "reference": "B", "points": 1.0, "input_hash": "f6c7ac0f3b3e4b7a66f6e5070200b474b8d50e6e53b6bd6a08499bbb252434ba", "effective_batch": 8}
+{"id": "validation_History_14", "index": 523, "prediction": "C", "reference": "C", "points": 1.0, "input_hash": "dac84803dffa1b82c795b41556afd2c9d2a03475c416826cff9ff2bdc8822723", "effective_batch": 8}

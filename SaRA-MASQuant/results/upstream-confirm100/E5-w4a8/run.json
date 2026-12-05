@@ -1,0 +1,38 @@
+{
+  "method": "dynamic",
+  "seed": 2,
+  "bits": 8,
+  "calibration": {
+    "hash": "1f62e565bdf867e3cd74871e238284c94ad6e3e58a8caddf3220b0a30660500d",
+    "fit": "6c45820f37cd7d85b49b8c3162bf1b578c4929cf9ccad94b6030f17bce2a57d7",
+    "bits": 8,
+    "budget": 54706176,
+    "used": 54694912,
+    "training_forward": "upstream",
+    "bias_order": "release",
+    "cmc_gemm": "visual_rows_padded_to_release_shape"
+  },
+  "ratio": 0.02,
+  "max_pixels": 0,
+  "max_new_tokens": 128,
+  "batch": 8,
+  "attention": "segmented-sdpa",
+  "dtype": "torch.bfloat16",
+  "model_revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+  "transformers": "4.52.4",
+  "torch": "2.8.0+cu128",
+  "hardware": "NVIDIA GeForce RTX 5090 D v2",
+  "python": "3.12.14",
+  "task_generation": {
+    "mmmu": 16,
+    "scienceqa": 16,
+    "ocrbench": 128,
+    "textvqa": 128,
+    "vizwiz": 128,
+    "vqa_stop": "ASSISTANT:",
+    "eos_token_id": 151645
+  },
+  "sample_offset": 24,
+  "sample_count": 100,
+  "keep_complete_parent_batches": true
+}

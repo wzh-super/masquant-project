@@ -1,0 +1,7 @@
+{
+  "task": "scienceqa",
+  "n": 24,
+  "full": false,
+  "accuracy_pct": 75.0,
+  "peak_allocated_gib": 11.23334550857544
+}

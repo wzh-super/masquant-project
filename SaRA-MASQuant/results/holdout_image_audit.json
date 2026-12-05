@@ -1,0 +1,90 @@
+{
+  "selection": "Post-hoc image-overlap sensitivity using image hashes only. In fixed task and seeded question order, retain a question when none of its images appeared in discovery or in an earlier retained question.",
+  "distinct_shared_images": [
+    "media/408a55f6155d919891ee4f6e78d982fb609b9660abfe403313faebf3905b8315.jpg"
+  ],
+  "selector_images_shared": [],
+  "removed": [
+    {
+      "task": "ocrbench",
+      "id": "853",
+      "input_sha256": "02676a9e2c385d3b28a71158ff2f98e376766de8a816b971cd2dc1b434d7e1ce",
+      "reason": "earlier_heldout"
+    },
+    {
+      "task": "ocrbench",
+      "id": "775",
+      "input_sha256": "e890cac552ce6d481930c550122734f6928b7d24cb8b0788c4dd977b9fc789e6",
+      "reason": "discovery"
+    }
+  ],
+  "retained_per_task": {
+    "mmmu": 100,
+    "ocrbench": 98,
+    "vizwiz": 100,
+    "scienceqa": 100,
+    "textvqa": 100
+  },
+  "comparisons": [
+    {
+      "before": "E2-w4a8",
+      "after": "E5-w4a8",
+      "delta_pp": -2.456734693877558,
+      "ci_low": -6.1450000000000005,
+      "ci_high": 1.1315408163265317,
+      "higher": 44,
+      "lower": 56,
+      "tied": 398
+    },
+    {
+      "before": "E5-w4a8",
+      "after": "protected-mlp-w4a8",
+      "delta_pp": 1.1240816326530623,
+      "ci_low": -1.9002040816326529,
+      "ci_high": 4.096326530612244,
+      "higher": 36,
+      "lower": 29,
+      "tied": 433
+    },
+    {
+      "before": "E2-w4a8",
+      "after": "protected-mlp-w4a8",
+      "delta_pp": -1.3326530612244958,
+      "ci_low": -4.505306122448979,
+      "ci_high": 1.8162040816326555,
+      "higher": 37,
+      "lower": 44,
+      "tied": 417
+    },
+    {
+      "before": "E2-w4a6",
+      "after": "E5-w4a6",
+      "delta_pp": -10.144897959183673,
+      "ci_low": -14.513969387755102,
+      "ci_high": -5.73654081632653,
+      "higher": 45,
+      "lower": 93,
+      "tied": 360
+    },
+    {
+      "before": "E5-w4a6",
+      "after": "protected-mlp-w4a6",
+      "delta_pp": 9.836326530612245,
+      "ci_low": 5.559989795918367,
+      "ci_high": 13.957540816326533,
+      "higher": 90,
+      "lower": 37,
+      "tied": 371
+    },
+    {
+      "before": "E2-w4a6",
+      "after": "protected-mlp-w4a6",
+      "delta_pp": -0.30857142857142805,
+      "ci_low": -4.457020408163266,
+      "ci_high": 3.8600918367346937,
+      "higher": 62,
+      "lower": 61,
+      "tied": 375
+    }
+  ]
+}

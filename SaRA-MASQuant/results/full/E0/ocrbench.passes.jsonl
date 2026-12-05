@@ -1,0 +1,2 @@
+{"first": 0, "end": 512, "seconds": 337.35899999999674, "peak_allocated_gib": 12.390283107757568, "peak_reserved_gib": 22.58203125, "cache_trims": 2}
+{"first": 512, "end": 1000, "seconds": 287.68799999999464, "peak_allocated_gib": 12.38206148147583, "peak_reserved_gib": 17.9375, "cache_trims": 0}

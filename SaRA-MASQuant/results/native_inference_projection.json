@@ -1,0 +1,265 @@
+{
+  "hardware": "NVIDIA GeForce RTX 5090 D v2",
+  "torch": "2.8.0+cu128",
+  "calibration": "upstream-w4a8-g0",
+  "original_block": 0,
+  "inputs": "seeded BF16 mixed and text-only operator stress inputs",
+  "activation_elements_checked": 2050048,
+  "comparisons": [
+    {
+      "module": "self_attn.q_proj",
+      "batch": 1,
+      "seq": 1,
+      "rank": 40,
+      "values": 2048,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.q_proj",
+      "batch": 1,
+      "seq": 743,
+      "rank": 40,
+      "values": 1521664,
+      "compact_mismatches": 312986,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.q_proj",
+      "batch": 2,
+      "seq": 285,
+      "rank": 40,
+      "values": 1167360,
+      "compact_mismatches": 221015,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.q_proj",
+      "batch": 8,
+      "seq": 162,
+      "rank": 40,
+      "values": 2654208,
+      "compact_mismatches": 545161,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.k_proj",
+      "batch": 1,
+      "seq": 1,
+      "rank": 32,
+      "values": 256,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.k_proj",
+      "batch": 1,
+      "seq": 743,
+      "rank": 32,
+      "values": 190208,
+      "compact_mismatches": 45123,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.k_proj",
+      "batch": 2,
+      "seq": 285,
+      "rank": 32,
+      "values": 145920,
+      "compact_mismatches": 36767,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.k_proj",
+      "batch": 8,
+      "seq": 162,
+      "rank": 32,
+      "values": 331776,
+      "compact_mismatches": 78098,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.v_proj",
+      "batch": 1,
+      "seq": 1,
+      "rank": 32,
+      "values": 256,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.v_proj",
+      "batch": 1,
+      "seq": 743,
+      "rank": 32,
+      "values": 190208,
+      "compact_mismatches": 54999,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.v_proj",
+      "batch": 2,
+      "seq": 285,
+      "rank": 32,
+      "values": 145920,
+      "compact_mismatches": 43570,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.v_proj",
+      "batch": 8,
+      "seq": 162,
+      "rank": 32,
+      "values": 331776,
+      "compact_mismatches": 90654,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.o_proj",
+      "batch": 1,
+      "seq": 1,
+      "rank": 40,
+      "values": 2048,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.o_proj",
+      "batch": 1,
+      "seq": 743,
+      "rank": 40,
+      "values": 1521664,
+      "compact_mismatches": 136934,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.o_proj",
+      "batch": 2,
+      "seq": 285,
+      "rank": 40,
+      "values": 1167360,
+      "compact_mismatches": 90526,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "self_attn.o_proj",
+      "batch": 8,
+      "seq": 162,
+      "rank": 40,
+      "values": 2654208,
+      "compact_mismatches": 224557,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.gate_proj",
+      "batch": 1,
+      "seq": 1,
+      "rank": 40,
+      "values": 11008,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.gate_proj",
+      "batch": 1,
+      "seq": 743,
+      "rank": 40,
+      "values": 8178944,
+      "compact_mismatches": 725220,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.gate_proj",
+      "batch": 2,
+      "seq": 285,
+      "rank": 40,
+      "values": 6274560,
+      "compact_mismatches": 491438,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.gate_proj",
+      "batch": 8,
+      "seq": 162,
+      "rank": 40,
+      "values": 14266368,
+      "compact_mismatches": 1164216,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.up_proj",
+      "batch": 1,
+      "seq": 1,
+      "rank": 40,
+      "values": 11008,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.up_proj",
+      "batch": 1,
+      "seq": 743,
+      "rank": 40,
+      "values": 8178944,
+      "compact_mismatches": 575059,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.up_proj",
+      "batch": 2,
+      "seq": 285,
+      "rank": 40,
+      "values": 6274560,
+      "compact_mismatches": 341281,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.up_proj",
+      "batch": 8,
+      "seq": 162,
+      "rank": 40,
+      "values": 14266368,
+      "compact_mismatches": 985288,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.down_proj",
+      "batch": 1,
+      "seq": 1,
+      "rank": 0,
+      "values": 2048,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.down_proj",
+      "batch": 1,
+      "seq": 743,
+      "rank": 0,
+      "values": 1521664,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.down_proj",
+      "batch": 2,
+      "seq": 285,
+      "rank": 0,
+      "values": 1167360,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    },
+    {
+      "module": "mlp.down_proj",
+      "batch": 8,
+      "seq": 162,
+      "rank": 0,
+      "values": 2654208,
+      "compact_mismatches": 0,
+      "corrected_mismatches": 0
+    }
+  ],
+  "values": 74833920,
+  "compact_mismatches": 6162892,
+  "corrected_mismatches": 0
+}

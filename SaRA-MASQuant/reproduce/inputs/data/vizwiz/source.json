@@ -1,0 +1,56 @@
+{
+  "repo": "lmms-lab-encoder/VizWiz-VQA",
+  "revision": "d428a2dae984f79cf1b9d99467dfa883e0c30686",
+  "files": [
+    {
+      "rfilename": "data/val-00000-of-00005-7775fd61bc6a3d98.parquet",
+      "blobId": "8a1949cedbf87b6de0add3ea2d1073e3e9a2e957",
+      "size": 405819917,
+      "lfs": {
+        "sha256": "62a5fddb577d9165c3b89d6fb565cddfb4e7d41294ca16373de6263baff7b36d",
+        "size": 405819917,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "data/val-00001-of-00005-18e4fb673cfdd7cb.parquet",
+      "blobId": "0acba37fa5d705aeeca285ab0f21a91bee49ae59",
+      "size": 402345238,
+      "lfs": {
+        "sha256": "7618d6e6ed3e1eecc0c0b1857b6b1e79f256b21120d40f653786f8abe61f2dc2",
+        "size": 402345238,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "data/val-00002-of-00005-eeb6c831a97fe54e.parquet",
+      "blobId": "15fd1453f66ec1879fd66959d2f9660a9eaf8424",
+      "size": 426951796,
+      "lfs": {
+        "sha256": "f787b93c9305c4e05cbfc9bf48f69fab274f98bb57467f2aa092ad07794f40d1",
+        "size": 426951796,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "data/val-00003-of-00005-ff7829371634e9f2.parquet",
+      "blobId": "0a3fa0a8f414a85080a36e15ef1d8b300f270327",
+      "size": 423135278,
+      "lfs": {
+        "sha256": "468f0f70c3b492bae32c62c52fc570ef13fa0a7903f1549ff68a10d83ebe312d",
+        "size": 423135278,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "data/val-00004-of-00005-59be8a2af5f336e2.parquet",
+      "blobId": "444b46bb0ed5582f841158cad7e63da870d07bca",
+      "size": 421261513,
+      "lfs": {
+        "sha256": "f8a27b1dfaf0f3703d0df79520e015c0b0299e4fa224879c2e106e2a459eb36c",
+        "size": 421261513,
+        "pointerSize": 134
+      }
+    }
+  ]
+}

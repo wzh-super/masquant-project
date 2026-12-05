@@ -1,0 +1,7 @@
+{
+  "task": "ocrbench",
+  "n": 24,
+  "full": false,
+  "accuracy_pct": 75.0,
+  "peak_allocated_gib": 10.331236362457275
+}

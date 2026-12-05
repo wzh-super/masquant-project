@@ -2,6 +2,8 @@
 
 Run AWQ, MBQ, RTN, SmoothQuant, modality-aware smoothing (MAS) and cross-modal compensation (CMC) through one calibration and evaluation launcher. It supports Qwen2.5-VL-3B/7B-Instruct and Qwen2.5-Omni-3B/7B at W4A16, W8A8, W4A8 and W4A6. On Omni, quantization replaces projections in the Thinker **language decoder**. The vision and audio encoders retain their loaded weights. Accuracy experiments use PyTorch fake quantization. Every method has run end to end on A100s at smoke scale for Qwen2.5-VL-3B/7B and Qwen2.5-Omni-3B. Full-scale numbers against the paper are in progress. [Paper](https://arxiv.org/abs/2603.04800) · [upstream source](https://github.com/alibaba/EfficientAI/tree/3d32ae4)
 
+The SaRA-MASQuant course experiments compare salience weighting and rank allocation at matched W4A8 and W4A6 settings. [Experiment report](SaRA-MASQuant/results/实验结果.md) · [Code and reproduction instructions](SaRA-MASQuant/README.md)
+
 ## Environment
 
 On the connected data node, create a Python 3.10 environment on shared storage. Copy the example below and replace the project path in `hpc.env`. Keep the model directory basenames shown below because the upstream loaders use them for dispatch. The login and compute nodes need the same mounts.

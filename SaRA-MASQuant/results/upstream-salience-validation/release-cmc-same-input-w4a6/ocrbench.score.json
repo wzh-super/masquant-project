@@ -1,0 +1,16 @@
+{
+  "task": "ocrbench",
+  "n": 432,
+  "full": false,
+  "accuracy_pct": 57.638888888888886,
+  "peak_allocated_gib": 12.414116382598877,
+  "peak_reserved_gib": 23.091796875,
+  "process_tasks": [
+    "ocrbench"
+  ],
+  "seconds_this_invocation": 567.5779999999941,
+  "new_predictions_this_invocation": 432,
+  "cache_trims": 2,
+  "resource_records": 1,
+  "resource_rows": 432
+}

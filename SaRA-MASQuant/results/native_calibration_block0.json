@@ -1,0 +1,84 @@
+{
+  "calibration_items": 128,
+  "epochs": 2,
+  "block": 0,
+  "loss": "paper",
+  "upstream": "3d32ae427eec57166ea67f3018cd4568be84496f",
+  "upstream_forward_mae": [
+    0.1744439082685858,
+    0.1680417322786525
+  ],
+  "ported_forward_mae": [
+    0.17317426635418087,
+    0.16799836023710668
+  ],
+  "scale_relative_l2": {
+    "self_attn.q_proj": {
+      "st": 0.289178958604039,
+      "sv": 0.20344151379770367
+    },
+    "self_attn.k_proj": {
+      "st": 0.2646267658917015,
+      "sv": 0.27095394954853397
+    },
+    "self_attn.v_proj": {
+      "st": 0.1691489229354264,
+      "sv": 0.21694864583247525
+    },
+    "self_attn.o_proj": {
+      "st": 0.11450362147147572,
+      "sv": 0.13350118218990772
+    },
+    "mlp.gate_proj": {
+      "st": 0.15635741032653086,
+      "sv": 0.03106680001962699
+    },
+    "mlp.up_proj": {
+      "st": 0.15979227312493685,
+      "sv": 0.02991264315990124
+    }
+  },
+  "native_scale_sha256": {
+    "self_attn.q_proj": {
+      "st": "c964ff316ba0b649d186aaef6248e09b539e11c78698e98572b85b99f43a80d1",
+      "sv": "8dd3dfe5f40cbec0b11b0e345dc017ef7e7cd6891a946d37eaa9c9a5a79677b1"
+    },
+    "self_attn.k_proj": {
+      "st": "c0b4090d0288ae283dc77057132a631a4ed5f926ef6dade67748f95530a39ac0",
+      "sv": "81ae0d3a22d04f35ef4bc027cd7fed4a687b4665ea6bc8ac7dd27548ff1abe52"
+    },
+    "self_attn.v_proj": {
+      "st": "98f306365330ca7cd12a88547fb7b7503c287eead2f628928e48193262417f53",
+      "sv": "cb27fad2a2c3463bebc3f4e0267a0a0597ef299c45340ec75abd660018a17bd7"
+    },
+    "self_attn.o_proj": {
+      "st": "e4e40319dd21df622db45796a4be8174940d28a50f3d88c408b35652b0da3046",
+      "sv": "22558667009514c9be066e0c6ca54671df8ec0fa6a68b1eec226f7f8c9fb5f88"
+    },
+    "mlp.gate_proj": {
+      "st": "1c7ec9041925e266d50f2aede007be7374221f557c91dec2d6aca1aa7edc9aac",
+      "sv": "ba05943841123924cdf0c798cbe112ed470596e9d022ce709ee2fea0f41145e7"
+    },
+    "mlp.up_proj": {
+      "st": "f6fd4b929d751b1795942cb46e244666b69c9fa7d3bb810bef1aa9bd1bd73e44",
+      "sv": "de5b50ea554e34840ea55e9bd6e33474b70c500fc2278712ec43a9dcc19fb338"
+    }
+  },
+  "key_projection_whitened_rank32_relative_error_against_direct_svd": 0.002130195610655972,
+  "corrected_checkpoint": {
+    "vectors": 12,
+    "matching_vectors": 12,
+    "max_relative_l2": 0.0,
+    "checkpoint_mae": [
+      0.1744439082685858,
+      0.1680417322786525
+    ]
+  },
+  "release_cmc_same_inputs": {
+    "module": "self_attn.k_proj",
+    "rank": 32,
+    "covariance_dtype": "torch.bfloat16",
+    "whitened_product_relative_l2": 0.1067107499222711,
+    "visual_output_relative_l2": 0.10224480973201308
+  }
+}

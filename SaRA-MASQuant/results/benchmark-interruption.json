@@ -1,0 +1,8 @@
+{
+  "run": "upstream-full/E2-w4a8",
+  "task": "textvqa",
+  "reason": "System Idle",
+  "asleep_utc": "2026-12-03T10:33:05.8915508+00:00",
+  "resumed_utc": "2026-12-03T13:39:39.5400661+00:00",
+  "seconds": 11193.6485153
+}

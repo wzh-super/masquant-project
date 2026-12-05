@@ -1,0 +1,16 @@
+{
+  "repo": "lmms-lab-encoder/MMMU",
+  "revision": "364f2e2eb107b36e07ff4c5a15f5947a759cef47",
+  "files": [
+    {
+      "rfilename": "data/validation-00000-of-00001.parquet",
+      "blobId": "9f569475087b70e8b43fa2990688b53bb24b25a0",
+      "size": 340853195,
+      "lfs": {
+        "sha256": "18e0e97776217e7b5fc992dc9594014e7adc0cc0473f624ea957c18702e16681",
+        "size": 340853195,
+        "pointerSize": 134
+      }
+    }
+  ]
+}

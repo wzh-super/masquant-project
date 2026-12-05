@@ -1,0 +1,5 @@
+{"first": 2128, "end": 2640, "seconds": 220.20299999999406, "peak_allocated_gib": 11.317609310150146, "peak_reserved_gib": 21.86328125, "cache_trims": 4}
+{"first": 2640, "end": 3152, "seconds": 285.875, "peak_allocated_gib": 11.429248809814453, "peak_reserved_gib": 25.51953125, "cache_trims": 2}
+{"first": 3152, "end": 3664, "seconds": 227.34399999999732, "peak_allocated_gib": 11.30904245376587, "peak_reserved_gib": 18.978515625, "cache_trims": 1}
+{"first": 3664, "end": 4176, "seconds": 348.8289999999979, "peak_allocated_gib": 11.312572956085205, "peak_reserved_gib": 22.1328125, "cache_trims": 5}
+{"first": 4176, "end": 4319, "seconds": 59.578999999997905, "peak_allocated_gib": 11.31553602218628, "peak_reserved_gib": 24.1640625, "cache_trims": 1}

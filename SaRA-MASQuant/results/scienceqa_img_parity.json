@@ -1,0 +1,14 @@
+{
+  "rows": 2017,
+  "match": true,
+  "fields": [
+    "question",
+    "choices",
+    "answer",
+    "hint",
+    "original image SHA-256"
+  ],
+  "repo": "lmms-lab-encoder/ScienceQA",
+  "revision": "69dd4d6b67373d38f96a5badd5d24d0eb5bcdc50",
+  "img_sha256": "1f9729818b577d70325a0e59f488f6eeda74c827caddd56b75ccf3e36ed45064"
+}

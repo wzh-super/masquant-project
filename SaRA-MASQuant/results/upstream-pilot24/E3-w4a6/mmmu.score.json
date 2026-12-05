@@ -1,0 +1,20 @@
+{
+  "task": "mmmu",
+  "n": 24,
+  "full": false,
+  "accuracy_pct": 29.166666666666668,
+  "peak_allocated_gib": 9.661771297454834,
+  "peak_reserved_gib": 12.25390625,
+  "process_tasks": [
+    "scienceqa",
+    "mmmu",
+    "ocrbench",
+    "textvqa",
+    "vizwiz"
+  ],
+  "seconds_this_invocation": 9.780999999988126,
+  "new_predictions_this_invocation": 24,
+  "cache_trims": 0,
+  "resource_records": 1,
+  "resource_rows": 24
+}

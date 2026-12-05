@@ -1,0 +1,11 @@
+{
+  "max_batch": 8,
+  "est_padded_token_budget": 16384,
+  "tasks": [
+    "ocrbench",
+    "textvqa",
+    "vizwiz"
+  ],
+  "oom_retry": "bisect",
+  "actual_sizes": "per prediction"
+}

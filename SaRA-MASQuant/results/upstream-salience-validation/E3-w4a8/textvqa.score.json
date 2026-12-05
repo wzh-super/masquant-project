@@ -1,0 +1,16 @@
+{
+  "task": "textvqa",
+  "n": 432,
+  "full": false,
+  "accuracy_pct": 69.4212962962963,
+  "peak_allocated_gib": 10.776964664459229,
+  "peak_reserved_gib": 21.61328125,
+  "process_tasks": [
+    "textvqa"
+  ],
+  "seconds_this_invocation": 69.53100000000268,
+  "new_predictions_this_invocation": 432,
+  "cache_trims": 1,
+  "resource_records": 1,
+  "resource_rows": 432
+}

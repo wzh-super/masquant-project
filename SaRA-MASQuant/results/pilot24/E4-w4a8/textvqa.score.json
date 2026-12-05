@@ -1,0 +1,7 @@
+{
+  "task": "textvqa",
+  "n": 24,
+  "full": false,
+  "accuracy_pct": 62.5,
+  "peak_allocated_gib": 8.026418209075928
+}

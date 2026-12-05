@@ -1,0 +1,9 @@
+{"first": 0, "end": 512, "seconds": 171.2340000000113, "peak_allocated_gib": 11.21055269241333, "peak_reserved_gib": 22.462890625, "cache_trims": 6}
+{"first": 512, "end": 1024, "seconds": 187.25, "peak_allocated_gib": 11.379283428192139, "peak_reserved_gib": 16.47265625, "cache_trims": 0}
+{"first": 1024, "end": 1536, "seconds": 177.17199999999139, "peak_allocated_gib": 11.21412992477417, "peak_reserved_gib": 27.6796875, "cache_trims": 3}
+{"first": 1536, "end": 2048, "seconds": 186.01499999999942, "peak_allocated_gib": 11.203933238983154, "peak_reserved_gib": 24.7265625, "cache_trims": 6}
+{"first": 2048, "end": 2560, "seconds": 159.75, "peak_allocated_gib": 11.21485185623169, "peak_reserved_gib": 23.6328125, "cache_trims": 4}
+{"first": 2560, "end": 3072, "seconds": 180.18799999999464, "peak_allocated_gib": 11.328319072723389, "peak_reserved_gib": 20.1171875, "cache_trims": 1}
+{"first": 3072, "end": 3584, "seconds": 197.125, "peak_allocated_gib": 11.207144260406494, "peak_reserved_gib": 21.947265625, "cache_trims": 3}
+{"first": 3584, "end": 4096, "seconds": 198.15600000000268, "peak_allocated_gib": 11.209765911102295, "peak_reserved_gib": 21.990234375, "cache_trims": 5}
+{"first": 4096, "end": 4319, "seconds": 72.71800000000803, "peak_allocated_gib": 11.213756084442139, "peak_reserved_gib": 21.77734375, "cache_trims": 1}

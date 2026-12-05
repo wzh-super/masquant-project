@@ -1,0 +1,43 @@
+{
+  "peer_repo": "https://github.com/wzh-super/masquant-project",
+  "public_revision": "e1c19c98fe9640fca0d23aaa493450f350056dd8",
+  "checked_copy": "masquant-repro (course server)",
+  "comparison_rows": 328,
+  "status_counts": {
+    "pending": 328
+  },
+  "nonempty_measured": 0,
+  "formal_run_directories": 0,
+  "comparison_sha256": "f5bd0ee1f8680f2da1c63ccf308d1d4c2f5f0792c1c93a769307362736ac0ada",
+  "smoke_scores": [
+    {
+      "config": "omni-3b-dense-fp16",
+      "task": "omnibench",
+      "status": "smoke",
+      "count": 2,
+      "value": 0.0,
+      "predictions": "smoke/omni-3b-dense-fp16/omnibench/predictions.jsonl",
+      "sha256": "48e78582efefe1c94cfc5ce8a3294e893f080f4e8c2d6dc516623d8b27254f0b"
+    },
+    {
+      "config": "omni-7b-dense-fp16",
+      "task": "omnibench",
+      "status": "smoke",
+      "count": 2,
+      "value": 100.0,
+      "predictions": "smoke/omni-7b-dense-fp16/omnibench/predictions.jsonl",
+      "sha256": "21f50e5218b01840bdfb69dc9dd6ca7d10f68c1eddc3454a97c1c5888f50189f"
+    },
+    {
+      "config": "vl-3b-dense-fp16",
+      "task": "ocrbench",
+      "status": "smoke",
+      "count": 2,
+      "value": 50.0,
+      "predictions": "smoke/vl-3b-dense-fp16/ocrbench/predictions.jsonl",
+      "sha256": "221df1a85777f8fea06ca567ce7a8b0c06ae4a29baa6ad857ae04aeb97997a8c"
+    }
+  ],
+  "vl_w4a8_smoke_smoothing_parameters": true,
+  "omni_3b_masquant_smoke_predictions": 0
+}

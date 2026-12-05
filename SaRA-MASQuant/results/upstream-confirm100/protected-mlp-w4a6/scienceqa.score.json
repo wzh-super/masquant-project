@@ -1,0 +1,16 @@
+{
+  "task": "scienceqa",
+  "n": 100,
+  "full": false,
+  "accuracy_pct": 64.0,
+  "peak_allocated_gib": 8.811347961425781,
+  "peak_reserved_gib": 12.244140625,
+  "process_tasks": [
+    "scienceqa"
+  ],
+  "seconds_this_invocation": 10.265999999988708,
+  "new_predictions_this_invocation": 100,
+  "cache_trims": 0,
+  "resource_records": 1,
+  "resource_rows": 100
+}

@@ -1,0 +1,20 @@
+{
+  "task": "vizwiz",
+  "n": 24,
+  "full": false,
+  "accuracy_pct": 68.75,
+  "peak_allocated_gib": 11.593077659606934,
+  "peak_reserved_gib": 22.982421875,
+  "process_tasks": [
+    "scienceqa",
+    "mmmu",
+    "ocrbench",
+    "textvqa",
+    "vizwiz"
+  ],
+  "seconds_this_invocation": 8.51600000000326,
+  "new_predictions_this_invocation": 24,
+  "cache_trims": 0,
+  "resource_records": 1,
+  "resource_rows": 24
+}

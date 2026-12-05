@@ -1,0 +1,432 @@
+{"id": "1161", "index": 1161, "prediction": "A. lichen", "reference": 0, "points": 1.0, "input_hash": "a228808df4acd6fd08e0a00e78529707c406980ece4502572ce602d7bbd74899", "effective_batch": 8}
+{"id": "254", "index": 254, "prediction": "B. colorful", "reference": 1, "points": 1.0, "input_hash": "6775b8e1e6165992119c3bb42e2ca23f0f1d8e810b6a8f557b3fb72a4df0a850", "effective_batch": 8}
+{"id": "1059", "index": 1059, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "8a2697b845454cc53c0879edf8255c58a5c171728978412b649868d0b1aee716", "effective_batch": 8}
+{"id": "913", "index": 913, "prediction": "A. Europe", "reference": 2, "points": 0.0, "input_hash": "ae947c14619c4532550b6ed4601e51385bb6790b2f3c1a228748582b7b606d30", "effective_batch": 8}
+{"id": "1903", "index": 1903, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "719af2995e0047b42ac900f0c11b2f04794b0adb0deb56997560e7fff98d6daf", "effective_batch": 8}
+{"id": "607", "index": 607, "prediction": "E. 1/4", "reference": 3, "points": 0.0, "input_hash": "b23e50a237b1fd9be242c232864f264139fe3c7176b8d3faaef92c0448dc410f", "effective_batch": 8}
+{"id": "1052", "index": 1052, "prediction": "A.", "reference": 3, "points": 0.0, "input_hash": "869158e70c8a8d98ba17f591a1bfa73f82f0675af30d74d3d089453627543ad8", "effective_batch": 8}
+{"id": "138", "index": 138, "prediction": "B. water mold", "reference": 1, "points": 1.0, "input_hash": "27745b3be1f6d2e5cafb058fa738a028d7a7ca0e2e680bbcadd0307c3babc872", "effective_batch": 8}
+{"id": "11", "index": 11, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "3641b73dcdd9532d64c6d00c9f9383ae704f1193176f7771d2eb53f5584e439b", "effective_batch": 8}
+{"id": "1436", "index": 1436, "prediction": "B. Montpelier (Montpelier)", "reference": 1, "points": 1.0, "input_hash": "d05591d372cfefc1dccb705c940202df18d69be05403d0603c907dc3dddedd60", "effective_batch": 8}
+{"id": "287", "index": 287, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "77f58e6a5696c54faffbc43062ee4776e8a7c40d5f9eb607e44da8daf9e8a50f", "effective_batch": 8}
+{"id": "962", "index": 962, "prediction": "B", "reference": 0, "points": 0.0, "input_hash": "213762b37c8a6ceef42a6c038f9acbe952e3ebacdbcbb7a9f5f8b0b435558b48", "effective_batch": 8}
+{"id": "1416", "index": 1416, "prediction": "B.", "reference": 2, "points": 0.0, "input_hash": "fdbf28a0de187826ecbc5d73bfee7d34289c5cd42f2ac5e92d0301e6a1d36554", "effective_batch": 8}
+{"id": "146", "index": 146, "prediction": "C. May", "reference": 2, "points": 1.0, "input_hash": "237205b8eefbb44cf2c06e136a7645cd164056af7948c34fb93b2642ae137984", "effective_batch": 8}
+{"id": "591", "index": 591, "prediction": "B. They have four legs.", "reference": 1, "points": 1.0, "input_hash": "da5fe09b10875641442f14ae4964eee322fa8824e594e77c39fbe5a7ea724161", "effective_batch": 8}
+{"id": "639", "index": 639, "prediction": "A. sample B", "reference": 2, "points": 0.0, "input_hash": "9f772b9f8283b0fc43b2c52e5750cd24c5da85f2dbe917f52b6c6adc4094ed00", "effective_batch": 8}
+{"id": "1642", "index": 1642, "prediction": "B. no", "reference": 1, "points": 1.0, "input_hash": "671e8847938d78a270ac17592556385f1754e897ab36632352577fcd2a393d27", "effective_batch": 8}
+{"id": "864", "index": 864, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "56cce72e7b1743c646b481c2bc67f71c85daffa2337614e083430271a94d2500", "effective_batch": 8}
+{"id": "478", "index": 478, "prediction": "A. neither; their concentrations are the same", "reference": 1, "points": 0.0, "input_hash": "32671f565e15c8b03777c3535f1c88db0abb4fdc2d42bccaac25ae63f14b99f3", "effective_batch": 8}
+{"id": "1898", "index": 1898, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "0e27b223e2055da755415b1f662ad2ba586d77a03b1ac80c54fc3314367d1a7f", "effective_batch": 8}
+{"id": "1773", "index": 1773, "prediction": "D", "reference": 3, "points": 1.0, "input_hash": "d907f10c57846856c596f430128b7496fcbfc4df60466846633d294151d62efd", "effective_batch": 8}
+{"id": "269", "index": 269, "prediction": "C. The magnetic force is weaker in Pair 1.", "reference": 2, "points": 1.0, "input_hash": "739966a558cf0fb9acddb1f22566606bb59dcba19d460225de23021f64e6856d", "effective_batch": 8}
+{"id": "463", "index": 463, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "3eca1de8f8dddafab166a278747cb4286fd3a6573684b0de34bb9e2a8a001336", "effective_batch": 8}
+{"id": "1552", "index": 1552, "prediction": "B.", "reference": 3, "points": 0.0, "input_hash": "b7dc96ac7390f4fb34ac645452753281a952e9c6d830233fba0b75e13f7eee57", "effective_batch": 8}
+{"id": "1865", "index": 1865, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "c0c7010ffee0030e992e9a691add5a3312338065c9a3af08a6724d70a879b775", "effective_batch": 8}
+{"id": "1456", "index": 1456, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "75f1d323c99c0fcf88d9821115b7e04462a0b72709a82d3db5de87cf509b2831", "effective_batch": 8}
+{"id": "1206", "index": 1206, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "7889d6edf63b19688157876ee77acb1c78d630e23a40a8a5995b3a3a24b58ed0", "effective_batch": 8}
+{"id": "594", "index": 594, "prediction": "To complete the text to describe the diagram, it should be B. to the", "reference": 0, "points": 0.0, "input_hash": "747decaa72074875ff1a8aa059e5014e0bcf896c40f120e8d19bed24e6c3e837", "effective_batch": 8}
+{"id": "1855", "index": 1855, "prediction": "B.", "reference": 2, "points": 0.0, "input_hash": "3f2f9f8e72975b95402273a5cddfd98cb2532190d81460ccad4889224ca025eb", "effective_batch": 8}
+{"id": "1835", "index": 1835, "prediction": "A. Topeka", "reference": 2, "points": 0.0, "input_hash": "e2e3a0398987303721cb94f4d63bf8a1c9c8fbb9025ba11a099898b2ac7487f4", "effective_batch": 8}
+{"id": "1920", "index": 1920, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "106a16bacac073a4befbcc7786b593ded3411996545ffeb35839ab0ab1c016d6", "effective_batch": 8}
+{"id": "1230", "index": 1230, "prediction": "B. sample B", "reference": 1, "points": 1.0, "input_hash": "6272961b7e9745c42609c00cfc32a0cb882afd82607a0aece149b1e179ac2d8d", "effective_batch": 8}
+{"id": "248", "index": 248, "prediction": "A. repel (A)", "reference": 0, "points": 1.0, "input_hash": "196f9cf854cf7800b6272efdde687476384be9f045ac9fd26d2bda185ec49754", "effective_batch": 8}
+{"id": "196", "index": 196, "prediction": "A. repel", "reference": 0, "points": 1.0, "input_hash": "d06a189a3c1a68806b8ae8ae5569d54b06855c48f315ac14f3806d1a4ee33293", "effective_batch": 8}
+{"id": "680", "index": 680, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "82d7be367c4085fe3f0293e8bf6a07a1519cd207b38717a188cb13bc8452c387", "effective_batch": 8}
+{"id": "427", "index": 427, "prediction": "C. N/A", "reference": 2, "points": 1.0, "input_hash": "0675c31ca764423f8ae3a913ba41be0132758249da041f6b9c38cdecc239387a", "effective_batch": 8}
+{"id": "1950", "index": 1950, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "d790c9de0e20d5d233f2c8e452d671dc8b8c6fc842d3523cd91981eab7341251", "effective_batch": 8}
+{"id": "357", "index": 357, "prediction": "B. Tallahassee", "reference": 1, "points": 1.0, "input_hash": "e3d4b0f394cec03edddf63ea4b49c8357586e40fc91b4a0de2c20e8667d6b4e4", "effective_batch": 8}
+{"id": "757", "index": 757, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "20215a30b750b3554d6f96912da1a22d6bc02b16d61558ef6e52f7e462109d02", "effective_batch": 8}
+{"id": "330", "index": 330, "prediction": "B. Nauru", "reference": 2, "points": 0.0, "input_hash": "1bd3ce032df52729ed5cddf47d9ef4cf3b647d8c64c4bc96f82e22666e9829df", "effective_batch": 8}
+{"id": "97", "index": 97, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "f84e88857f5f53d402db1c4d8ee4d1f704b15dd540c178bd1060c88efb81d79f", "effective_batch": 8}
+{"id": "1102", "index": 1102, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "7c2a46470a2d42b7f44f1385ac896120c52c36a74b3232529b324d7c67f30f73", "effective_batch": 8}
+{"id": "152", "index": 152, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "0e5999b92e73fb1a7ea62ef63ac74bdfe376b49aa6f19aabb5fab89f5e822689", "effective_batch": 8}
+{"id": "1634", "index": 1634, "prediction": "B. salmon", "reference": 1, "points": 1.0, "input_hash": "6f2bcc8177daafa6fc96c74d132c39dc0a96f1ae72f2a9c39121acb2a150ee63", "effective_batch": 8}
+{"id": "482", "index": 482, "prediction": "B. black howler", "reference": 1, "points": 1.0, "input_hash": "6c92f4e58d3c86420b7743f8e374f9b32afa785bafa271183b96467c2c688b8e", "effective_batch": 8}
+{"id": "1171", "index": 1171, "prediction": "A. New Zealand", "reference": 0, "points": 1.0, "input_hash": "a007c62eee16053b9a36b18b2eb5bd6b35f843521e6ac4b67fa9b98291e2e62a", "effective_batch": 8}
+{"id": "1040", "index": 1040, "prediction": "A. Bufo bufo", "reference": 0, "points": 1.0, "input_hash": "a542a08aa949c88a79e35d0b051a08165bb680c9b1027ef5ed34da80f133cbad", "effective_batch": 8}
+{"id": "1676", "index": 1676, "prediction": "B. barn owl", "reference": 1, "points": 1.0, "input_hash": "e185e49dcc7987fbb36ac44fdc03d51c39d79f5b4cf91fa3e33934def350f607", "effective_batch": 8}
+{"id": "261", "index": 261, "prediction": "A.", "reference": 2, "points": 0.0, "input_hash": "989663fdc44e5eaa00fb45b4d01c3bd358bf2a9aa008536834f44da818dac21a", "effective_batch": 8}
+{"id": "75", "index": 75, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "709f3314ee7b97c2781914fb2c5d3a3dd0cd2f6cfba357e7c736865b72230e96", "effective_batch": 8}
+{"id": "765", "index": 765, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "1c0d91a17e48d22d3c9dc101b07e320cd3c1ddba43d7af3b9a58b273002b2613", "effective_batch": 8}
+{"id": "185", "index": 185, "prediction": "D. Trenton (C)", "reference": 3, "points": 1.0, "input_hash": "e50b52133213e364e4e30501081d9d0d63983376720392329bd9b1e7e6c4a66c", "effective_batch": 8}
+{"id": "817", "index": 817, "prediction": "C. the Federated States of Micronesia", "reference": 2, "points": 1.0, "input_hash": "0f07087cb71f137a033aa18b058b9739c7fe00783e2de1bb115abba36f9e13ef", "effective_batch": 8}
+{"id": "856", "index": 856, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "132db8edf3295e3de27af3502ec95da5aa4d4693ae44fcd214b2ab4a07c758a3", "effective_batch": 8}
+{"id": "670", "index": 670, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "cf8b8f2c2490c8f59e39f7b5eeecb6d9cee107f3910db9adf623f9cba27a97df", "effective_batch": 8}
+{"id": "127", "index": 127, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "2d3e540ceff0c695d66fa75beba0f5079aeb7929a685e1e72b81e7aa85b6008c", "effective_batch": 8}
+{"id": "1799", "index": 1799, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "a71bffccd77f16eb0305f873f51dca1b8bd789dfdcd2c5400b5ddb82109a32a1", "effective_batch": 8}
+{"id": "529", "index": 529, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "3d09f1cd4b6d44f37862bd251a7ac3e01bc4e72ff192191de4bbc2ccba6cb2f9", "effective_batch": 8}
+{"id": "104", "index": 104, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "7ac395a28ee3df0e860fd22f317942a1e0fe6cdafb34d26f92a314c3203e76bb", "effective_batch": 8}
+{"id": "1112", "index": 1112, "prediction": "D. Maine", "reference": 1, "points": 0.0, "input_hash": "d94925a619cf7e563c82c393d363c3a1a88735669c38abde090c8da95f22e1ec", "effective_batch": 8}
+{"id": "807", "index": 807, "prediction": "A.", "reference": 2, "points": 0.0, "input_hash": "a5c5ece8603683a759e04c154165625b3142fce6d961b734e07cc6111b78523f", "effective_batch": 8}
+{"id": "1756", "index": 1756, "prediction": "A. Antigua and Barbuda", "reference": 3, "points": 0.0, "input_hash": "c65729ef3c6460863af329352001ac6901292166a809c0b41fd2ca16c6dbc8b5", "effective_batch": 8}
+{"id": "1454", "index": 1454, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "1ecc6e29eac365f468946a64520e925bf3f807b2eac35afce38ec16bf1ca6997", "effective_batch": 8}
+{"id": "1462", "index": 1462, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "8722b2f897ff813bd2c15e8eed5b81abf890f86b2f847313100e7ed97130106b", "effective_batch": 8}
+{"id": "1959", "index": 1959, "prediction": "A. stretchy", "reference": 0, "points": 1.0, "input_hash": "3684ea0a2c617891228b623d6f7c13b4c9f69180a2596d0f8075abfe4f25c6f3", "effective_batch": 8}
+{"id": "1205", "index": 1205, "prediction": "B. Solution A", "reference": 0, "points": 0.0, "input_hash": "8c95917b550906af8284e059793e93709ed5e8be3dc0371e9f5edd8cffa96770", "effective_batch": 8}
+{"id": "434", "index": 434, "prediction": "A. the steel squares soaked in salt water\nB. the steel squares soaked", "reference": 0, "points": 1.0, "input_hash": "862e170c882584d0c1e2594596041e0ea7c26fe602c4ccef5048b2e5843169ee", "effective_batch": 8}
+{"id": "1356", "index": 1356, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "6c215df2f482e268b3636d474651bd9cc76667ba34ce4fd913b37d380e6454bc", "effective_batch": 8}
+{"id": "1555", "index": 1555, "prediction": "A. soft, B. bouncy (A)", "reference": 0, "points": 1.0, "input_hash": "b78243ac28f8ef7bd8df9e7f26650b0c7d729f152960c93d90297cd37a955d33", "effective_batch": 8}
+{"id": "1306", "index": 1306, "prediction": "B. Macropus agilis", "reference": 1, "points": 1.0, "input_hash": "86b0cdc2fcc5db24587b50f12a9fc0cc5ade2bb4d22b59ff835a793172eda338", "effective_batch": 8}
+{"id": "1645", "index": 1645, "prediction": "A. groundhog", "reference": 0, "points": 1.0, "input_hash": "2b23d6b8d406856e516b483f979f9c507cdb62eddfa3deb9384e5c934ec7d4e1", "effective_batch": 8}
+{"id": "370", "index": 370, "prediction": "C. They were made of metal.", "reference": 2, "points": 1.0, "input_hash": "02d3e1d46d5700f0089e425782f75e74cf8b4505abaf7e56c16cdc3d78fdd626", "effective_batch": 8}
+{"id": "1968", "index": 1968, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "7dab0c6ed31bd9c2e86ca60a64e59e90569dbc22040134ce294ace3e48035651", "effective_batch": 8}
+{"id": "1854", "index": 1854, "prediction": "C. The magnetic force is stronger in Pair 2.", "reference": 0, "points": 0.0, "input_hash": "9164efa17649ade9ee608cceece6bcdb9343e2b4e2e37e7dec1bf5c52fbda2c3", "effective_batch": 8}
+{"id": "417", "index": 417, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "3fb13f0428e64487ff666e2c963299f2c92a2454d5c8f07af9da8f1b00494dc9", "effective_batch": 8}
+{"id": "1286", "index": 1286, "prediction": "D. the Pacific Ocean", "reference": 0, "points": 0.0, "input_hash": "467bc83530a187511899c9edc2ae7d0d000a181deb03e59cad293b2c7196fd62", "effective_batch": 8}
+{"id": "893", "index": 893, "prediction": "A. sample A", "reference": 0, "points": 1.0, "input_hash": "cab06883436bd46e5ef80463cf20f6684f3e67d769cf5925133ff5f1274594c7", "effective_batch": 8}
+{"id": "1285", "index": 1285, "prediction": "A.", "reference": 2, "points": 0.0, "input_hash": "cf9b34548c4f16890bac9006130f724b69d2b043188a0c8dccf66c07ee3844ff", "effective_batch": 8}
+{"id": "12", "index": 12, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "ae03e9b1db5ca8e53ee31017bae5378bfa22334e9caa8bd73f0e7382bfca3a8c", "effective_batch": 8}
+{"id": "1495", "index": 1495, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "40a17c10457f40d4ab7b55d2ff25c7e7a44aeb27dacc823819cf13314f6061f9", "effective_batch": 8}
+{"id": "1349", "index": 1349, "prediction": "B. 14°C", "reference": 0, "points": 0.0, "input_hash": "9c2570396c3603e8456b5f9ed89f82a4ac81429c30388216827fa6acc0e490c3", "effective_batch": 8}
+{"id": "46", "index": 46, "prediction": "B. The magnetic force is stronger in Pair 2.", "reference": 1, "points": 1.0, "input_hash": "7f48e639b7c32916129e575fb3365222306b8bb4a4a33f5ea35738f819adf4c1", "effective_batch": 8}
+{"id": "1934", "index": 1934, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "1ca8c0d75dc7a76a6996b02e34ab5f2f33f5d558a6c98b45ac4300e3baa9c6e3", "effective_batch": 8}
+{"id": "1114", "index": 1114, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "b257d6a81cabca75de33e6829f24f7032c44591441e5e73bb6f87f3b8aee8ca8", "effective_batch": 8}
+{"id": "304", "index": 304, "prediction": "D.", "reference": 1, "points": 0.0, "input_hash": "dc1947c3252e4948bf8688fed67f54b579d66c2c99b9bec949c5367a36ebcee1", "effective_batch": 8}
+{"id": "1524", "index": 1524, "prediction": "B. The magnitude of the magnetic force is smaller in Pair 1.", "reference": 2, "points": 0.0, "input_hash": "9782b37e9a4fe39b45be4431713b9458c53bb5858240698e3579e63082714acc", "effective_batch": 8}
+{"id": "1832", "index": 1832, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "2cb6b4a889cc571b8718df70b17684e9df026c4408648a7812a86029b9b3d8ed", "effective_batch": 8}
+{"id": "1863", "index": 1863, "prediction": "B. Columbus", "reference": 1, "points": 1.0, "input_hash": "0f7701f217c91605cd3598792e6de1df8c1897605c40409c02541c5dff7c9ed2", "effective_batch": 8}
+{"id": "328", "index": 328, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "7089a35ccaef967d60423aebb64f063f2e3fd42b1ff41238a04d7096ce661042", "effective_batch": 8}
+{"id": "1933", "index": 1933, "prediction": "A. red howler", "reference": 0, "points": 1.0, "input_hash": "53623f7c9141c07fcca8d7b1473c3e54b8b35c773b743bf6c7a91adffd1f9dee", "effective_batch": 8}
+{"id": "106", "index": 106, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "6f4c39f2ba350ca6cc068c18908acfb34096f014b5db10e34e0dffc347abcef8", "effective_batch": 8}
+{"id": "785", "index": 785, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "8052e37578a8640c698f48adb1ba1f6719252b30243ef103df73f3223d9c57f9", "effective_batch": 8}
+{"id": "1314", "index": 1314, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "b6c2258fedc1b7c68499be666c80036b2b94aa011457664e1b82599903919d26", "effective_batch": 8}
+{"id": "540", "index": 540, "prediction": "B. The magnetic force is weaker in Pair 2.", "reference": 2, "points": 0.0, "input_hash": "2d1155b7ef50a2f6069d2a43fce34e6a21fd8025cbc0afe68d6bd5bea2b02efd", "effective_batch": 8}
+{"id": "411", "index": 411, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "6db549551d63f9560197a8cf4b3e325cc66659a13a51e5988e634c857b51d647", "effective_batch": 8}
+{"id": "664", "index": 664, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "73a6781dacf63fb264681e93106d8d04876566077c765ef5fcf9d92014e93383", "effective_batch": 8}
+{"id": "1319", "index": 1319, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "ab665a428557be2a49cb4accf238d3098d1d8752f63f76229ea10092a114e98e", "effective_batch": 8}
+{"id": "1099", "index": 1099, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "ef33e491ef28d3f01f415f3f26ff86297234d043048b87b89119bfdfbe5c7feb", "effective_batch": 8}
+{"id": "1747", "index": 1747, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "6235acdd98ae38c8a603b715d02837f0dbb872459663f92303ae9ce62e2cce12", "effective_batch": 8}
+{"id": "1371", "index": 1371, "prediction": "B. box turtle", "reference": 1, "points": 1.0, "input_hash": "11de9de5e6096c91e96a1770c8e576ace31f208ca2310606bccb3959f34d0a32", "effective_batch": 8}
+{"id": "879", "index": 879, "prediction": "C. Austin", "reference": 2, "points": 1.0, "input_hash": "4422d912fa7920a40d13915e240355006fa17c4bb1f98edcd3daad31018a493c", "effective_batch": 8}
+{"id": "1814", "index": 1814, "prediction": "B. The strength of the magnetic force is the same in both pairs.", "reference": 0, "points": 0.0, "input_hash": "97e5401933c6bd4bcf6b69848e6eaca405293e6490c95b86a891b5c12fe39fd4", "effective_batch": 8}
+{"id": "19", "index": 19, "prediction": "C.", "reference": 0, "points": 0.0, "input_hash": "b642dc36e3ba16ac61ea487b6bfcb721444e38f77fcd0108342dd85f21388efd", "effective_batch": 8}
+{"id": "1145", "index": 1145, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "4a2e75328ee24bc334a08546120518dac6dc5baa68dba3ec05bf654de194cc0a", "effective_batch": 8}
+{"id": "262", "index": 262, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "eb5890fee568a8de36f1f55be4cb074dcdc8c28ac2235b8afccff592fd40d7e4", "effective_batch": 8}
+{"id": "13", "index": 13, "prediction": "D. Greta can trade her tomatoes for Allie's broccoli.", "reference": 3, "points": 1.0, "input_hash": "a6f5803105b95e43f387c5c6f30267229cfc1763c36ae51077655b35b23edb5d", "effective_batch": 8}
+{"id": "1942", "index": 1942, "prediction": "B. New Jersey", "reference": 1, "points": 1.0, "input_hash": "2da0e49f7bb9541c66b7b94cd2ac1b856f783a75291660b7c2591fe2bf8d05ab", "effective_batch": 8}
+{"id": "1585", "index": 1585, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "42ace503baf62c68eec9a2691194980d0d131f639694fadafa11cfe718d9dc10", "effective_batch": 8}
+{"id": "1737", "index": 1737, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "a7c34f471a5e2aece78e78ad899f86336aa56a54fa678fd736737d23489fddb8", "effective_batch": 8}
+{"id": "1622", "index": 1622, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "dd71270aeb9966b0815d1693ff8309ad8fec36292d8b0de5508e90f3803cffe7", "effective_batch": 8}
+{"id": "559", "index": 559, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "7ff5d3eba589733caac7f98e1fa3b193b799d9559edbaa54622b0a1eaa17d739", "effective_batch": 8}
+{"id": "1312", "index": 1312, "prediction": "B. to the right than to the left", "reference": 1, "points": 1.0, "input_hash": "b577f5d35f55a8b09da15d0027e96d1c90be7e657455ecb76ff3f27f88a75859", "effective_batch": 8}
+{"id": "118", "index": 118, "prediction": "B. transparent", "reference": 1, "points": 1.0, "input_hash": "aea2e624472f756ec5412bd6044ee39a681515f7e08b88c9746edce8da1ff5be", "effective_batch": 8}
+{"id": "1770", "index": 1770, "prediction": "A.", "reference": 3, "points": 0.0, "input_hash": "90abc252d5dde3924417001f61d65c93c52f1ceeed404f5e8bdcdfc5ce4fa30f", "effective_batch": 8}
+{"id": "967", "index": 967, "prediction": "C. Neither; their concentrations are the same", "reference": 1, "points": 0.0, "input_hash": "5ebd312b1e599f8ce5452dc8e04f480832e7c44b3e9d3edb10bd241003fc417c", "effective_batch": 8}
+{"id": "694", "index": 694, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "52c58c2a810322b8aa794632eb8b7d4b01cc9f04d9a083fb820ee902107bc06c", "effective_batch": 8}
+{"id": "151", "index": 151, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "311e265e0fee2047f79ba07585f2fcec85dc40850f2e46963e2c844835583bf7", "effective_batch": 8}
+{"id": "546", "index": 546, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "af552aea148d7dfe78acf29f6d02a5d4ea604e1ea96c383b4c43cb06843ec3f3", "effective_batch": 8}
+{"id": "43", "index": 43, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "d121cf9ee0f8bc33c2687d07c04aa40c8d938fbe42902b8ace825587143fc6a5", "effective_batch": 8}
+{"id": "474", "index": 474, "prediction": "C. sea urchin", "reference": 2, "points": 1.0, "input_hash": "733b835c0eebb6fbdadbaf956efdc841ea5b31bdedcc1da09ff2eb6e4c38c318", "effective_batch": 8}
+{"id": "603", "index": 603, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "2b04f0733e73917f00b9e3fc2afe2c5e58e2025a0a4fcf93840c5dae94147d72", "effective_batch": 8}
+{"id": "124", "index": 124, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "beae2bd565d9cb843bcbd5fd1d518b3391d08354a0a0ba86021c22ca6eb9b605", "effective_batch": 8}
+{"id": "517", "index": 517, "prediction": "C. 0:4", "reference": 2, "points": 1.0, "input_hash": "a61f4ee51e873574451d55e3ac2d969a91293979ff7b491cb254951a3220c9ce", "effective_batch": 8}
+{"id": "1352", "index": 1352, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "ab276e46a9dffb1df4d73cd18886d0cc63f60d2ff70159d1fc3a8cd3698e913c", "effective_batch": 8}
+{"id": "1528", "index": 1528, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "af129e2ebe9cac8bb459133149a4d36ca530fbe404a1b3db2e3b7aa8f10b6e72", "effective_batch": 8}
+{"id": "858", "index": 858, "prediction": "D.", "reference": 1, "points": 0.0, "input_hash": "4d1abb285d314c4d9b13aff6d50c6faf2f8fbddb440b0f954ba67d4ee757b075", "effective_batch": 8}
+{"id": "1021", "index": 1021, "prediction": "C.", "reference": 3, "points": 0.0, "input_hash": "0069435089a47e7414d331d55179480ade457ab0d0a4425b17f7c4187eea9514", "effective_batch": 8}
+{"id": "494", "index": 494, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "9739f77524cda9ac0d2e60b9df88bcde8cc685e00da60003c2800fbcb908e8f7", "effective_batch": 8}
+{"id": "762", "index": 762, "prediction": "B. Cheyenne", "reference": 1, "points": 1.0, "input_hash": "5bf9fc5732778936ccad0709940c98431c954b81a9cfcc6116093a5a32c7f8d4", "effective_batch": 8}
+{"id": "1592", "index": 1592, "prediction": "A. yes", "reference": 0, "points": 1.0, "input_hash": "63804f6fdc2cc7792a9c4c7548e5b057c344db738006531a4f5b046679085de0", "effective_batch": 8}
+{"id": "1668", "index": 1668, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "3eb33d2cfaeceb8adcb0a9761ea22352a42b32b518e2a890cfaefcaee677ad05", "effective_batch": 8}
+{"id": "1728", "index": 1728, "prediction": "B. The magnitude of the magnetic force is greater in Pair 2.", "reference": 1, "points": 1.0, "input_hash": "ee40e9250f9804f425a3642292efdd961f0bdbef771e97a787aa528d7055fd13", "effective_batch": 8}
+{"id": "89", "index": 89, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "aee7a46e3dd2e84b2e5e6046a6fe6f44f484a251201478abb61b47289f8b8b0a", "effective_batch": 8}
+{"id": "665", "index": 665, "prediction": "B. Laramie", "reference": 3, "points": 0.0, "input_hash": "4884b046b164e43cc1d161cacba438dbf981ff4ea05b908f9f6f52c2e447188d", "effective_batch": 8}
+{"id": "225", "index": 225, "prediction": "A. Saint Vincent and the Grenadines", "reference": 0, "points": 1.0, "input_hash": "b3e732decd23ce601b5b9e1602a4a343443ba261c31bb6e0db02887d2cf33aef", "effective_batch": 8}
+{"id": "77", "index": 77, "prediction": "A. rock", "reference": 0, "points": 1.0, "input_hash": "c1a01ef65039b6abad7f8eb278b1cea6a367dc7fe390008842d0d2df2a72ea4f", "effective_batch": 8}
+{"id": "1012", "index": 1012, "prediction": "A. rough", "reference": 0, "points": 1.0, "input_hash": "756d763d24df7293acb9c2200f3361bc1b827dfb88ea0da6e7132a6c139c455e", "effective_batch": 8}
+{"id": "37", "index": 37, "prediction": "B. Ardea herodias", "reference": 1, "points": 1.0, "input_hash": "0a560913af6998d4bedc8b5bbe7ef8f886ee7e413d1cd9419bf8e19ca0ddf8bc", "effective_batch": 8}
+{"id": "1100", "index": 1100, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "20074b63011bf645b84cfc0c2da92579290a967e798e657afdfcec4b736f04af", "effective_batch": 8}
+{"id": "1805", "index": 1805, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "a670fc68d68e51dd6172d4d1c388fcfdd1f8bf04d170c8dde6ce781a8979b1da", "effective_batch": 8}
+{"id": "1341", "index": 1341, "prediction": "C. 1.5.", "reference": 2, "points": 1.0, "input_hash": "99d074b0abb9c0860d9406c9403a0c4ba11fdf7c112f46bae93250b0e38c4f50", "effective_batch": 8}
+{"id": "1512", "index": 1512, "prediction": "C.", "reference": 1, "points": 0.0, "input_hash": "34d53a4072929e05d3b82d4afdb32d8fcc340a531168d879cace5b7fd4e15354", "effective_batch": 8}
+{"id": "1917", "index": 1917, "prediction": "A.", "reference": 2, "points": 0.0, "input_hash": "78e475890f9f952378340bf02866a1f7ec740ec2f4e472ffab9d882fde92d5f6", "effective_batch": 8}
+{"id": "1916", "index": 1916, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "9997b705a903a45c3224c0ff399bbf2cab66983f32168752d256eb950c627253", "effective_batch": 8}
+{"id": "1033", "index": 1033, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "fa437a7eb8a776b3838bc516bad0802114761f2568a2a5f4775a9c4d8ce0aab0", "effective_batch": 8}
+{"id": "1020", "index": 1020, "prediction": "A. wood", "reference": 0, "points": 1.0, "input_hash": "104660873dee329595c24cf2989ef92136300c0a6a9fc948830a519969aa258c", "effective_batch": 8}
+{"id": "1190", "index": 1190, "prediction": "A. the Pacific Ocean", "reference": 2, "points": 0.0, "input_hash": "289222470ea7fb21e56de10211e9de0d1883dfa6f805c4d1e8765cfddd964f79", "effective_batch": 8}
+{"id": "1455", "index": 1455, "prediction": "B. a large red lump on its head", "reference": 0, "points": 0.0, "input_hash": "c25bd0b77006961430d46282ab6039c09e85e43824393db90a5c11c62b0e2278", "effective_batch": 8}
+{"id": "507", "index": 507, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "7e5ebbeb7542629cb408e735b98edd5ebc77b2f959f369ee31c181e7ad4f1d50", "effective_batch": 8}
+{"id": "149", "index": 149, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "cb93a3965326e68c6d8df85a4ab646aa0179bbc600d0f66c1e543a15608aa6c8", "effective_batch": 8}
+{"id": "1173", "index": 1173, "prediction": "A. yes", "reference": 0, "points": 1.0, "input_hash": "7567c1c634fbc9e21ebb5bf45e5e922ead285a73e3a9aa7615f6da7e852760c3", "effective_batch": 8}
+{"id": "1981", "index": 1981, "prediction": "B", "reference": 2, "points": 0.0, "input_hash": "440dd46c65ab5f69a2d70af03a5d84daf2190c8be94ee5bdd05e1150a48549af", "effective_batch": 8}
+{"id": "1394", "index": 1394, "prediction": "A. four legs", "reference": 0, "points": 1.0, "input_hash": "2cb5f786cbe87e6e2bc58153e5732b4057426092766107ca0014d899bc6377d4", "effective_batch": 8}
+{"id": "590", "index": 590, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "e6d1aa4530c8f60349c2b613e2666afb1966daf88b18c41c832bf1261d02f7e3", "effective_batch": 8}
+{"id": "1004", "index": 1004, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "7d64a1782c30a596ff45145a8ebf9b8f4e9dae1576d2114871ebca66f3780b63", "effective_batch": 8}
+{"id": "236", "index": 236, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "463a6fec9a072278590cafdaf496e2cac4b4a192a9ae7f6ac2b289d7cc5c0b5a", "effective_batch": 8}
+{"id": "1604", "index": 1604, "prediction": "B. smooth", "reference": 1, "points": 1.0, "input_hash": "4a9ab7b7150f0114736595757326a59cfe639ef0818c67eae1dc5a3d128cc549", "effective_batch": 8}
+{"id": "283", "index": 283, "prediction": "B. North Dakota", "reference": 1, "points": 1.0, "input_hash": "a80676350d81660122f45dec4640fc886a5966ce24033db964dd6b13a7eef06c", "effective_batch": 8}
+{"id": "906", "index": 906, "prediction": "A. rough-legged hawk", "reference": 4, "points": 0.0, "input_hash": "23a29c950e1347d8a6bfb44770a42896ba8db8a6b0045e53a2e602059b040e40", "effective_batch": 8}
+{"id": "1423", "index": 1423, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "f643e6d409e32920788bfa7f0c55a72b8eca13a773af60a1dae68c3a475320e1", "effective_batch": 8}
+{"id": "198", "index": 198, "prediction": "B. scarlet macaw", "reference": 1, "points": 1.0, "input_hash": "ee97eb95531a03b1b0b929232c3b7bbc122b1415addf4316934286a8f6ab1fb3", "effective_batch": 8}
+{"id": "1889", "index": 1889, "prediction": "B. the Antarctic krill, the emperor penguins, and the leopard seals", "reference": 1, "points": 1.0, "input_hash": "4885977c10f43c5cfe50a773356545b2a433bb39a9292251e6ae08b3259726f9", "effective_batch": 8}
+{"id": "1631", "index": 1631, "prediction": "A. demoiselle crane", "reference": 0, "points": 1.0, "input_hash": "9c2231663c64512420bd7cc75fbdd9dbd80873307658ab844ff2fb5335d4d048", "effective_batch": 8}
+{"id": "88", "index": 88, "prediction": "B. sample A", "reference": 1, "points": 1.0, "input_hash": "f35ddf7159f39c2c45df7037fa17137e93874a9aa7fe210aed406790161717c5", "effective_batch": 8}
+{"id": "538", "index": 538, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "9a388cb55f7a4b28d12561a45184112a6a3cc200f59d284e916c3583c09d6eca", "effective_batch": 8}
+{"id": "716", "index": 716, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "a7e4bb1d8aefcbc1d5ec862f88bce1549ecd5fbf08a74bf0016b2ea52fad7138", "effective_batch": 8}
+{"id": "895", "index": 895, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "390c913d8f68fc6a88eeb67c156f6b2eea0811806b6ab6efd1d9ab4f2e76916b", "effective_batch": 8}
+{"id": "1054", "index": 1054, "prediction": "C. Diodon nicthemerus (Amphiprion fren", "reference": 2, "points": 1.0, "input_hash": "db2dfc0628884f1fee7ba2e862aa4160891d1e88b5c8aec7ef3898ee99714646", "effective_batch": 8}
+{"id": "1175", "index": 1175, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "39df500f4ae274817d21b1d5247e8466a59bae4711c5073d1cf8b788c49ca4f8", "effective_batch": 8}
+{"id": "1830", "index": 1830, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "9151c9b9642550441005612ccf4b55e7b2c597a6877d6d643e019616161b8446", "effective_batch": 8}
+{"id": "1564", "index": 1564, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "ebc15efed5294b00f2ad485303848c934bed83eee459e7302afc2ed217c9c592", "effective_batch": 8}
+{"id": "1154", "index": 1154, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "a248189252ea0808688477937047573f7bfd3bddde34ae356c764bee7255bb53", "effective_batch": 8}
+{"id": "790", "index": 790, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "47c6ee98911db63f32061cf64917c4163f96113da7d6a249d5b7eafaa2dfde2e", "effective_batch": 8}
+{"id": "1847", "index": 1847, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "39f71cba9c9be2f998aeef8f1273f285f59c958f5dbce8d6b0245abf07d1610b", "effective_batch": 8}
+{"id": "420", "index": 420, "prediction": "B. May", "reference": 1, "points": 1.0, "input_hash": "912ef524c8369f5af808b89afdbe5e64ba6636596a6af106ff8acbd04b8b6bfa", "effective_batch": 8}
+{"id": "1385", "index": 1385, "prediction": "A. sedimentary", "reference": 0, "points": 1.0, "input_hash": "b0945036483b7e57c73a71e0002468728f1812e9a9cc73b813131bdbe28c4959", "effective_batch": 8}
+{"id": "516", "index": 516, "prediction": "A.", "reference": 2, "points": 0.0, "input_hash": "a3bf9a48e3c331970209df30f97a641e76520a65409f87da4951f8f5f7869429", "effective_batch": 8}
+{"id": "18", "index": 18, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "95783fcb191e41acc482085a3fe43284e6890268cf7a844b4d0e2fb1f12c8ae4", "effective_batch": 8}
+{"id": "714", "index": 714, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "92741294b0ebaacf8ff06b7851139a3c3b007cc40dca6786808979693852a720", "effective_batch": 8}
+{"id": "974", "index": 974, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "67bc7773466087c0243f47f49c28a1093de0719693d86583abdda869d92d5caa", "effective_batch": 8}
+{"id": "53", "index": 53, "prediction": "B. The magnitude of the magnetic force is smaller in Pair 1.", "reference": 2, "points": 0.0, "input_hash": "8619b273546e8cd54c042fe79942d74243c1a2b5612515f0ac286591b8f9da33", "effective_batch": 8}
+{"id": "547", "index": 547, "prediction": "B. Nauru", "reference": 0, "points": 0.0, "input_hash": "f5c3e8c8b613e4e3eb83756d258ef6add3b0026f5fe043d56446e66df0a22294", "effective_batch": 8}
+{"id": "1601", "index": 1601, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "6c9405b55b62448c8c1bb9f4daa3b54dc0b7702d709b172ad9f0be5e6de8f81a", "effective_batch": 8}
+{"id": "134", "index": 134, "prediction": "C. Annapolis", "reference": 2, "points": 1.0, "input_hash": "17b593d2b23758c860d5ab409aaee04554a205344b610192eca3c83c313d6031", "effective_batch": 8}
+{"id": "1983", "index": 1983, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "c16109cedc78eef123934d8355b00996772c77a662854f785ebb48903c0f348a", "effective_batch": 8}
+{"id": "1839", "index": 1839, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "ea90961f32119d554d2fed9792a59ec3e2036483e0de8636447bb60ee0173dc6", "effective_batch": 8}
+{"id": "139", "index": 139, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "5c7285db4e80409d82d92b22167337e8c968cdde2681e85520e3df395351e331", "effective_batch": 8}
+{"id": "865", "index": 865, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "7b67fe8c2c8c5a4141ac373f063e6981a55d856fb99c129766429ad5273c0340", "effective_batch": 8}
+{"id": "931", "index": 931, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "bd25eb1ecd9876db044d76d75bba2bad416b776fc239fff07ae5c437241ea5e1", "effective_batch": 8}
+{"id": "1354", "index": 1354, "prediction": "B. Hermmans' tortoise", "reference": 1, "points": 1.0, "input_hash": "6e3a3729e002eb31d70232ab0162051d6ee429e169e657b1b35a60fbd990f350", "effective_batch": 8}
+{"id": "399", "index": 399, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "b7494a880cfffd75d06cdd30bd59e38b8d27d4245ff13cca97e5a9f64c491312", "effective_batch": 8}
+{"id": "1923", "index": 1923, "prediction": "B. earthworm", "reference": 1, "points": 1.0, "input_hash": "d5bbd5a27b627ad7b082f651a69ee75aa7be6033e7477a8402532c5191c6021c", "effective_batch": 8}
+{"id": "164", "index": 164, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "925443f9ce4ce7c33ef19d1d2eb7d75a92219762712e9a06594fed9b3d4cd9e0", "effective_batch": 8}
+{"id": "1209", "index": 1209, "prediction": "A. Los Angeles", "reference": 2, "points": 0.0, "input_hash": "f1db80e47bb421fba42597b61b20e79ef969fdf113e34c604d7469edafd9afd9", "effective_batch": 8}
+{"id": "1025", "index": 1025, "prediction": "B. a gas", "reference": 1, "points": 1.0, "input_hash": "8a2769546ab4097079483c153bbd60f45b980ae290762d07a75ed114d2113ae3", "effective_batch": 8}
+{"id": "545", "index": 545, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "3f8ca644f238b849acb1f2c629e3460af5dd8cda5a2394d3e76c1254528b4c74", "effective_batch": 8}
+{"id": "659", "index": 659, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "16ff38c11241410edeaacdf69a5d5001342f06a09fdea4307dbf3d3ce81564e3", "effective_batch": 8}
+{"id": "308", "index": 308, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "37180fbff7e859cf6e14358f0a19f5e9be8df49b4369859193b6565bcda19b1c", "effective_batch": 8}
+{"id": "1619", "index": 1619, "prediction": "B. Washington", "reference": 1, "points": 1.0, "input_hash": "5adf42803f6f42fd7b0b3c66b0beb40719668c518a8e3fa7584dcff9b32beadd", "effective_batch": 8}
+{"id": "1587", "index": 1587, "prediction": "A. divergent", "reference": 0, "points": 1.0, "input_hash": "b1b69074358dc3a9d7985a60f5d3efbbad5b50dac05362c61b9cd07d4f9be14a", "effective_batch": 8}
+{"id": "69", "index": 69, "prediction": "B. Santa Fe", "reference": 1, "points": 1.0, "input_hash": "38dff0828cbf50969e37176e59279027865bd15d94f0a1be4a867c02ae35579a", "effective_batch": 8}
+{"id": "1701", "index": 1701, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "314421ce892d1096ac4d765999e29cbe6436bb4dd7ab2ad59f2f6c662a93ddb7", "effective_batch": 8}
+{"id": "1338", "index": 1338, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "aee0e7a4e58faaf4f7b2213b183c698b80e35db599403b141c599fa053b2c657", "effective_batch": 8}
+{"id": "1491", "index": 1491, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "767b01287bcd492a4587d234ca81a2e739161f15e9588dbb0f1cf0fd22944de5", "effective_batch": 8}
+{"id": "908", "index": 908, "prediction": "B. South America", "reference": 1, "points": 1.0, "input_hash": "4ecd5500d0d6347a9d379680d223905d81a14f48f0c6ef65ed5df5999251106d", "effective_batch": 8}
+{"id": "644", "index": 644, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "9b185a43283f2401e76f12d341be640ce4260e1b630a9d52271dc57039890ca2", "effective_batch": 8}
+{"id": "991", "index": 991, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "f15f40d1f60eb57025d4cc27f4c4e595567a5340fa784efbf9e02488fcfe90b5", "effective_batch": 8}
+{"id": "1044", "index": 1044, "prediction": "A. Eurasian lynx (Correct answer)", "reference": 0, "points": 1.0, "input_hash": "324cbf6f5348fbba437a114e9e91437206ae6f45566f78144092a9923f7c2f0c", "effective_batch": 8}
+{"id": "816", "index": 816, "prediction": "A. a solid", "reference": 0, "points": 1.0, "input_hash": "c023861828b54af4c93a2ba303c33b7bd66a2f2843b4a1a76f5aa7ef7f2aedac", "effective_batch": 8}
+{"id": "795", "index": 795, "prediction": "A. Caprimulgus europaeus", "reference": 0, "points": 1.0, "input_hash": "794a7f74d3818bcaa59b098365412398cb15aefe651b0ddf3a5840c5aeb70fbf", "effective_batch": 8}
+{"id": "771", "index": 771, "prediction": "B. The magnitude of the magnetic force is greater in Pair 1.", "reference": 0, "points": 0.0, "input_hash": "3b7c404f1de56c3705d0e8e276a33ee87eac6cfd756e29761dadf658384402b4", "effective_batch": 8}
+{"id": "456", "index": 456, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "fcd100f8ac443a8b7535a4bcf12e9ff66c0f3838d08d7a476403e9ffe93cd5ed", "effective_batch": 8}
+{"id": "1548", "index": 1548, "prediction": "A. South Asia", "reference": 2, "points": 0.0, "input_hash": "8a436d4d313a6917d8a613b942dbae8b23580e7d023d4598ce98dd994573587a", "effective_batch": 8}
+{"id": "351", "index": 351, "prediction": "B. 1:3", "reference": 3, "points": 0.0, "input_hash": "1310c9008cb9fc72eac6d561a63d02b1d73d88a56ec947d750a11491f79acc49", "effective_batch": 8}
+{"id": "560", "index": 560, "prediction": "A. fragile", "reference": 0, "points": 1.0, "input_hash": "d54bf7610a2ddacdfc8e0ed6861e054d4668ebfb092526234d929bc7a4abc7ef", "effective_batch": 8}
+{"id": "1239", "index": 1239, "prediction": "B. Solution B", "reference": 1, "points": 1.0, "input_hash": "916f371eb1e55ff62336f1ca4ec9280490d3e61fc6b106b53fc8f04b86aa1028", "effective_batch": 8}
+{"id": "1276", "index": 1276, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "8ce68984bad9d064570767b87696abd9705850310cc26843b711ea2a581cef4a", "effective_batch": 8}
+{"id": "1119", "index": 1119, "prediction": "A. Darnell can trade his broccoli for Neil's tomatoes.", "reference": 3, "points": 0.0, "input_hash": "1ed716e9de2ced88fc2c2fe3cdd40b2cf97c4c252de85140603e200ddcc672c3", "effective_batch": 8}
+{"id": "1896", "index": 1896, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "3eda3edf8a952d30625b9e0d5297dc780a634db3e3096b20b9940740859c3c8c", "effective_batch": 8}
+{"id": "155", "index": 155, "prediction": "A. Sacramento", "reference": 0, "points": 1.0, "input_hash": "95cb0780d991c482dc59d30f2f357bd5cdf103d9ec521f99abcc7bb7f0c90515", "effective_batch": 8}
+{"id": "340", "index": 340, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "07bef1d249e3663d73f5e4727f3f8893334895a817f4c57415a107240c0db6ec", "effective_batch": 8}
+{"id": "1709", "index": 1709, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "12e26a4d7d8cf16b69fd4c86dfd0b54ec3e146663938ccafd7552012735283c0", "effective_batch": 8}
+{"id": "23", "index": 23, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "525f2276fd862ef9289770892b7df212040de24efbfea2102883de5c1c605240", "effective_batch": 8}
+{"id": "1716", "index": 1716, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "53372972919df91ce61efc238282de74f87d86d1cf61b1e323b0be40e34f7b57", "effective_batch": 8}
+{"id": "364", "index": 364, "prediction": "B. Solution B", "reference": 1, "points": 1.0, "input_hash": "d09a97a447a396f4bc51e014dbca3979cee390e5ac9b31e7829611728b56ea27", "effective_batch": 8}
+{"id": "758", "index": 758, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "1b0e1cfd2c86bb0610633e185da553def87afab51e02436f174982930cadde02", "effective_batch": 8}
+{"id": "1426", "index": 1426, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "85fd9ab839bff4169e6648d73606c927bf9a8e4a04347b47a1735e7803ed393c", "effective_batch": 8}
+{"id": "83", "index": 83, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "0fb1944c0f77c2326fa991b503647d858f1a1defe780354aeb250665e26c0c2a", "effective_batch": 8}
+{"id": "689", "index": 689, "prediction": "A. European beaver", "reference": 0, "points": 1.0, "input_hash": "d4e6965aa12ea63eba4dff133407fc1a286b410315c2651f50016065ff8e098d", "effective_batch": 8}
+{"id": "605", "index": 605, "prediction": "A. whether the filter is clogged", "reference": 0, "points": 1.0, "input_hash": "9a9992ecd477016f66b013b00de98b5a9bedf68f1cf5014545223bb141702541", "effective_batch": 8}
+{"id": "115", "index": 115, "prediction": "D. 1. Topeka 2. Topeka 3", "reference": 3, "points": 1.0, "input_hash": "d2406f1ebaac2d1a3027b2b8c5f3f5b6ba3b5465d119a60abdef78339034698b", "effective_batch": 8}
+{"id": "460", "index": 460, "prediction": "B. Barbados", "reference": 3, "points": 0.0, "input_hash": "1c3d753b559cef7edb9d3f752732cb23e2f159d86aba37dd9beba90dca39886a", "effective_batch": 8}
+{"id": "873", "index": 873, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "fb14953c07a57e56ce315119be90b638aa1bcdc156dfe3c1597af8979ac60d69", "effective_batch": 8}
+{"id": "1657", "index": 1657, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "15c99e4266b90eabc505de48d33c1933cd7c835146dbcbc6ae7f403a637f1772", "effective_batch": 8}
+{"id": "1800", "index": 1800, "prediction": "B. The magnitude of the magnetic force is smaller in Pair 2.", "reference": 2, "points": 0.0, "input_hash": "d0a2976a5c0727769c3d563b62fcb1c25c660cbd736d0569eb5f27b76496388b", "effective_batch": 8}
+{"id": "249", "index": 249, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "08567e23f4fd1fe401d572b41569804a457596b9e7562e78d391db070aef7e35", "effective_batch": 8}
+{"id": "643", "index": 643, "prediction": "A", "reference": 0, "points": 1.0, "input_hash": "5804f678041cd7289260c4d61e36ca7b704d1d0cc0de28e33481d945dda48604", "effective_batch": 8}
+{"id": "1846", "index": 1846, "prediction": "B. European green lizard", "reference": 0, "points": 0.0, "input_hash": "fc69bd811d0087729faefdb93a9a757d3c3ff821af66f7152a254908e0a8a1fe", "effective_batch": 8}
+{"id": "1261", "index": 1261, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "f7f4bda69c78c24fe597e34e2a1f528f48e6348374334da2eb1e35ee653a0793", "effective_batch": 8}
+{"id": "316", "index": 316, "prediction": "B", "reference": 1, "points": 1.0, "input_hash": "8dc50b5877b35129f69c2a6b18dd1f55701b2ac178b09c9d13af284380c3a7ba", "effective_batch": 8}
+{"id": "1509", "index": 1509, "prediction": "C. Honolulu", "reference": 2, "points": 1.0, "input_hash": "c241acfea5477da09e75b17be816a64fef24f7f70841c807e67f727dcf20dc65", "effective_batch": 8}
+{"id": "615", "index": 615, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "c9a86efe0daee5460ddc17e9d5f51c3d094988ecbc48dbdb61b3688fce55448d", "effective_batch": 8}
+{"id": "229", "index": 229, "prediction": "A. toward the pliers", "reference": 0, "points": 1.0, "input_hash": "42fe28f32f12449f52bd34611b626f10e798c9fa324f27d3077f5b8adde8b415", "effective_batch": 8}
+{"id": "217", "index": 217, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "408148ffee8ab021a583fbb165d530d5bd12787a0fd14ced2352fe7add8f05d5", "effective_batch": 8}
+{"id": "941", "index": 941, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "006467864ba39da6284bb9e3b18f3e2279c2e206d8127564d26f9eb07fd8daaf", "effective_batch": 8}
+{"id": "437", "index": 437, "prediction": "B. South America", "reference": 1, "points": 1.0, "input_hash": "1617a236f87e41a95911fbf5c60756bcf669c0613c984d66d97ae81f79b50277", "effective_batch": 8}
+{"id": "94", "index": 94, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "4b1d5f314f414e8b2a9513e98d6745e15eab95c50965d5ed5ca2f0d79f5fd0c7", "effective_batch": 8}
+{"id": "414", "index": 414, "prediction": "E.", "reference": 4, "points": 1.0, "input_hash": "1a4f423beb121f80f1d66515be38079aa7588532e114a723312aef2efd7e8b63", "effective_batch": 8}
+{"id": "583", "index": 583, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "b0c6365e4bd9095a735b9b8059a59aae1fa4a8ba4e4ef4d52f3a6b1b975d4f81", "effective_batch": 8}
+{"id": "916", "index": 916, "prediction": "D. the Pacific Ocean", "reference": 1, "points": 0.0, "input_hash": "05855cbacade083721260bc36dc67670115dde665174737bc14c953e8392ff0a", "effective_batch": 8}
+{"id": "324", "index": 324, "prediction": "A. repel", "reference": 1, "points": 0.0, "input_hash": "721847c3110be48f3b398b256eeb673860c3575952d70ea3fea182cfec76a805", "effective_batch": 8}
+{"id": "550", "index": 550, "prediction": "B. Charleston", "reference": 1, "points": 1.0, "input_hash": "48ccef45d88b604165476292a5bb0b41909f6f69a9a68ce14d6766111f1b9d22", "effective_batch": 8}
+{"id": "1274", "index": 1274, "prediction": "C. Lynx canadensis", "reference": 2, "points": 1.0, "input_hash": "b2c1d825f52fd5aac1292e26e6550d04c52fc9541c4edec57822329455e077b3", "effective_batch": 8}
+{"id": "719", "index": 719, "prediction": "A. repel", "reference": 1, "points": 0.0, "input_hash": "ff114d8fd43851260e9f92e51807e5f648670b6f4b5ec21f55b1c5448268d16d", "effective_batch": 8}
+{"id": "1179", "index": 1179, "prediction": "A. Saint Kitts and Nevis", "reference": 3, "points": 0.0, "input_hash": "ccaf7ed4c4d751a4ddd814086d3facaee83a59c134d3d19d573c4a7c890e4894", "effective_batch": 8}
+{"id": "1921", "index": 1921, "prediction": "B. sample B", "reference": 1, "points": 1.0, "input_hash": "c9b5082744ffd47227debf1a9cabca320d045d67545baf2b75dd896f5bd61afc", "effective_batch": 8}
+{"id": "1120", "index": 1120, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "6afa61d1f5797b8f5bf51c70c511c198ed5436aa0a2e21e41c950c9a3742de22", "effective_batch": 8}
+{"id": "292", "index": 292, "prediction": "B. 3°C", "reference": 0, "points": 0.0, "input_hash": "8f1905df1bbdbb9c3884bd0a64ac0822a0f48c49ecfb22401eb8f7f52f9a3a94", "effective_batch": 8}
+{"id": "468", "index": 468, "prediction": "B. the sandstone layer", "reference": 1, "points": 1.0, "input_hash": "f3680ece7008a64d911201ce60dccc94bb7527e409d804098e9ebd4e7a475ad2", "effective_batch": 8}
+{"id": "671", "index": 671, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "ef5041495bdeee8416b5f454756f0e1f8066dc397c3898341c73f2295c4791d1", "effective_batch": 8}
+{"id": "180", "index": 180, "prediction": "B. Judaism", "reference": 1, "points": 1.0, "input_hash": "46c611a7df203abd0a8205c4aed16f9e6c1d529ebcb09e59324d7dfe6df371dd", "effective_batch": 8}
+{"id": "1615", "index": 1615, "prediction": "C. New Jersey", "reference": 2, "points": 1.0, "input_hash": "0aee9be795523d07717b5c5813459c9be4257b5f5d6c2a258009016d5b7489c2", "effective_batch": 8}
+{"id": "1661", "index": 1661, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "22e1c49ab360afcfd72410a41cd2b3e1d759240be0c2d317f03a13f78d22915c", "effective_batch": 8}
+{"id": "1650", "index": 1650, "prediction": "B. if the weather station would work when the temperature was 50°C", "reference": 1, "points": 1.0, "input_hash": "bb06fc3c07ae0f584e1a8032402946ad8ae5357aac5dceff3f1b150734a26140", "effective_batch": 8}
+{"id": "910", "index": 910, "prediction": "B. to the right than to the left", "reference": 0, "points": 0.0, "input_hash": "ea6ea7b5a80193139202ac35eeecc8ee6965d6406a32bbba4d554353c9a0fe3d", "effective_batch": 8}
+{"id": "381", "index": 381, "prediction": "B. Bismarck", "reference": 1, "points": 1.0, "input_hash": "84e7b5ebd5a4ccc31ef82b64ace65b153955a5fd9c5f3cac1fe64946a6561297", "effective_batch": 8}
+{"id": "1549", "index": 1549, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "c1cf4eaca0d43358853d0aaf888b4589c25ad513fdfd72caf8d23795c64e680d", "effective_batch": 8}
+{"id": "129", "index": 129, "prediction": "C.", "reference": 1, "points": 0.0, "input_hash": "5d152d50aad90fd653d361547f5ca09e6cee623c21efe75c502bba5b8403b6fe", "effective_batch": 8}
+{"id": "1187", "index": 1187, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "f27da946d858c07bb1bd3a15e36465fca883c34b988eaff689f43bf884670871", "effective_batch": 8}
+{"id": "91", "index": 91, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "ba50fe76ee20cd8b8cf26f4591625b20381da2237e3a6020109797ebd55abadc", "effective_batch": 8}
+{"id": "1715", "index": 1715, "prediction": "C. Santa Fe", "reference": 2, "points": 1.0, "input_hash": "68870e2d2a2d8d4163fff80cc8978640b528b53acd55442178cff2f938eb9f44", "effective_batch": 8}
+{"id": "726", "index": 726, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "c864ae5ae9eb8672be49224165e32ee5bee17c319b4e4a20129c5e362edc4e07", "effective_batch": 8}
+{"id": "803", "index": 803, "prediction": "A. Do more bacteria grow in liquid with cinnamon than in liquid without cinnamon?", "reference": 0, "points": 1.0, "input_hash": "eeaf5ad6c3389d64dc0d22f697b2c518d2104ee28eb45c479c13c4bb8e53261f", "effective_batch": 8}
+{"id": "1570", "index": 1570, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "790c93ebf0596534ac9da690b4d8b7ba025019533e8cb20cd199d853b4df4b7e", "effective_batch": 8}
+{"id": "1009", "index": 1009, "prediction": "A. It has many different types of organisms.", "reference": 0, "points": 1.0, "input_hash": "12e1f7aeb42bdeaaf06fe79b04e6eda9005332f4c67da3af742d8768649dbc72", "effective_batch": 8}
+{"id": "1829", "index": 1829, "prediction": "A", "reference": 0, "points": 1.0, "input_hash": "9dae9b40c42d6b3409b7fd40ea41a464cc47cb5b7ce7b013675cea5ac8200217", "effective_batch": 8}
+{"id": "1263", "index": 1263, "prediction": "C. convergent", "reference": 2, "points": 1.0, "input_hash": "e7db9f84d000571b9cc71ae931b0c674f16ae7f754bb7c656b94f594e71c5113", "effective_batch": 8}
+{"id": "1817", "index": 1817, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "66bb29d6aee212c5906d5e37a8ee3f5c7154e5425b88fb32315e5b5478d3dcd6", "effective_batch": 8}
+{"id": "1186", "index": 1186, "prediction": "C.", "reference": 3, "points": 0.0, "input_hash": "cfeea87dcd7cede461e3eb907d034ffc9a77553cec05bfae749e22dd2e26870c", "effective_batch": 8}
+{"id": "567", "index": 567, "prediction": "C. The magnitude of the magnetic force is the same in both pairs.", "reference": 0, "points": 0.0, "input_hash": "ef181bb5bf4e9b0073d5edae0b27b7f5d7a5ce7d17f92e813a91413328302139", "effective_batch": 8}
+{"id": "55", "index": 55, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "41a794cd0b4810375ddedce8ac973feb612b3345db54ec90aaab42ad8205d6e8", "effective_batch": 8}
+{"id": "1289", "index": 1289, "prediction": "B.  B. Columbus (B)", "reference": 1, "points": 1.0, "input_hash": "6e7313321d2600117e66ab52ecc472ab0ae4cd9e0056e906d369737f2b931616", "effective_batch": 8}
+{"id": "1290", "index": 1290, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "42f1ec85cb333303a284fb5883f4653641549f0fb9ac8bba7e6ee4096d76d243", "effective_batch": 8}
+{"id": "1115", "index": 1115, "prediction": "D. the Atlantic Ocean", "reference": 0, "points": 0.0, "input_hash": "797104b43af1bbe0165a489d1aca54373ef147dcd25992f10626115307c96dda", "effective_batch": 8}
+{"id": "182", "index": 182, "prediction": "B. white-tipped sicklebill", "reference": 0, "points": 0.0, "input_hash": "56dbd3f55dd577efe9781fc408cc5ee3f21d12291e8573976d45a3fad9892275", "effective_batch": 8}
+{"id": "1303", "index": 1303, "prediction": "C. Solution B", "reference": 1, "points": 0.0, "input_hash": "04c4088a9061e563815b5935e870823ed1660b6cd40eb29be58c1d112bce098c", "effective_batch": 8}
+{"id": "479", "index": 479, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "99092cb8aa89ace0d687c159da98451cb1f5dd3cad44b75c1572d5b50420b395", "effective_batch": 8}
+{"id": "284", "index": 284, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "4ab99fb5f4636453dbdc5801c25ab1fcfd515f35ae8272cfb39195b4bbc34358", "effective_batch": 8}
+{"id": "1554", "index": 1554, "prediction": "D. Louisiana", "reference": 0, "points": 0.0, "input_hash": "2d6e454fad6774cf0ec0015a363a2d50f85efc73c0555a50ce68a4c0acce6f41", "effective_batch": 8}
+{"id": "1909", "index": 1909, "prediction": "B. The strength of the magnetic force is the same in both pairs.", "reference": 2, "points": 0.0, "input_hash": "4703b7b97554dfa13ba4b00f2b03a1c314f0378e56eaecc7ef1cecc28a4b9487", "effective_batch": 8}
+{"id": "1731", "index": 1731, "prediction": "B. Solution B", "reference": 1, "points": 1.0, "input_hash": "3d6e0348cf39846a6ec1dcf2985e588b1dadca259ff9d22402c14a1c6a74d7d2", "effective_batch": 8}
+{"id": "1429", "index": 1429, "prediction": "B. the change in weight for each plant.", "reference": 1, "points": 1.0, "input_hash": "ab4f4e50edf479a0d3a69a67dc229ed563f7169889cbba7a8a8dd9c22f999345", "effective_batch": 8}
+{"id": "650", "index": 650, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "f9e9eb3747f9fa46ee3e1eb5e208fa9730de87503f537224afef72f57b196749", "effective_batch": 8}
+{"id": "445", "index": 445, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "b1e03eb7dc23163f7de6d46ece63c4b6d5a17c80a83d9c3aa984e331dbeca149", "effective_batch": 8}
+{"id": "1531", "index": 1531, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "a88a13f0b4eedf18a74de718a73be944bda88d3cea959abee4c81281a1c9a6e9", "effective_batch": 8}
+{"id": "1485", "index": 1485, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "15ba804610dc56adec4838a951bd154900bbb671f1e35e531ba08ce1f193de92", "effective_batch": 8}
+{"id": "1183", "index": 1183, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "6cbe9b6e9de6c7411810cedf1ec417d43d0f70779e5c80c405bb4b8b127b21a1", "effective_batch": 8}
+{"id": "934", "index": 934, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "04aacd121141f2fac0398b287ac11abdb5425b093fa07b7941a4db9ebe983882", "effective_batch": 8}
+{"id": "760", "index": 760, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "4ff86af4ff2a1b371bffb6c9a47d681e28405739ded07bc8b686675f967684be", "effective_batch": 8}
+{"id": "1881", "index": 1881, "prediction": "D.", "reference": 0, "points": 0.0, "input_hash": "2215898e4d79110047367f3895784d9d29563205da2390923a1a2ebf5c9e87b5", "effective_batch": 8}
+{"id": "1662", "index": 1662, "prediction": "C. The strength of the magnetic force is the same in both pairs.", "reference": 2, "points": 1.0, "input_hash": "85ddf4c63f66c1ee8124c0d6ee7eeb2b983c35fc8187da2c421afe76b25113dc", "effective_batch": 8}
+{"id": "1080", "index": 1080, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "c5f1cf9e93f65e612ea42df1ac4a00504171ec6cce4f4648090de880fc9e6802", "effective_batch": 8}
+{"id": "1895", "index": 1895, "prediction": "B. whether the filter is clogged.", "reference": 1, "points": 1.0, "input_hash": "8e1e3da47f9db21dfe8e1e5860288d28533fea81c7a4c64f759191339d5ef0b0", "effective_batch": 8}
+{"id": "8", "index": 8, "prediction": "B. black crappie", "reference": 0, "points": 0.0, "input_hash": "3622702ad3a4624a6c4145738643568550b4acc8d126144d90fcd3be4a120909", "effective_batch": 8}
+{"id": "1753", "index": 1753, "prediction": "B. Augusta", "reference": 1, "points": 1.0, "input_hash": "35de7c5ab674afb0c838dd73b21e4c491232f21f0700e974c88e0f43b69e7bfe", "effective_batch": 8}
+{"id": "1965", "index": 1965, "prediction": "B. the flowers", "reference": 1, "points": 1.0, "input_hash": "8565fdc9d2d856e4827550154bbe5d03a6351b866a5e771cffeea48d7f8a9239", "effective_batch": 8}
+{"id": "1299", "index": 1299, "prediction": "A. repel", "reference": 0, "points": 1.0, "input_hash": "86257a57913133d54726bdfa5062086268c686ba151935c584f02ecdc92753f7", "effective_batch": 8}
+{"id": "617", "index": 617, "prediction": "B. scratchy", "reference": 1, "points": 1.0, "input_hash": "389b11762602d6246087052c8e8a851649ea6dc53f66fd30569864898caa0852", "effective_batch": 8}
+{"id": "1294", "index": 1294, "prediction": "B. Australia", "reference": 1, "points": 1.0, "input_hash": "5f86a4591cc4dcf36022ea1bb6e21603eb8a13fad46eb442445985f5b17d874d", "effective_batch": 8}
+{"id": "1082", "index": 1082, "prediction": "B. Solution A has a higher concentration of pink particles.", "reference": 2, "points": 0.0, "input_hash": "26c2ea8ec73fa04dc816aebd91cd2b71fab0b7a12072519b03fb4474c0312e83", "effective_batch": 8}
+{"id": "1070", "index": 1070, "prediction": "C) Jackson", "reference": 2, "points": 0.0, "input_hash": "e309686cf61fd61c46a94defcb2f3e6a58d60b5318ac1f5f3261a12636278d1b", "effective_batch": 8}
+{"id": "532", "index": 532, "prediction": "B. soft", "reference": 1, "points": 1.0, "input_hash": "b16ee629d02a117099a5b8a51cd6f8d439a63f9a7b22fa5c09fcfb29f51437d3", "effective_batch": 8}
+{"id": "1141", "index": 1141, "prediction": "C. Jackson", "reference": 2, "points": 1.0, "input_hash": "cc118f1e873d5ca640b4269261aca6634003038dac3f673c9540e2631ca6c72d", "effective_batch": 8}
+{"id": "1434", "index": 1434, "prediction": "C.", "reference": 3, "points": 0.0, "input_hash": "fdc8eb303bd5474116960dfe24a934c0756256fc8c9639cf99b10df727eb266a", "effective_batch": 8}
+{"id": "505", "index": 505, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "aa0df4606a3fb6b1ce05c56cf8bd2f863d978bff27e30bb6e776a4a6f7569866", "effective_batch": 8}
+{"id": "1648", "index": 1648, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "ec3eb025f15cd835072e0b08fc4b1af1c2fdfdc70ad57fa7d9eafb838a315333", "effective_batch": 8}
+{"id": "577", "index": 577, "prediction": "B. how long it would take the sample fabric to dry after the water was", "reference": 1, "points": 1.0, "input_hash": "0ecd1ed9b90e866a3879733d10bf9ef02579ca30bf560e8c1b4187b2fd34f7d1", "effective_batch": 8}
+{"id": "1710", "index": 1710, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "6b2b7a3a027fc7ee4b338558a718ab048c03e1d71222e3bbf7ec99c634cf1f44", "effective_batch": 8}
+{"id": "1476", "index": 1476, "prediction": "A. water rail", "reference": 1, "points": 0.0, "input_hash": "aac753046d4a045499773caad0e0cdef5889a2fc6bc1d5c132e128661d9290d4", "effective_batch": 8}
+{"id": "1978", "index": 1978, "prediction": "B. Australia.", "reference": 2, "points": 0.0, "input_hash": "6c1d37bc02be54b8dcdd7a02d939fdac1c9f728e180e527ccd16f14bb8552ca8", "effective_batch": 8}
+{"id": "1586", "index": 1586, "prediction": "C. Ardea alba", "reference": 2, "points": 1.0, "input_hash": "a46f1f874aabac78b0da6e8bf3eb4b90e3649072b531dd689f231b6b6cff11a3", "effective_batch": 8}
+{"id": "1677", "index": 1677, "prediction": "A. repel, B. attract, C. neither, D. both", "reference": 1, "points": 0.0, "input_hash": "e5942727b36d588db09978eeb34bd80bd026f1cd0d5b54e0701824a7f98a82db", "effective_batch": 8}
+{"id": "1068", "index": 1068, "prediction": "B. The magnetic force is weaker in Pair 1.", "reference": 0, "points": 0.0, "input_hash": "e2c273b52c4efd2aad9b90d6d7abff0a4bc4d5a3d41e4544431cd6c92de1f71b", "effective_batch": 8}
+{"id": "788", "index": 788, "prediction": "A. Cheyenne", "reference": 0, "points": 1.0, "input_hash": "6d4b7285cf70974e62bb08b9992b9bf668ac5079e0d9c7644882f12bd9fc5cba", "effective_batch": 8}
+{"id": "730", "index": 730, "prediction": "A. bull shark", "reference": 0, "points": 1.0, "input_hash": "7c60f0b2a9020d3dbaa06011165ebd1fd2124109ad2f7df37843fbfdae75879c", "effective_batch": 8}
+{"id": "1370", "index": 1370, "prediction": "A. repel", "reference": 1, "points": 0.0, "input_hash": "002a72a66a56968f19ded3081ef5e8daa6c37f41104c66820a1b6cecd6e09df6", "effective_batch": 8}
+{"id": "459", "index": 459, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "759b91bd4c2ad08d7e0d5eed4aeec17bea256c01350eba8a779323f74230ab35", "effective_batch": 8}
+{"id": "658", "index": 658, "prediction": "B. The magnitude of the magnetic force is smaller in Pair 2.", "reference": 1, "points": 1.0, "input_hash": "2ab36e1e118390fcc43c0ce80449189b40970fcb8cc044fcb7fdf52ed9d17dbd", "effective_batch": 8}
+{"id": "1591", "index": 1591, "prediction": "B. hard", "reference": 2, "points": 0.0, "input_hash": "656eb27f06c032799f0b273b8cae31e6a7aad00b0920e0ee467d01a61756a582", "effective_batch": 8}
+{"id": "1375", "index": 1375, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "39864c1cbc2be4661e336a803b067acee5d1cda13eccbf70a04b17f6512be4dc", "effective_batch": 8}
+{"id": "977", "index": 977, "prediction": "B. The magnitude of the magnetic force is greater in Pair 2.", "reference": 0, "points": 0.0, "input_hash": "8d9302be12ceb11c355630297519f8bf6965724b244fec25da4e0fc9cca3a7e0", "effective_batch": 8}
+{"id": "1867", "index": 1867, "prediction": "B. The magnetic force is stronger in Pair 1.", "reference": 2, "points": 0.0, "input_hash": "970a28564a325ae68a56fa81e0de57eec2dfc33b57e0931bbe8c42cc72eb4552", "effective_batch": 8}
+{"id": "1530", "index": 1530, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "5144a928985b1a674eab9cef1d9d2607699fbfc791f00ce407440cb5114bc628", "effective_batch": 8}
+{"id": "542", "index": 542, "prediction": "A. rough", "reference": 0, "points": 1.0, "input_hash": "335c8ee951976d2481063de289961fe1d61e9374a1a8bc16e3525b3bf1db1639", "effective_batch": 8}
+{"id": "997", "index": 997, "prediction": "A.", "reference": 1, "points": 0.0, "input_hash": "68e4b732f979bf1f1d50e8aa500c39a7011b78dee3c6589b78ab574d0bfb2da0", "effective_batch": 8}
+{"id": "1174", "index": 1174, "prediction": "C. The magnitude of the magnetic force is greater in Pair 2.", "reference": 2, "points": 1.0, "input_hash": "ef852736f70b851bbf3d12b12930197538e2f2adda22c3e54bd569ec920f9f67", "effective_batch": 8}
+{"id": "1015", "index": 1015, "prediction": "C. The magnitude of the magnetic force is smaller in Pair 2.", "reference": 0, "points": 0.0, "input_hash": "b30d99fc0d08f9efb1cd60aaf30faea709d1a8168c52611fa76b9120a23555f0", "effective_batch": 8}
+{"id": "413", "index": 413, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "bb6bd7048db029074647c47c08f90d949e684055faba5b6a51627089888c7bb5", "effective_batch": 8}
+{"id": "1247", "index": 1247, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "2e64c07312b6cc4a84985973a51e3792b0785c2e0badbefe1dff6d641937fe0c", "effective_batch": 8}
+{"id": "1146", "index": 1146, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "8831b1eee4c66b153dcbff2ee09e3495ae0c6f0f9065976c7a8c0eb51f26f332", "effective_batch": 8}
+{"id": "173", "index": 173, "prediction": "B.", "reference": 2, "points": 0.0, "input_hash": "7db2a0940bf55da75c08a2f1d362c38cfdd2a774b0b00895623a4bd19c805421", "effective_batch": 8}
+{"id": "522", "index": 522, "prediction": "B. Solution B", "reference": 1, "points": 1.0, "input_hash": "1c7422e78655fdae7e50eb6352dfcfe2ba6852ef346c31415b437d022aff3328", "effective_batch": 8}
+{"id": "1876", "index": 1876, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "2c8e092d910658415405f705780b8d234684b79e48ad085515145610fceea250", "effective_batch": 8}
+{"id": "552", "index": 552, "prediction": "A. sweet", "reference": 0, "points": 1.0, "input_hash": "30e4704a441c9c7702eb28b3eff36fd54387ca45fb8d6ce6087a6f8850d3e70a", "effective_batch": 8}
+{"id": "1793", "index": 1793, "prediction": "B. The magnitude of the magnetic force is smaller in Pair 2.", "reference": 2, "points": 0.0, "input_hash": "d2486c42dc7c0a95d22ee4b92c9615f29b49bf50e80ab19c1b3627aee8f5d720", "effective_batch": 8}
+{"id": "952", "index": 952, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "1e4a4f09f77831ceb850eea44fd00e8eb4d6de33023df807c46ed3464d851612", "effective_batch": 8}
+{"id": "99", "index": 99, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "93dd01faa00ccd371ac4d8c5a7208101440142c140b13606ea0777260ea29804", "effective_batch": 8}
+{"id": "1938", "index": 1938, "prediction": "C. Tallahassee", "reference": 2, "points": 1.0, "input_hash": "6aaca6d36eca1729673dd9bb99231194c3950f0dc5d2650cc39a9454e1968b24", "effective_batch": 8}
+{"id": "135", "index": 135, "prediction": "C. the Federated States of Micronesia", "reference": 0, "points": 0.0, "input_hash": "62619d4133babc6edf1b0299021ff7b440e6e85b34c43253e23f5347819cf63e", "effective_batch": 8}
+{"id": "620", "index": 620, "prediction": "A. a gas", "reference": 0, "points": 1.0, "input_hash": "c4d575a221508442057689f032f1c38f03e37ba1e0bbeff6c237c63d1b9acd50", "effective_batch": 8}
+{"id": "1055", "index": 1055, "prediction": "B. the Atlantic Ocean", "reference": 3, "points": 0.0, "input_hash": "6e8d6e3df174fb980e9ec50c7ffa57b2163bd1035856e3b96573bcbeb11b0107", "effective_batch": 8}
+{"id": "1768", "index": 1768, "prediction": "A. It has water at the bottom of the ocean. It also has no", "reference": 0, "points": 1.0, "input_hash": "a4d6136d7b4edc27b7b1d13d2698206cad56e05089d4bd4a7c6c78a406cb3014", "effective_batch": 8}
+{"id": "1088", "index": 1088, "prediction": "B", "reference": 1, "points": 1.0, "input_hash": "b373641de8245919272127f7d2688d7a19a4e197723019fe703cdecdaa2aae48", "effective_batch": 8}
+{"id": "766", "index": 766, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "0b9777d429da993474693c1129b5108b38d6ddf7b4b94aae1b7aca9e9a37ab30", "effective_batch": 8}
+{"id": "1472", "index": 1472, "prediction": "B.", "reference": 0, "points": 0.0, "input_hash": "6002f6dbf540dd0394321c03fea283b27d50c6ef5cfc5d94f05476e586df671f", "effective_batch": 8}
+{"id": "745", "index": 745, "prediction": "A. neither; their concentrations are the same", "reference": 2, "points": 0.0, "input_hash": "4ec46dbefbd3994f92f8e38ab13a9ee783c7139c5c8b6b78bafb6f751f6a1780", "effective_batch": 8}
+{"id": "1801", "index": 1801, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "4f95f527f521562df423a99e4008a0505a738b967dafd67c31e9053cc1d082aa", "effective_batch": 8}
+{"id": "1081", "index": 1081, "prediction": "A. African sacred ibis", "reference": 0, "points": 1.0, "input_hash": "b7d1f75dd8aea507cafbdd49ee2d277fa3c441081dffc795b03f3ea7e9319a0e", "effective_batch": 8}
+{"id": "1381", "index": 1381, "prediction": "A. Lynx canadensis", "reference": 0, "points": 1.0, "input_hash": "abd5c15ee27299c23f9399f5619cd069d0593c9e1d583ccb152688846e6ab81d", "effective_batch": 8}
+{"id": "801", "index": 801, "prediction": "A. Bubo scandiacus", "reference": 0, "points": 1.0, "input_hash": "aef7643c55d6648c94dc0cbffbc7042c2732c28213f58a8e3f493cb9e35e8cc4", "effective_batch": 8}
+{"id": "1406", "index": 1406, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "3ca565f67e2da70cecbf0edc9c7d9ad8af30fa21ea0e0c5652aafb18fced191c", "effective_batch": 8}
+{"id": "209", "index": 209, "prediction": "B. each vial . . . the surroundings", "reference": 0, "points": 0.0, "input_hash": "0abfc8ecb71c1cd4f649cdce1b0377f54a6758afda00189fa6eff6a27f747549", "effective_batch": 8}
+{"id": "1941", "index": 1941, "prediction": "C. Bryum moss plants are made up of tiny units called cells.", "reference": 2, "points": 1.0, "input_hash": "76444fdcce30e723d2ac3984b458eb65e0d0c4c7cbbff790e5f7124052099f4f", "effective_batch": 8}
+{"id": "1571", "index": 1571, "prediction": "A. The train was stopped, and then it began to move forward and away", "reference": 0, "points": 1.0, "input_hash": "3cf7541be0822980f996875597dd9b1ad769d3fb291137ec8f7bd17678be14de", "effective_batch": 8}
+{"id": "815", "index": 815, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "011efba28be0f7f7dd6409a59c3889c6b6ae57f2f8f3357c25984748c28f50de", "effective_batch": 8}
+{"id": "574", "index": 574, "prediction": "C.", "reference": 1, "points": 0.0, "input_hash": "43a4b7eacc5cc126374bf88cc6500a34f6ee1aab91583c34fb0d22b1048fc114", "effective_batch": 8}
+{"id": "672", "index": 672, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "a2046cbe64bf7d04f96acaeb59cf2e197951d2dc6f0c04e07ccf7a4b328b6833", "effective_batch": 8}
+{"id": "391", "index": 391, "prediction": "D.", "reference": 3, "points": 1.0, "input_hash": "ef707d8a3e64991d2b084dfb33b507a2c44367ca90b5be4f437dc05e5fd70428", "effective_batch": 8}
+{"id": "1562", "index": 1562, "prediction": "C. The magnitude of the magnetic force is greater in Pair 2.", "reference": 1, "points": 0.0, "input_hash": "f3caa687d89345307d35213717bc518d22155f1fa5fb7e80a8e6d9ddeab1e6c7", "effective_batch": 8}
+{"id": "896", "index": 896, "prediction": "A", "reference": 0, "points": 1.0, "input_hash": "63d6254156d3d469c3126b8755041204b704fda484683b4017d74ac41ec1a342", "effective_batch": 8}
+{"id": "1803", "index": 1803, "prediction": "B. bald eagle", "reference": 1, "points": 1.0, "input_hash": "3935880ec8a6c38225eb2529f13c82def0f1fff4e79fb278cfddbb98bd735e59", "effective_batch": 8}
+{"id": "1675", "index": 1675, "prediction": "B. The magnitude of the magnetic force is greater in Pair 1.", "reference": 1, "points": 1.0, "input_hash": "8c21957eaaecf85d1882121bdd4833c771a75409bf0dcdea7f91d706e38773bb", "effective_batch": 8}
+{"id": "980", "index": 980, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "f32be9d4dcc4fb7ddfbac7e47fc02c920e9328bb9e16010d8b3ba258dceb03e0", "effective_batch": 8}
+{"id": "1408", "index": 1408, "prediction": "B. Lonicera maackii", "reference": 1, "points": 1.0, "input_hash": "17335729bc822b8d41d385874a9ba547865fd1a50f6fefcb40a72a4181d80809", "effective_batch": 8}
+{"id": "176", "index": 176, "prediction": "A. sour", "reference": 0, "points": 1.0, "input_hash": "aaa86e3c5a8be5314c8334285b50044566b46ee9664b11b2169aec2f7d0a41fa", "effective_batch": 8}
+{"id": "1484", "index": 1484, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "4d7bc5e87ddc3a66f0f2605434a85c698d6a461d49dbb4b47038776ae0306e31", "effective_batch": 8}
+{"id": "1824", "index": 1824, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "452d88f83b976359951c90c1428631862b8819b421521bd66eb75c0106783fe1", "effective_batch": 8}
+{"id": "1990", "index": 1990, "prediction": "C.", "reference": 3, "points": 0.0, "input_hash": "0dd48d52cd676e753b31b34d13411032ec827e6a0db15bc70c8dff7c3d095a7d", "effective_batch": 8}
+{"id": "1253", "index": 1253, "prediction": "A.", "reference": 2, "points": 0.0, "input_hash": "cdfa5b7feaf6e205f54c920f04e3ad55812a8ec075025f292320f168ec3af2cb", "effective_batch": 8}
+{"id": "7", "index": 7, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "e832c9e2c6a37bcef67e052e6e76710bf994a6f068cb0d57de4c71584ac8685a", "effective_batch": 8}
+{"id": "554", "index": 554, "prediction": "B. Papua New Guinea", "reference": 3, "points": 0.0, "input_hash": "aeef6bebed3ff63eec6b45444a12492522f1a90d72834cc096452c271acebd3e", "effective_batch": 8}
+{"id": "1705", "index": 1705, "prediction": "C. New York", "reference": 2, "points": 1.0, "input_hash": "a10887492d5888936c3ea70d97b79ceac7f67ba3d6b1b3fda169beae0be4d325", "effective_batch": 8}
+{"id": "1860", "index": 1860, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "88852beec107b2417e62c83847c9ea1efe38d4d5c77e406c3acdf2b4510fdf52", "effective_batch": 8}
+{"id": "133", "index": 133, "prediction": "A. a liquid", "reference": 0, "points": 1.0, "input_hash": "f7a70b619b911d2279c28fcf8ea4c63137eb1e5abf6ef4ce114cc1c879c23ca1", "effective_batch": 8}
+{"id": "1218", "index": 1218, "prediction": "A. a compound", "reference": 0, "points": 1.0, "input_hash": "c74cf612caf2626f11680fde58ac63babe155d1e9a0a350b08b8aa9a578e7f06", "effective_batch": 8}
+{"id": "1421", "index": 1421, "prediction": "C. Ardea cocoi", "reference": 2, "points": 1.0, "input_hash": "da7cc987bfc063180bd1f570e86bea25564846583444f2e16d71d54ae8b1f865", "effective_batch": 8}
+{"id": "1360", "index": 1360, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "79c569525ef13a5b46d7dfa85f5113b20f114d94fbf8d881954bac5b4474c5e2", "effective_batch": 8}
+{"id": "568", "index": 568, "prediction": "B. Kevin can trade his tomatoes for Aaliyah's broccoli.", "reference": 1, "points": 1.0, "input_hash": "974f7f4f63e466a2b2e10744e29dd8923664d33a30867c1c3e5e861ddf0b6d80", "effective_batch": 8}
+{"id": "1176", "index": 1176, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "c432ae30494fbc179e329da8a1ad3f66523cf0749dcd02575a2ae8e49f831919", "effective_batch": 8}
+{"id": "1414", "index": 1414, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "c78569940e0d347461f5e451537b5fa532b127d4fd8739558a0dbdb0fe1fe3c4", "effective_batch": 8}
+{"id": "1743", "index": 1743, "prediction": "D.", "reference": 0, "points": 0.0, "input_hash": "6c3a1f41b81851bb0b065562e7c84f4f0ea455d9c742876c437c1ff39a63ea0d", "effective_batch": 8}
+{"id": "575", "index": 575, "prediction": "A. sample A", "reference": 0, "points": 1.0, "input_hash": "9df90c85b895108fb91ab7c050a941bde857e5efe6e033e6112a70f1db23a878", "effective_batch": 8}
+{"id": "1217", "index": 1217, "prediction": "D. the grocery store", "reference": 3, "points": 1.0, "input_hash": "a826efd86ced46aec1c1200b3613cfb8e4f54894a1dc0ac9abf74b4a0e8ae08a", "effective_batch": 8}
+{"id": "1833", "index": 1833, "prediction": "A. repel", "reference": 0, "points": 1.0, "input_hash": "44022f5a3dd1163d455f17bb47180284dd65be75a4b0235f656ae124463bf27c", "effective_batch": 8}
+{"id": "696", "index": 696, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "300524086c90399aafd107843341e3bfa9831d1c0058099ee14d1ae918eb6e44", "effective_batch": 8}
+{"id": "1948", "index": 1948, "prediction": "B. a liquid", "reference": 0, "points": 0.0, "input_hash": "a2b23eaf34e701455698dab88710aae04f50f37ce55e9607eacff39206572720", "effective_batch": 8}
+{"id": "1610", "index": 1610, "prediction": "A. Tuvalu", "reference": 1, "points": 0.0, "input_hash": "d4790c52987e50ff0c07b70551ddc7b40e46df156a09cd6803f9e808e1a850fe", "effective_batch": 8}
+{"id": "1271", "index": 1271, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "a7ac6cfc24f95e9884ca043265a6c3800e3abf9de039f46e34a71115fd1e2a5f", "effective_batch": 8}
+{"id": "215", "index": 215, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "2e8cbb579776e3eb0a6dd03dd5095d5be2d787325e4a52a9ffebc62dda7f4137", "effective_batch": 8}
+{"id": "1152", "index": 1152, "prediction": "C. the Atlantic Ocean", "reference": 3, "points": 0.0, "input_hash": "51a170daa8d6822fa348ed96c79d85578be9bdb1e4696d6dd6ac2dc9e9ae36a4", "effective_batch": 8}
+{"id": "855", "index": 855, "prediction": "A. repel", "reference": 1, "points": 0.0, "input_hash": "4ca6e36ee6ad55c3f1e3e08a0bf65462a978cdfa115154ef25d2a5d9caa85a5f", "effective_batch": 8}
+{"id": "212", "index": 212, "prediction": "B", "reference": 1, "points": 1.0, "input_hash": "252b9f7623ce084faf4f68a72a4cf4de0b5a8d89e8bb2409ff4158c7fe8e7a03", "effective_batch": 8}
+{"id": "1065", "index": 1065, "prediction": "A.", "reference": 2, "points": 0.0, "input_hash": "4c32c3a88157bf3b51b9338d6615fc063839ec1d734eef5f7626b99293861995", "effective_batch": 8}
+{"id": "1134", "index": 1134, "prediction": "B. the surroundings . . . each salmon", "reference": 1, "points": 1.0, "input_hash": "c655893db0f1a2a916213022a852b2c6a3d35d5f3be33c587034aadc2051dfd6", "effective_batch": 8}
+{"id": "836", "index": 836, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "f1c8eae1bebabdd08cd8e00f25444195de1cae9825c187e70ee6b4560e5a50dd", "effective_batch": 8}
+{"id": "1073", "index": 1073, "prediction": "D. New Hampshire", "reference": 0, "points": 0.0, "input_hash": "696964d3f1aba72637e7ab7eb16dd3a509f5336adfad7d8025539248282b2086", "effective_batch": 8}
+{"id": "384", "index": 384, "prediction": "D.", "reference": 1, "points": 0.0, "input_hash": "6c8ebf59aafaa10195a5999af160088c52ccca12cdf5a662c8fce8de307419a3", "effective_batch": 8}
+{"id": "1806", "index": 1806, "prediction": "B.", "reference": 1, "points": 1.0, "input_hash": "75d0ed5922c976b7215be733b64e07f752683ea90083009924f282a336cf53c7", "effective_batch": 8}
+{"id": "1649", "index": 1649, "prediction": "B. Vanuatu", "reference": 2, "points": 0.0, "input_hash": "ff2018d0494b1e7fb498d57b72686052ec1a77ca37a143a76d8abe956975ef2c", "effective_batch": 8}
+{"id": "1216", "index": 1216, "prediction": "B. -1°C", "reference": 0, "points": 0.0, "input_hash": "efe4f81191d228b6afad2431c3f26a22a78ca9b6fb558a6190a8719fb8862315", "effective_batch": 8}
+{"id": "993", "index": 993, "prediction": "A. 2.001 2.002 2", "reference": 0, "points": 1.0, "input_hash": "dd4edc4421683501cf6fb1861774aaef54476fe654ce3cc19b677698b34eed2b", "effective_batch": 8}
+{"id": "1177", "index": 1177, "prediction": "B. Billings", "reference": 3, "points": 0.0, "input_hash": "2bbd2530af325d8546cad8e671b2a45552fa2b5c18d8b37fa08a73396d3c9120", "effective_batch": 8}
+{"id": "707", "index": 707, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "43559d63dd5be974def5a7c79d5623184fd2b074879ae1ea20cfca485ff847e1", "effective_batch": 8}
+{"id": "903", "index": 903, "prediction": "A.", "reference": 0, "points": 1.0, "input_hash": "4e1f554e44506e3d5d4cc6777a98e9767fe791e4c162b41558f69dd0ba1be630", "effective_batch": 8}
+{"id": "1874", "index": 1874, "prediction": "B. a compound", "reference": 1, "points": 1.0, "input_hash": "b1cc1584cfa8a0f6074c6cb41cb0762c4fe625f7107aea901858727b5bb2f3fe", "effective_batch": 8}
+{"id": "845", "index": 845, "prediction": "A", "reference": 0, "points": 1.0, "input_hash": "a1ef0bc2cfe3c8bcfabe66b3e423afbbb05b26d7ed3127fb1d8c71b7d7bfba1e", "effective_batch": 8}
+{"id": "593", "index": 593, "prediction": "B. The Bahamas", "reference": 1, "points": 1.0, "input_hash": "5f0236bc457d1de05d8c5de8cafbe0c71130e33bbe642889eb64599150e8108b", "effective_batch": 8}
+{"id": "509", "index": 509, "prediction": "C. New Hampshire", "reference": 2, "points": 1.0, "input_hash": "20d3f6cb2379773ecd04da92e225a00865a4f8e78e19f10f9f7f16900054707d", "effective_batch": 8}
+{"id": "378", "index": 378, "prediction": "B. the Indian Ocean", "reference": 0, "points": 0.0, "input_hash": "251a60c3c80dbfc2e8146d55ad2ff819d784fa989229a170666a0ebb9f599f75", "effective_batch": 8}
+{"id": "715", "index": 715, "prediction": "A.  to the right than to the left\nB.  to the", "reference": 0, "points": 1.0, "input_hash": "8f08242f57cdd850a6eca04a5972f7d5e70b0d0d6729380d0efc5e3940af0b56", "effective_batch": 8}
+{"id": "14", "index": 14, "prediction": "A.", "reference": 3, "points": 0.0, "input_hash": "8d3fc77b63d2126f7080b483f2454c5f6447dde6cc04a289c29261cf19943e7c", "effective_batch": 8}
+{"id": "103", "index": 103, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "88b3fd01667b71f186bb4a3e9a2c9fed76f3a8e8729c1a66e7889a3b79b7f4fb", "effective_batch": 8}
+{"id": "1351", "index": 1351, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "3a253640d062dbf2cc7f7e2f7fca0250e4eed357b742298384f2213ba386a1f6", "effective_batch": 8}
+{"id": "829", "index": 829, "prediction": "B. hard", "reference": 1, "points": 1.0, "input_hash": "156ef1dfe6783e0fbcaefbbd4ebfffe0941f79b13427f7ac5701857453c6a463", "effective_batch": 8}
+{"id": "397", "index": 397, "prediction": "B. N.  (In this case, I will choose B for the", "reference": 1, "points": 1.0, "input_hash": "ff2e29052c88ae8e187dc6eae086aaef5746d400ad28250a57adc44b481be63a", "effective_batch": 8}
+{"id": "1202", "index": 1202, "prediction": "B. It has long, cold winters. It also has mostly small plants.", "reference": 1, "points": 1.0, "input_hash": "be244d4d6aa0929fa78f518730aa431512512c4e229b22a42e2916d056738117", "effective_batch": 8}
+{"id": "921", "index": 921, "prediction": "A. A flavorant might be both found in nature and made in a chemical", "reference": 0, "points": 1.0, "input_hash": "d35656fe9ab80801f5d7b467906826a42b743079e7990d4cd9921c37ca829471", "effective_batch": 8}
+{"id": "1786", "index": 1786, "prediction": "C.", "reference": 2, "points": 1.0, "input_hash": "df8650fa8cf9aed1546092afc399a10f43017bce2d806436ccff0175c9e15d01", "effective_batch": 8}
+{"id": "1784", "index": 1784, "prediction": "B. transparent", "reference": 1, "points": 1.0, "input_hash": "3d4b68e61db82124f99a8a76097b6968b1715a8f731a697a709d88bad211a215", "effective_batch": 8}
+{"id": "1043", "index": 1043, "prediction": "A. the surroundings . . . each battery", "reference": 1, "points": 0.0, "input_hash": "12970bcd496d5d3b47a5c623b9d9743b90c03463f306fe2e84762eb30bbcfcfd", "effective_batch": 8}
+{"id": "1907", "index": 1907, "prediction": "B. wood", "reference": 1, "points": 1.0, "input_hash": "6e9add98cff7b68a3a2a07ae4011507302199bdb1cb36cdbacf3856669a21080", "effective_batch": 8}
+{"id": "1789", "index": 1789, "prediction": "C. whether she added enough nutrients to help the bacteria produce 20%", "reference": 2, "points": 1.0, "input_hash": "ad79f5f6476e30e4cd4feae203ad2a4639ca9d8b21c685da5a876b20ea8a7ebf", "effective_batch": 8}

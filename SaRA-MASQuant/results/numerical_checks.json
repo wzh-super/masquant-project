@@ -1,0 +1,14 @@
+{
+  "segmented_vision_sdpa_max_abs_fp32": 8.940696716308594e-08,
+  "post_image_causal_gqa_max_abs_fp32": 3.725290298461914e-09,
+  "gamma0_weights_and_loss": true,
+  "truncated_whitening_vs_direct_svd_relative_frobenius_bf16_factors": 0.002210811713762946,
+  "activation_residual_weighted_sse_mode_A_B_rank_deficient": [
+    0.03836695272096164,
+    0.035468938102853356
+  ],
+  "vendor_quantlinear_mixed_relative_frobenius_bf16": 0.0019740317948162556,
+  "text_only_and_rank0_skip_lowrank": true,
+  "strict_budget_heterogeneous_costs_all_sweeps": true,
+  "protected_mlp_rank_charged_to_original_budget": true
+}

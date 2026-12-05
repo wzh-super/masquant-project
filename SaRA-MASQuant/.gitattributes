@@ -1,0 +1,7 @@
+# Keep the exact bytes that the prediction and input SHA-256 records refer to.
+results/** -text
+reproduce/inputs/** -text
+vendor/** -text
+*.pdf binary
+*.png binary
+*.npz binary

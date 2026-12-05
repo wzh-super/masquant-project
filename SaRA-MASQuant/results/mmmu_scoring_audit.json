@@ -1,0 +1,548 @@
+{
+  "source": "https://raw.githubusercontent.com/MMMU-Benchmark/MMMU/51ce7f3e829c16bb44bc5445782686b4c3508794/eval/eval_utils.py",
+  "source_sha256": "cc1a89b4a27f697702d340bc6a7578b5237135754ddaa9ef105239a3d9847367",
+  "ast_verified": [
+    "check_is_number",
+    "eval_open",
+    "extract_numbers",
+    "normalize_str",
+    "parse_open_response"
+  ],
+  "unchanged_multiple_choice": true,
+  "runs": [
+    {
+      "scope": "full",
+      "run": "E0",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 6,
+      "lmms_correct": 410,
+      "fallback_count": 21,
+      "fallback_correct": 6,
+      "fallback_expected": 4.783333333333335,
+      "benchmark_open_rescored_total_correct": 416,
+      "mmmu_delta_pp": 0.6666666666666666,
+      "five_task_delta_pp": 0.13333333333333333,
+      "changed_open_questions": [
+        {
+          "id": "validation_Pharmacy_3",
+          "reference": "2",
+          "prediction": "Step 2",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_26",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Geography_22",
+          "reference": "3",
+          "prediction": "3",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Physics_21",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_2",
+          "reference": "2.83",
+          "prediction": "2.828",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "a, b, c, d",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "full",
+      "run": "E2-w4a8",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 4,
+      "lmms_correct": 344,
+      "fallback_count": 0,
+      "fallback_correct": 0,
+      "fallback_expected": 0.0,
+      "benchmark_open_rescored_total_correct": 348,
+      "mmmu_delta_pp": 0.4444444444444444,
+      "five_task_delta_pp": 0.08888888888888889,
+      "changed_open_questions": [
+        {
+          "id": "validation_Marketing_11",
+          "reference": "0.10",
+          "prediction": "0.10",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_21",
+          "reference": "0.9965",
+          "prediction": "1/2 + 1/4 - 1/8 + 1",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_19",
+          "reference": "B",
+          "prediction": "Step B",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "a, c, d, e, f, g, h, i,",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "upstream-full",
+      "run": "E1-w4a8",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 3,
+      "lmms_correct": 348,
+      "fallback_count": 6,
+      "fallback_correct": 0,
+      "fallback_expected": 1.75,
+      "benchmark_open_rescored_total_correct": 351,
+      "mmmu_delta_pp": 0.3333333333333333,
+      "five_task_delta_pp": 0.06666666666666667,
+      "changed_open_questions": [
+        {
+          "id": "validation_Pharmacy_26",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_21",
+          "reference": "0.9965",
+          "prediction": "-1/2 - 3/2 - 1/2 -",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "a, b, c, d, e, f, g, h,",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "upstream-full",
+      "run": "E2-w4a6",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 6,
+      "lmms_correct": 303,
+      "fallback_count": 14,
+      "fallback_correct": 4,
+      "fallback_expected": 3.4,
+      "benchmark_open_rescored_total_correct": 309,
+      "mmmu_delta_pp": 0.6666666666666666,
+      "five_task_delta_pp": 0.13333333333333333,
+      "changed_open_questions": [
+        {
+          "id": "validation_Manage_17",
+          "reference": "65",
+          "prediction": "2.75% + $4.40 up to $65",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Finance_17",
+          "reference": "1000",
+          "prediction": "$1,000, 20, 12,",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_3",
+          "reference": "2",
+          "prediction": "2",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_14",
+          "reference": "Transformation",
+          "prediction": "Bacterial transformation and genetic manipulation.",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_19",
+          "reference": "B",
+          "prediction": "Step B",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "a, b, c, d, e, f, g, h,",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "upstream-full",
+      "run": "E2-w4a8",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 5,
+      "lmms_correct": 352,
+      "fallback_count": 1,
+      "fallback_correct": 1,
+      "fallback_expected": 0.2,
+      "benchmark_open_rescored_total_correct": 357,
+      "mmmu_delta_pp": 0.5555555555555556,
+      "five_task_delta_pp": 0.1111111111111111,
+      "changed_open_questions": [
+        {
+          "id": "validation_Pharmacy_3",
+          "reference": "2",
+          "prediction": "2",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_26",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Physics_21",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_2",
+          "reference": "2.83",
+          "prediction": "2.828A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "c",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "upstream-full",
+      "run": "release-cmc-same-input",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 6,
+      "lmms_correct": 356,
+      "fallback_count": 1,
+      "fallback_correct": 1,
+      "fallback_expected": 0.2,
+      "benchmark_open_rescored_total_correct": 362,
+      "mmmu_delta_pp": 0.6666666666666666,
+      "five_task_delta_pp": 0.13333333333333333,
+      "changed_open_questions": [
+        {
+          "id": "validation_Pharmacy_3",
+          "reference": "2",
+          "prediction": "2",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_26",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_21",
+          "reference": "0.9965",
+          "prediction": "1. 2. 3. 4. 5. 6",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Physics_21",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_25",
+          "reference": "50",
+          "prediction": "50 VDC",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "c",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "upstream-full",
+      "run": "release-example-r0.02",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 7,
+      "lmms_correct": 372,
+      "fallback_count": 3,
+      "fallback_correct": 1,
+      "fallback_expected": 0.7,
+      "benchmark_open_rescored_total_correct": 379,
+      "mmmu_delta_pp": 0.7777777777777778,
+      "five_task_delta_pp": 0.15555555555555556,
+      "changed_open_questions": [
+        {
+          "id": "validation_Finance_17",
+          "reference": "1000",
+          "prediction": "$1,000 * (1 + 12/2)",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Manage_25",
+          "reference": "0.963",
+          "prediction": "0.9563",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Marketing_11",
+          "reference": "0.10",
+          "prediction": "0.10",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_3",
+          "reference": "2",
+          "prediction": "2",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_26",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Physics_21",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "a, c, d, b, c, a, a, a,",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "upstream-full",
+      "run": "release-example-r0.2",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 5,
+      "lmms_correct": 378,
+      "fallback_count": 1,
+      "fallback_correct": 1,
+      "fallback_expected": 0.2,
+      "benchmark_open_rescored_total_correct": 383,
+      "mmmu_delta_pp": 0.5555555555555556,
+      "five_task_delta_pp": 0.1111111111111111,
+      "changed_open_questions": [
+        {
+          "id": "validation_Pharmacy_3",
+          "reference": "2",
+          "prediction": "2",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_26",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_21",
+          "reference": "0.9965",
+          "prediction": "-1/2 + 1/2 * (1 - 2 *",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Physics_21",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "a and c",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "upstream-full",
+      "run": "release-example-w4a6-r0.02",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 4,
+      "lmms_correct": 321,
+      "fallback_count": 48,
+      "fallback_correct": 16,
+      "fallback_expected": 13.516666666666666,
+      "benchmark_open_rescored_total_correct": 325,
+      "mmmu_delta_pp": 0.4444444444444444,
+      "five_task_delta_pp": 0.08888888888888889,
+      "changed_open_questions": [
+        {
+          "id": "validation_Marketing_11",
+          "reference": "0.10",
+          "prediction": "0.100 (or 1/10)",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_3",
+          "reference": "2",
+          "prediction": "2",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_19",
+          "reference": "B",
+          "prediction": "Step B",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_25",
+          "reference": "50",
+          "prediction": "500 V, 20 A (or 50 V,",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    },
+    {
+      "scope": "published-protocol-full",
+      "run": "release-example-r0.02",
+      "n": 900,
+      "open_n": 53,
+      "lmms_open_correct": 0,
+      "benchmark_open_correct": 6,
+      "lmms_correct": 357,
+      "fallback_count": 2,
+      "fallback_correct": 1,
+      "fallback_expected": 0.45,
+      "benchmark_open_rescored_total_correct": 363,
+      "mmmu_delta_pp": 0.6666666666666666,
+      "five_task_delta_pp": 0.13333333333333333,
+      "changed_open_questions": [
+        {
+          "id": "validation_Marketing_11",
+          "reference": "0.10",
+          "prediction": "0.10",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_3",
+          "reference": "2",
+          "prediction": "2",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Pharmacy_26",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Electronics_16",
+          "reference": "20",
+          "prediction": "-5 V\n\nThe voltage across the 20 Ω resistor is -5 V at the instant just after the switches are thrown in the circuit. This can be determined by analyzing the circuit and applying KVL (KVL) to the loop containing the 20 Ω resistor, which includes the 3 Ω and 8 Ω resistors. The voltage drop across the 3 Ω and 8 Η resistors will then determine the current through the 20 Ω resistor, allowing us to calculate the voltage across the 20 Ω resistor.",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Physics_21",
+          "reference": "A",
+          "prediction": "A",
+          "lmms": 0,
+          "benchmark": 1
+        },
+        {
+          "id": "validation_Basic_Medical_Science_10",
+          "reference": "C",
+          "prediction": "c and d",
+          "lmms": 0,
+          "benchmark": 1
+        }
+      ]
+    }
+  ]
+}

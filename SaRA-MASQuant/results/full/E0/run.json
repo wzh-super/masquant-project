@@ -1,0 +1,26 @@
+{
+  "method": "dense",
+  "seed": 2,
+  "bits": null,
+  "calibration": null,
+  "ratio": null,
+  "max_pixels": 0,
+  "max_new_tokens": 128,
+  "batch": 8,
+  "attention": "segmented-sdpa",
+  "dtype": "torch.float16",
+  "model_revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+  "transformers": "4.52.4",
+  "torch": "2.8.0+cu128",
+  "hardware": "NVIDIA GeForce RTX 5090 D v2",
+  "python": "3.12.14",
+  "task_generation": {
+    "mmmu": 16,
+    "scienceqa": 16,
+    "ocrbench": 128,
+    "textvqa": 128,
+    "vizwiz": 128,
+    "vqa_stop": "ASSISTANT:",
+    "eos_token_id": 151645
+  }
+}

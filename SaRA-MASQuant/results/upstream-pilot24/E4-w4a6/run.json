@@ -1,0 +1,26 @@
+{
+  "method": "dynamic",
+  "seed": 2,
+  "bits": 6,
+  "calibration": {
+    "hash": "64c717ff18e07b3fa3a1c5adef39cfa1dbeb03efcaeea28e691a67b00967c99b",
+    "fit": "9ce4fd0e68874acb6ce981c297ebb45d3b436a4f3e2b63490603b0f866a228de",
+    "bits": 6,
+    "budget": 54706176,
+    "used": 54699008,
+    "training_forward": "upstream",
+    "bias_order": "release",
+    "cmc_gemm": "visual_rows_padded_to_release_shape"
+  },
+  "ratio": 0.02,
+  "max_pixels": 0,
+  "max_new_tokens": 128,
+  "batch": 2,
+  "attention": "segmented-sdpa",
+  "dtype": "torch.bfloat16",
+  "model_revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+  "transformers": "4.52.4",
+  "torch": "2.8.0+cu128",
+  "hardware": "NVIDIA GeForce RTX 5090 D v2",
+  "python": "3.12.14"
+}

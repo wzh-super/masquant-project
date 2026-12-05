@@ -1,0 +1,16 @@
+{
+  "task": "mmmu",
+  "n": 100,
+  "full": false,
+  "accuracy_pct": 42.0,
+  "peak_allocated_gib": 23.5639066696167,
+  "peak_reserved_gib": 29.5625,
+  "process_tasks": [
+    "mmmu"
+  ],
+  "seconds_this_invocation": 48.125,
+  "new_predictions_this_invocation": 100,
+  "cache_trims": 2,
+  "resource_records": 1,
+  "resource_rows": 100
+}

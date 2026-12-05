@@ -1,0 +1,226 @@
+{
+  "controls": [
+    "E2-w4a8",
+    "E5-w4a8"
+  ],
+  "method": "protected-mlp-w4a8",
+  "protected": [
+    "1.mlp.gate_proj",
+    "1.mlp.up_proj"
+  ],
+  "target_ratio": 0.02,
+  "block_size": 4,
+  "bits": "W4A8",
+  "gamma": 0.5,
+  "discovery": "First 24 seeded items per task and the first 12 TextVQA diagnostic images",
+  "confirmation": "Items 25 through 124 of the same seeded per-task permutation; no overlap with discovery",
+  "seed": 2,
+  "aggregate": "Arithmetic mean of five task scores",
+  "bootstrap_replicates": 3000,
+  "splits": {
+    "mmmu": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "ef3851cbc6115e3302a7123e41fab71e526486846c01d971a763140d0a037515"
+    },
+    "ocrbench": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "ff8f4a2fe11c8fc0c081511a500a42f81d6852b15ef2d3520d7c883f48bb42de"
+    },
+    "vizwiz": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "95d12f2207eb963053312f94724930b0489b35e291ca01548e366b64a669e199"
+    },
+    "scienceqa": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "492596fd6cab1bfec5030a66a4cc9aa4c07cd0726734672d7ac23434e56737e1"
+    },
+    "textvqa": {
+      "disjoint_from_24": true,
+      "ordered_holdout_inputs_sha256": "8ebf63a665536765874db484674ca724af1abc14790150aa0fc77a2b786fbc5e"
+    }
+  },
+  "common_budget": 54706176,
+  "original_dynamic_params": 54694912,
+  "protected_dynamic_params": 54692864,
+  "unchanged_calibration": "6c45820f37cd7d85b49b8c3162bf1b578c4929cf9ccad94b6030f17bce2a57d7",
+  "original_mean_retained_energy": 0.17342611564742877,
+  "protected_mean_retained_energy": 0.17334502063291268,
+  "relative_proxy_change_pct": -0.04676055518705313,
+  "changed_modules": {
+    "0.self_attn.q_proj": {
+      "original": 120,
+      "protected": 116
+    },
+    "0.mlp.up_proj": {
+      "original": 44,
+      "protected": 40
+    },
+    "1.mlp.gate_proj": {
+      "original": 4,
+      "protected": 40
+    },
+    "1.mlp.up_proj": {
+      "original": 4,
+      "protected": 40
+    },
+    "2.self_attn.q_proj": {
+      "original": 108,
+      "protected": 104
+    },
+    "4.self_attn.o_proj": {
+      "original": 92,
+      "protected": 88
+    },
+    "6.self_attn.q_proj": {
+      "original": 128,
+      "protected": 124
+    },
+    "6.mlp.up_proj": {
+      "original": 12,
+      "protected": 8
+    },
+    "7.self_attn.q_proj": {
+      "original": 116,
+      "protected": 112
+    },
+    "8.self_attn.q_proj": {
+      "original": 112,
+      "protected": 108
+    },
+    "9.self_attn.q_proj": {
+      "original": 116,
+      "protected": 112
+    },
+    "9.mlp.up_proj": {
+      "original": 16,
+      "protected": 12
+    },
+    "11.self_attn.o_proj": {
+      "original": 120,
+      "protected": 116
+    },
+    "12.self_attn.q_proj": {
+      "original": 84,
+      "protected": 80
+    },
+    "13.self_attn.o_proj": {
+      "original": 112,
+      "protected": 108
+    },
+    "15.self_attn.q_proj": {
+      "original": 108,
+      "protected": 104
+    },
+    "15.self_attn.o_proj": {
+      "original": 112,
+      "protected": 108
+    },
+    "17.self_attn.o_proj": {
+      "original": 152,
+      "protected": 148
+    },
+    "18.self_attn.q_proj": {
+      "original": 108,
+      "protected": 104
+    },
+    "20.self_attn.q_proj": {
+      "original": 104,
+      "protected": 100
+    },
+    "20.self_attn.o_proj": {
+      "original": 152,
+      "protected": 148
+    },
+    "21.mlp.up_proj": {
+      "original": 24,
+      "protected": 20
+    },
+    "22.self_attn.q_proj": {
+      "original": 132,
+      "protected": 128
+    },
+    "24.self_attn.o_proj": {
+      "original": 116,
+      "protected": 112
+    },
+    "25.self_attn.o_proj": {
+      "original": 120,
+      "protected": 116
+    },
+    "26.self_attn.q_proj": {
+      "original": 152,
+      "protected": 148
+    },
+    "26.mlp.gate_proj": {
+      "original": 16,
+      "protected": 12
+    },
+    "27.self_attn.q_proj": {
+      "original": 52,
+      "protected": 48
+    },
+    "28.self_attn.q_proj": {
+      "original": 136,
+      "protected": 132
+    },
+    "28.mlp.gate_proj": {
+      "original": 12,
+      "protected": 8
+    },
+    "28.mlp.up_proj": {
+      "original": 52,
+      "protected": 48
+    },
+    "29.self_attn.q_proj": {
+      "original": 160,
+      "protected": 156
+    },
+    "30.self_attn.q_proj": {
+      "original": 148,
+      "protected": 144
+    },
+    "31.self_attn.q_proj": {
+      "original": 128,
+      "protected": 124
+    },
+    "31.self_attn.o_proj": {
+      "original": 152,
+      "protected": 148
+    },
+    "32.self_attn.q_proj": {
+      "original": 132,
+      "protected": 128
+    },
+    "32.self_attn.o_proj": {
+      "original": 160,
+      "protected": 156
+    },
+    "32.mlp.up_proj": {
+      "original": 32,
+      "protected": 28
+    },
+    "33.self_attn.q_proj": {
+      "original": 152,
+      "protected": 148
+    },
+    "33.self_attn.o_proj": {
+      "original": 128,
+      "protected": 124
+    },
+    "34.self_attn.o_proj": {
+      "original": 60,
+      "protected": 56
+    },
+    "35.self_attn.o_proj": {
+      "original": 44,
+      "protected": 40
+    }
+  },
+  "generation_protocol": "Use the full-task decoding and complete parent batches, scoring indices 24 through 123 in the fixed per-task permutation.",
+  "generation_protocol_note": "A batch-two fixed-model-only preflight encountered a 4961x7016 OCR document with costly tiled vision attention. The confirmatory protocol uses the same optimized full-resolution encoder, maximum generation lengths, batch shape, and cache as the 13,236-item runs. The incomplete preflight remains separate. No SaRA or protected-rank predictions on the 500 items were generated before this choice.",
+  "preflight_scored_at_decision": {
+    "scienceqa": 100,
+    "mmmu": 100,
+    "ocrbench": 88
+  }
+}
