@@ -13,7 +13,59 @@
 # limitations under the License.
 
 import torch
+from torch.nn import functional as F
+from tqdm import tqdm
 from quantize.int_linear import QuantLinear
+
+
+def set_vision_adapter(module, adapter):
+    module.Lv = adapter["L"].to(module.weight)
+    module.Rv = adapter["R"].to(module.weight)
+
+
+@torch.no_grad()
+def vision_adapter_importance(model, adapters, dataloader, image_token_id):
+    device = next(model.parameters()).device
+    samples = []
+    remaining = 16
+    for batch in dataloader:
+        inputs = {key: value.to(device) for key, value in batch.items()}
+        ids = inputs["input_ids"][:remaining]
+        positions = torch.arange(ids.shape[1], device=device)
+        last_image = torch.where(ids == image_token_id, positions, -1).amax(dim=1, keepdim=True)
+        text = (last_image >= 0) & (positions > last_image) & inputs["attention_mask"][:remaining].bool()
+        for attr in ("audio_token_id", "video_token_id"):
+            token_id = getattr(model.config, attr, None)
+            if token_id is not None:
+                text &= ids != token_id
+        samples.append((inputs, text))
+        remaining -= ids.shape[0]
+        if not remaining:
+            break
+
+    def log_probs(inputs, text):
+        logits = model(**inputs, use_cache=False).logits[:text.shape[0]]
+        return logits[text].log_softmax(dim=-1, dtype=torch.float64)
+
+    reference = [log_probs(inputs, text).cpu() for inputs, text in samples]
+    token_count = sum(len(probs) for probs in reference)
+    if not token_count:
+        raise ValueError("Dynamic CMC needs calibration text after an image token")
+    importance = {}
+    for name in tqdm(adapters, desc="Probing vision adapters"):
+        module = model.get_submodule(name)
+        left = module.Lv
+        module.Lv = None
+        try:
+            divergence = torch.zeros((), device=device, dtype=torch.float64)
+            for (inputs, text), full in zip(samples, reference):
+                ablated = log_probs(inputs, text)
+                divergence += F.kl_div(ablated, full.to(device), log_target=True, reduction="sum")
+            importance[name] = (divergence / token_count).clamp_min(0).item()
+        finally:
+            module.Lv = left
+    return importance
+
 
 def mas_quantize_model(
         model, low_rank_adapters, text_scales, vision_scales, audio_scales, args
@@ -41,8 +93,7 @@ def mas_quantize_model(
         #复制低秩分支
         if isinstance(m, QuantLinear) and not any(f in name for f in filter_modules):
             if name in low_rank_adapters.get("vision", {}):
-                m.Lv = low_rank_adapters["vision"][name]["L"].to(m.weight)
-                m.Rv = low_rank_adapters["vision"][name]["R"].to(m.weight)
+                set_vision_adapter(m, low_rank_adapters["vision"][name])
                 if "audio" in low_rank_adapters.keys():
                     m.La = low_rank_adapters["audio"][name]["L"].to(m.weight)
                     m.Ra = low_rank_adapters["audio"][name]["R"].to(m.weight)

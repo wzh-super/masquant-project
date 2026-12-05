@@ -12,7 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import sys
+import csv
+from copy import deepcopy
+from functools import partial
 from pathlib import Path
 import torch
 import random
@@ -20,7 +22,8 @@ import numpy as np
 
 from transformers import AutoTokenizer, AutoModelForCausalLM
 # from models.int_qwen_omni_layer import omni_quantize_model
-from quantize.svd_utils import get_white_matrix, modality_err_low_rank_decomposition, trans_scales
+from quantize.svd_utils import (allocate_ranks, get_white_matrix, load_calibration,
+                                modality_err_low_rank_decomposition, trans_scales)
 from models.LMClass import LMClass
 from main import evaluate
 import utils
@@ -30,10 +33,12 @@ from transformers import (
     AutoTokenizer,
     AutoProcessor,
 )
-from quantize.infer_quant import mas_quantize_model
+from quantize.infer_quant import mas_quantize_model, set_vision_adapter, vision_adapter_importance
 
 
 from experiment_data import add_runtime_args
+DEFAULT_OPTIONS = ("fixed", "weight")
+
 parser = argparse.ArgumentParser()
 add_runtime_args(parser)
 parser.add_argument("--input_file", type=str) #sqnr推理数据集
@@ -62,6 +67,8 @@ parser.add_argument("--n_cali_samples", type=int, default=8)  # 白化校准集�
 parser.add_argument("--cali_data_type", type=str, default="text-audio-vision")  # 白化校准集类型
 parser.add_argument("--n_samples", type=int, default=None)  # 评测ppl测试集样本数
 parser.add_argument("--rank", type=float, default=0.1)  # 低秩分解的rank
+parser.add_argument("--rank-mode", choices=["fixed", "dynamic"], default=DEFAULT_OPTIONS[0])
+parser.add_argument("--cmc-target", choices=["weight", "act"], default=DEFAULT_OPTIONS[1])
 parser.add_argument("--quant_cmc", type=int, default=0)  # 白化矩阵存储
 parser.add_argument("--save_white_matrix_path", type=str, default="")  # 白化矩阵存储
 parser.add_argument("--save_low_rank_adapters", type=str, default="")  # 低秩适配器存储
@@ -100,13 +107,16 @@ np.random.seed(args.seed)
 torch.manual_seed(args.seed)
 torch.cuda.manual_seed(args.seed)
 
+cmc_options = (args.rank_mode, args.cmc_target)
+option_suffix = "".join(f"-{value}" for value, default in zip(cmc_options, DEFAULT_OPTIONS) if value != default)
+target_suffix = f"-{args.cmc_target}" if args.cmc_target != DEFAULT_OPTIONS[1] else ""
 if args.save_white_matrix_path == "":
-    save_white_matrix_path = artifact_dir / f"white-{artifact_key}.pt"
+    save_white_matrix_path = artifact_dir / f"white-{artifact_key}{target_suffix}.pt"
 else:
     save_white_matrix_path = args.save_white_matrix_path
 
 if args.save_low_rank_adapters == "":
-    save_low_rank_adapters = artifact_dir / f"adapters-{artifact_key}-q{args.quant_cmc}-r{args.rank}.pt"
+    save_low_rank_adapters = artifact_dir / f"adapters-{artifact_key}-q{args.quant_cmc}-r{args.rank}{option_suffix}.pt"
 else:
     save_low_rank_adapters = args.save_low_rank_adapters
 for path in (save_white_matrix_path, save_low_rank_adapters):
@@ -185,89 +195,113 @@ else:
 #转换scale格式
 text_scales, vision_scales, audio_scales = trans_scales(scales, down_shape, model_type)
 
-#计算白化矩阵和低秩分支
-white_matrix = None
-low_rank_adapters = None
-if args.LR:
-    scales_time = Path(scales_path).stat().st_mtime_ns
-    if not args.rank_result and Path(save_low_rank_adapters).is_file() and Path(save_low_rank_adapters).stat().st_mtime_ns >= scales_time: #如果已经做好了低秩分解，直接读取
-        low_rank_adapters = torch.load(save_low_rank_adapters)
-    elif rank > 0:
-        # 先计算白化矩阵
-        if Path(save_white_matrix_path).is_file() and Path(save_white_matrix_path).stat().st_mtime_ns >= scales_time:
-            white_matrix = torch.load(save_white_matrix_path)
-        else:
-            if args.cali_data_type in ("text-vision", "text-audio-vision", "mas_mix_dataset"): #使用omnibench128校准:
-                vision_white_matrix = get_white_matrix(llm.model, processor, vision_scales, args,  2048,
-                                                       args.cali_data_type, "vision")
-                if model_type == "omni":
-                    audio_white_matrix = get_white_matrix(llm.model, processor, audio_scales, args, 2048,
-                                                       args.cali_data_type, "audio")
-            elif args.cali_data_type == "no-white": #不做白化
-                vision_white_matrix = None
-                if model_type == "omni":
-                    audio_white_matrix = None
-            elif args.cali_data_type == "vision-audio-only": #使用coco + libri-test 数据集校准
-                vision_white_matrix = get_white_matrix(llm.model, processor, vision_scales, args, 2048,
-                                                       "vision-only", "vision")
-                if model_type == "omni":
-                    audio_white_matrix = get_white_matrix(llm.model, processor, audio_scales, args, 2048,
-                                                      "audio-only", "audio")
-            else:
-                raise ValueError('Unknown cali_data_type')
-            white_matrix = dict()
-            white_matrix["vision"] = vision_white_matrix
-            if model_type == "omni":
-                white_matrix["audio"] = audio_white_matrix
-            if save_white_matrix_path:
-                utils.save_tensor_file(white_matrix, save_white_matrix_path)
-        # 再计算低秩分解后的L1L2
-        rank_rows = [] if args.rank_result else None
-        vision_low_rank_adapters = modality_err_low_rank_decomposition(llm.model, text_scales, vision_scales, white_matrix["vision"],
-                                                                rank, args.weight_quant_params, args.quant_cmc, rank_rows, "vision")
-        if model_type == "omni":
-            audio_low_rank_adapters = modality_err_low_rank_decomposition(llm.model, text_scales, audio_scales, white_matrix["audio"],
-                                                                rank, args.weight_quant_params, args.quant_cmc, rank_rows, "audio")
-        if args.rank_result:
-            import csv
-            with args.rank_result.open("w", newline="") as output:
-                writer = csv.writer(output)
-                writer.writerow(["module", "modality", "dimension", "effective_rank_before", "effective_rank_after"])
-                writer.writerows(rank_rows)
-        low_rank_adapters = dict()
-        low_rank_adapters["vision"] = vision_low_rank_adapters
-        if model_type == "omni":
-            low_rank_adapters["audio"] = audio_low_rank_adapters
-        if save_low_rank_adapters:
-            utils.save_tensor_file(low_rank_adapters, save_low_rank_adapters)
+quantize_model = partial(mas_quantize_model, text_scales=text_scales, vision_scales=vision_scales,
+                         audio_scales=audio_scales, args=args)
 
-    # smooth_lm(model, text_scales)  # 按照文本模态的scale先平滑权重
-    else:
-        low_rank_adapters = {}
-else:
-    low_rank_adapters = {}
+
+def fresh(path):
+    return Path(path).is_file() and Path(path).stat().st_mtime_ns >= Path(scales_path).stat().st_mtime_ns
+
+
+def load_whitening(vision_data):
+    act_target = args.cmc_target == "act"
+    if fresh(save_white_matrix_path):
+        matrices = torch.load(save_white_matrix_path)
+        if act_target == ("vision_projection" in matrices):
+            return matrices
+
+    whiten = args.cali_data_type != "no-white"
+    matrices = {"vision": None}
+    projections = {} if act_target else None
+    if whiten or act_target:
+        matrices["vision"] = get_white_matrix(llm.model, processor, vision_scales, args, data_type=vision_data,
+                                              projections=projections, whiten=whiten)
+    if act_target:
+        matrices["vision_projection"] = projections
+    if model_type == "omni":
+        matrices["audio"] = None
+        if whiten:
+            audio_data = "audio-only" if args.cali_data_type == "vision-audio-only" else args.cali_data_type
+            matrices["audio"] = get_white_matrix(llm.model, processor, audio_scales, args,
+                                                 data_type=audio_data, output_type="audio")
+    utils.save_tensor_file(matrices, save_white_matrix_path)
+    return matrices
+
+
+def fit_adapters():
+    vision_data = args.cali_data_type
+    if vision_data == "vision-audio-only":
+        vision_data = "vision-only"
+    elif vision_data == "no-white":
+        vision_data = "text-vision" if model_type == "vl" else "text-audio-vision"
+    elif vision_data not in ("text-vision", "text-audio-vision", "mas_mix_dataset"):
+        raise ValueError("Unknown cali_data_type")
+    matrices = load_whitening(vision_data)
+    rank_rows = [] if args.rank_result else None
+    spectra = {} if args.rank_mode == "dynamic" else None
+    decompose = partial(modality_err_low_rank_decomposition, llm.model, text_scales, rank=rank,
+                        weight_quant_params=args.weight_quant_params, quant_cmc=args.quant_cmc)
+    fit_vision = partial(decompose, vision_scales, matrices["vision"], modality="vision",
+                         projections=matrices.get("vision_projection"))
+    adapters = {"vision": fit_vision(rank_rows=rank_rows, spectra=spectra)}
+    if model_type == "omni":
+        adapters["audio"] = decompose(audio_scales, matrices["audio"], modality="audio", rank_rows=rank_rows)
+    if args.rank_result:
+        with args.rank_result.open("w", newline="") as output:
+            writer = csv.writer(output)
+            writer.writerow(["module", "modality", "dimension", "effective_rank_before", "effective_rank_after"])
+            writer.writerows(rank_rows)
+
+    if spectra is not None:
+        # QuantLinear retains the original weight for the final SVD.
+        probe_model = quantize_model(llm.model if args.quantize else deepcopy(llm.model), adapters).eval()
+        image_id = probe_model.config.image_token_id if model_type == "vl" else probe_model.config.image_token_index
+        importance = vision_adapter_importance(
+            probe_model, adapters["vision"], load_calibration(processor, args, vision_data), image_id)
+        fixed = {name: adapter["L"].shape[1] for name, adapter in adapters["vision"].items()}
+        costs = {name: sum(probe_model.get_submodule(name).weight.shape) for name in fixed}
+        ranks, used, budget = allocate_ranks(spectra, importance, fixed, costs)
+        adapters["vision"] = fit_vision(allocated_ranks=ranks)
+        if args.quantize:
+            for name, adapter in adapters["vision"].items():
+                set_vision_adapter(probe_model.get_submodule(name), adapter)
+        path = Path(save_low_rank_adapters)
+        with path.with_name(f"{path.stem}-allocation.csv").open("w", newline="") as output:
+            writer = csv.writer(output)
+            writer.writerow(["module", "importance_kl", "fixed_rank", "allocated_rank",
+                             "fixed_params", "allocated_params"])
+            for name in ranks:
+                writer.writerow([name, importance[name], fixed[name], ranks[name],
+                                 fixed[name] * costs[name], ranks[name] * costs[name]])
+            writer.writerow(["total", "", "", "", budget, used])
+        logger.info("Dynamic vision CMC uses %d of %d parameters", used, budget)
+    if cmc_options != DEFAULT_OPTIONS:
+        adapters["cmc_options"] = cmc_options
+    utils.save_tensor_file(adapters, save_low_rank_adapters)
+    return adapters
+
+
+low_rank_adapters = {}
+already_quantized = False
+if args.LR:
+    if not args.rank_result and fresh(save_low_rank_adapters):
+        low_rank_adapters = torch.load(save_low_rank_adapters)
+        if low_rank_adapters.get("cmc_options", DEFAULT_OPTIONS) != cmc_options:
+            low_rank_adapters = {}
+    if not low_rank_adapters and rank > 0:
+        low_rank_adapters = fit_adapters()
+        already_quantized = args.quantize and args.rank_mode == "dynamic"
 
 if args.quantize:
-    model = mas_quantize_model(
-        llm.model,
-        low_rank_adapters=low_rank_adapters,
-        text_scales=text_scales,
-        vision_scales=vision_scales,
-        audio_scales=audio_scales,
-        # 注意，如果要统计不同模态对最终激活量化的影响，这里就不能设置为 True，否则会影响统计结果.
-        args=args
-    )
-    del white_matrix
-    white_matrix = None
+    if not already_quantized:
+        quantize_model(llm.model, low_rank_adapters)
     del low_rank_adapters
-    low_rank_adapters = None
     import gc
     gc.collect()
     torch.cuda.empty_cache()
 if args.tasks or args.tasks_multimodal or args.eval_ppl or args.eval_sqnr or args.eval_omni_task:
     results = evaluate(llm, args, logger)
     if args.eval_sqnr:
-        import csv
         with Path(args.sqnr_result).with_name("rank_sqnr.csv").open("w", newline="") as output:
             writer = csv.writer(output)
             writer.writerow(["model", "wbits", "abits", "whitening", "rank_ratio", "final_layer_sqnr_db"])

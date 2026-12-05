@@ -73,6 +73,8 @@ if [[ ${SMOKE:-0} == 1 ]]; then
     mm_limit=0.01
 fi
 rank=${RANK_RATIO:-0.1}
+rank_mode=${RANK_MODE:-fixed}
+cmc_target=${CMC_TARGET:-weight}
 white=${WHITENING:-$dataset}
 lt=${LAMBDA_TEXT:-1}
 lv=${LAMBDA_VISION:-1}
@@ -82,6 +84,10 @@ run=${RUN_ID:-${SLURM_JOB_ID:-local}}
 out="$MASQUANT_OUTPUT_ROOT/$run/$model/$dataset-n$samples-${MASQUANT_ATTN:-flash_attention_2}"
 fit="$out/$bits/$inference_mode-$loss-e$epochs-t$lt-v$lv-a$la"
 cmc="$fit/cmc-$white-r$rank"
+white_path="$fit/white-$white.pt"
+if [[ $rank_mode != fixed ]]; then cmc+="-$rank_mode"; fi
+if [[ $cmc_target != weight ]]; then cmc+="-$cmc_target"; fi
+if [[ $rank_mode != fixed || $cmc_target != weight ]]; then white_path="$cmc/white.pt"; fi
 result="$fit/$method"
 if [[ $method == cmc ]]; then result=$cmc; fi
 job="$result/${SLURM_JOB_ID:-local}"
@@ -104,7 +110,8 @@ esac
 grad_file=${MBQ_GRADIENTS:-$default_grad}
 infer=(infer_mas.py "${common[@]}" --abits "$abits" --wbits "$wbits"
        --scales_path "$params" --mode infer --quantize --LR --n_cali_samples "$samples"
-       --rank "$rank" --cali_data_type "$white" --save_white_matrix_path "$fit/white-$white.pt"
+       --rank "$rank" --rank-mode "$rank_mode" --cmc-target "$cmc_target"
+       --cali_data_type "$white" --save_white_matrix_path "$white_path"
        --save_low_rank_adapters "$cmc/adapters.pt" --output_dir "$job")
 
 scales() {
@@ -132,7 +139,7 @@ search() {
 compensate() {
     "$MASQUANT_PYTHON" "${infer[@]}" --rank-result "$cmc/ranks.csv"
     # Evaluation loads adapters.pt. The whitening matrices take 7 to 40 GB per fit.
-    rm -f "$fit/white-$white.pt"
+    rm -f "$white_path"
 }
 evaluate() {
     local cmd=("${zero_epoch[@]}")

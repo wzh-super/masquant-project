@@ -13,14 +13,9 @@
 # limitations under the License.
 
 import os
-import sys
-import argparse
-from utils import save_tensor_file
-import torch.jit
 from tqdm import tqdm
 import torch
 import torch.nn as nn
-import transformers
 
 import functools
 from custom_dataset import prepare_dataset, prepare_dataset_before_quant
@@ -90,6 +85,12 @@ def trans_scales_mbq(scales, o_shape, down_shape):
 # def trans_scales(scales):
 #     return scales
 
+def compensated_linears(model):
+    excluded = ('visual', 'lm_head', 'audio', 'down')
+    return ((name, m) for name, m in model.named_modules()
+            if isinstance(m, nn.Linear) and not any(part in name for part in excluded))
+
+
 def get_id_matrix(model):
     # 不加白化的选项下，相当于白化矩阵是单位阵
     white_matrix = {}
@@ -99,42 +100,8 @@ def get_id_matrix(model):
             white_matrix[name] = torch.eye(m.weight.shape[1], dtype=torch.float64)
     return white_matrix
 
-def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, data_type='text-only', output_type="vision"):
-    model.eval()
-    device = next(model.parameters()).device
-    covs = {}
-    if "omni" not in args.model.lower(): #vl模型
-        if output_type == "vision":
-            multimodal_token_index = model.config.image_token_id
-        else:
-            multimodal_token_index = -1
-    else: #omni模型
-        if output_type == "vision":
-            multimodal_token_index = model.config.image_token_index
-        else:
-            multimodal_token_index = model.config.audio_token_index
-
-    def stat_tensor(name, tensor, multimodal_mask=None):
-        tmp_tensor = tensor.div(multimodal_scales[name]) #先除以vision_token_scale,这是vision_token的真实激活
-        multimodal_mask = multimodal_mask.squeeze().unsqueeze(-1).expand_as(tensor).cuda()
-        multimodal_tensor = (tmp_tensor * multimodal_mask).float()
-        adds = torch.matmul(multimodal_tensor.transpose(1, 2), multimodal_tensor)
-        adds_sum = torch.sum(adds, dim=0)
-        if name in covs:
-            covs[name] = covs[name] + adds_sum
-        else:
-            covs[name] = adds_sum
-
-    def stat_input_hook(m, x, y, name):
-        if isinstance(x, tuple):
-            x = x[0]
-        stat_tensor(name, x, multimodal_mask=multimodal_mask)
-
-    hooks = []
-    filter_modules = ['visual', 'lm_head', 'audio', 'down']
-    for name, m in model.named_modules():
-        if isinstance(m, nn.Linear) and not any(f in name for f in filter_modules):
-            hooks.append(m.register_forward_hook(functools.partial(stat_input_hook, name=name)))
+def load_calibration(processor, args, data_type):
+    from utils import save_tensor_file
 
     cache_dataloader = f'{args.cache_dir}/dataloader_{args.net}_{data_type}_{args.n_cali_samples}.cache'
     if os.path.exists(cache_dataloader):
@@ -148,9 +115,76 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
             raise ValueError
         save_tensor_file(dataloader, cache_dataloader)
 
-    for i in tqdm(range(args.n_cali_samples), desc="Collecting activation stats"):
-        multimodal_mask = (dataloader[i]['input_ids'] == multimodal_token_index)
-        inputs = {k: v.to(device) for k, v in dataloader[i].items()}
+    return dataloader
+
+
+def activation_projection(gram, cross):
+    """Fit the map from scaled vision inputs to their quantized values."""
+    if torch.equal(gram, cross):
+        return None  # Exact identity, including on a singular Gram matrix.
+    system = gram.to(torch.float64, copy=True)
+    system.diagonal().add_(1e-6 * system.diagonal().mean())
+    return torch.linalg.solve(system, cross.double())
+
+
+def cmc_target(vision_weight, text_weight, projection):
+    if projection is None:
+        return (vision_weight - text_weight).T
+    return vision_weight.T.double() - projection.to(text_weight.device) @ text_weight.T.double()
+
+
+def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, data_type='text-only', output_type="vision",
+                     projections=None, whiten=True):
+    model.eval()
+    device = next(model.parameters()).device
+    covs = {}
+    cross_products = {}
+    if projections is not None:
+        act_quantizer = UniformAffineQuantizer(**args.act_quant_params)
+    if "omni" not in args.model.lower(): #vl模型
+        if output_type == "vision":
+            multimodal_token_index = model.config.image_token_id
+        else:
+            multimodal_token_index = -1
+    else: #omni模型
+        if output_type == "vision":
+            multimodal_token_index = model.config.image_token_index
+        else:
+            multimodal_token_index = model.config.audio_token_index
+
+    def stat_tensor(name, tensor, multimodal_mask=None):
+        tmp_tensor = tensor.div(multimodal_scales[name]) #先除以vision_token_scale,这是vision_token的真实激活
+        multimodal_mask = multimodal_mask.unsqueeze(-1).expand_as(tensor).cuda()
+        scaled_input = tmp_tensor * multimodal_mask
+        multimodal_tensor = scaled_input.float()
+        adds = torch.matmul(multimodal_tensor.transpose(1, 2), multimodal_tensor)
+        adds_sum = torch.sum(adds, dim=0)
+        if name in covs:
+            covs[name] = covs[name] + adds_sum
+        else:
+            covs[name] = adds_sum
+
+        if projections is not None:
+            quantized = act_quantizer(scaled_input).float()
+            cross = torch.matmul(multimodal_tensor.transpose(1, 2), quantized).sum(dim=0)
+            if name in cross_products:
+                cross_products[name].add_(cross)
+            else:
+                cross_products[name] = cross
+
+    def stat_input_hook(m, x, y, name):
+        if isinstance(x, tuple):
+            x = x[0]
+        stat_tensor(name, x, multimodal_mask=multimodal_mask)
+
+    hooks = []
+    for name, m in compensated_linears(model):
+        hooks.append(m.register_forward_hook(functools.partial(stat_input_hook, name=name)))
+
+    dataloader = load_calibration(processor, args, data_type)
+    for batch in tqdm(dataloader, desc="Collecting activation stats"):
+        multimodal_mask = (batch['input_ids'] == multimodal_token_index)
+        inputs = {k: v.to(device) for k, v in batch.items()}
         with torch.no_grad():
             model(**inputs)
     for h in hooks:
@@ -158,26 +192,32 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
 
     #求白化矩阵
     white_matrix = {}
-    for name, m in model.named_modules():
-        if isinstance(m, nn.Linear) and not any(f in name for f in filter_modules):
-            raw_scaling_diag_matrix = covs[name].double().to("cuda")
-            # try:
-            #     scaling_diag_matrix = torch.linalg.cholesky(raw_scaling_diag_matrix)
-            # except Exception as e:
-            #     print("Warning: eigen scaling_diag_matrix is not positive!")
-            #     eigenvalues = torch.linalg.eigvalsh(raw_scaling_diag_matrix)
-            #     raw_scaling_diag_matrix += (- eigenvalues[0] + 1e-5) * torch.eye(raw_scaling_diag_matrix.shape[0]).to("cuda")
-            #     scaling_diag_matrix = torch.linalg.cholesky(raw_scaling_diag_matrix)
-            #     eigenvalues = None
-            #     del eigenvalues
-            u, s, vh = torch.linalg.svd(raw_scaling_diag_matrix, full_matrices=False, driver=SVD_DRIVER)
-            s_sqrt = s.sqrt()
-            white_matrix[name] = (u * s_sqrt).T.cpu() #右乘，需要转置一下
-            print("gen whtie matrix: ", name, white_matrix[name].shape)
-            raw_scaling_diag_matrix = None
-            del raw_scaling_diag_matrix
-            torch.cuda.empty_cache()
-    return white_matrix
+    for name, m in compensated_linears(model):
+        gram = covs.pop(name)
+        if projections is not None:
+            projection = activation_projection(gram, cross_products.pop(name))
+            if projection is not None:
+                projections[name] = projection.cpu()
+        if not whiten:
+            continue
+        raw_scaling_diag_matrix = gram.double().to("cuda")
+        # try:
+        #     scaling_diag_matrix = torch.linalg.cholesky(raw_scaling_diag_matrix)
+        # except Exception as e:
+        #     print("Warning: eigen scaling_diag_matrix is not positive!")
+        #     eigenvalues = torch.linalg.eigvalsh(raw_scaling_diag_matrix)
+        #     raw_scaling_diag_matrix += (- eigenvalues[0] + 1e-5) * torch.eye(raw_scaling_diag_matrix.shape[0]).to("cuda")
+        #     scaling_diag_matrix = torch.linalg.cholesky(raw_scaling_diag_matrix)
+        #     eigenvalues = None
+        #     del eigenvalues
+        u, s, vh = torch.linalg.svd(raw_scaling_diag_matrix, full_matrices=False, driver=SVD_DRIVER)
+        s_sqrt = s.sqrt()
+        white_matrix[name] = (u * s_sqrt).T.cpu() #右乘，需要转置一下
+        print("gen whtie matrix: ", name, white_matrix[name].shape)
+        raw_scaling_diag_matrix = None
+        del raw_scaling_diag_matrix
+        torch.cuda.empty_cache()
+    return white_matrix if whiten else None
 
 
 def _svd(white_matrix, wo_eq):
@@ -192,22 +232,36 @@ def _svd(white_matrix, wo_eq):
             print("Warning: svd input matrix contains Inf!")
         return torch.linalg.svd(mat, full_matrices=False, driver=SVD_DRIVER)
 
-def _low_rank(u, sigma, v, T, rank, dtype):
-    if rank <= 1: #此时输入的是一个rank比例
-        rank = int(sigma.size(0) * rank)
-    else: #此时输入的是rank的绝对值
-        rank = int(rank)
-    if rank is None:
-        diff = sigma[0] - sigma[4]
-        for i in range(1, 17):
-            diff_new = sigma[i * 4] - sigma[i * 4 + 4]
-            rank = i * 4
-            if diff / diff_new < 1.05:
-                break
-            diff = diff_new
-    if rank < 32:
-        rank = 32
+def fixed_rank(rank, dimension):
+    return max(32, int(dimension * rank if rank <= 1 else rank))
 
+
+def allocate_ranks(spectra, importance, fixed_ranks, costs):
+    """Spend the fixed-rank parameter budget in order of block benefit per parameter."""
+    block_size = 4
+    ranks = {name: min(8, sigma.numel()) for name, sigma in spectra.items()}
+    budget = sum(fixed_ranks[name] * cost for name, cost in costs.items())
+    used = sum(ranks[name] * cost for name, cost in costs.items())
+    blocks = []
+    for name, sigma in spectra.items():
+        energy = sigma.double().square()
+        fixed_energy = energy[:fixed_ranks[name]].sum().item()
+        weight = importance[name] / fixed_energy if fixed_energy else 0
+        block_cost = block_size * costs[name]
+        tail = energy[ranks[name]:]
+        n_blocks = tail.numel() // block_size
+        gains = tail[:n_blocks * block_size].reshape(n_blocks, block_size).sum(dim=1)
+        blocks.extend((score, name, block_cost) for score in (gains * (weight / block_cost)).tolist())
+
+    for _, name, block_cost in sorted(blocks, key=lambda block: block[0], reverse=True):
+        if used + block_cost > budget:
+            break
+        ranks[name] += block_size
+        used += block_cost
+    return ranks, used, budget
+
+
+def _low_rank(u, sigma, v, T, rank, dtype):
     ur = u[:, :rank]
     sigma_mat = torch.diag(sigma[:rank])
     vr = v[:rank, :]
@@ -244,44 +298,48 @@ def get_effectivate_rank(sigma, modality_err): #计算残差矩阵的有效秩
     erank_ratio = effective_rank / min_dim  # 有效秩比例（越小越低秩）
     return effective_rank, min_dim, erank_ratio
 
-def modality_err_low_rank_decomposition(model, text_scales, multimodal_scales, white_matrix, rank, weight_quant_params, quant_cmc, rank_rows=None, modality=None):
+def modality_err_low_rank_decomposition(model, text_scales, multimodal_scales, white_matrix, rank, weight_quant_params,
+                                        quant_cmc, rank_rows=None, modality=None, projections=None,
+                                        spectra=None, allocated_ranks=None):
     low_rank_adapters = {}
-    effective_ranks = {}
-    for name, m in model.named_modules():
-        filter_modules = ['visual', 'lm_head', 'audio', 'down']
-        if isinstance(m, nn.Linear) and not any(f in name for f in filter_modules):
-            print("low rank decomposition: ", name)
-            T = white_matrix[name].to("cuda") if white_matrix is not None else None
-            device, dtype = m.weight.device, m.weight.dtype
-            text_scale = text_scales[name].to(device=device, dtype=dtype)
-            multimodal_scale = multimodal_scales[name].to(device=device, dtype=dtype)
-            stW = m.weight.data.mul(text_scale.view(1, -1))
-            weight_quantizer = UniformAffineQuantizer(**weight_quant_params, shape=stW.shape)
-            qstW = weight_quantizer(stW)
-            smW = m.weight.data.mul(multimodal_scale.view(1, -1))
-            if quant_cmc: #补偿到量化权重
-                qsmW = weight_quantizer(smW)
-            else: #补偿到浮点权重
-                qsmW = smW
-            # scale_err = (multimodal_scale - text_scale).view(1, -1)
-            modality_err =  qsmW - qstW #pytorch的linear写法是 X*(weight^T)
-            u, sigma, v = _svd(T, modality_err.T)
-            effective_rank, min_dim, erank_ratio,  = get_effectivate_rank(sigma, modality_err)
-            effective_ranks[name] = (
-                effective_rank.detach().cpu().item(), min_dim, erank_ratio.detach().cpu().item())
-            print(f"[{name}] Effective Rank: {erank_ratio}")
+    if allocated_ranks is None:
+        modules = compensated_linears(model)
+    else:
+        modules = ((name, model.get_submodule(name)) for name in allocated_ranks)
+    for name, m in modules:
+        print("low rank decomposition: ", name)
+        T = white_matrix[name].to("cuda") if white_matrix is not None else None
+        device, dtype = m.weight.device, m.weight.dtype
+        text_scale = text_scales[name].to(device=device, dtype=dtype)
+        multimodal_scale = multimodal_scales[name].to(device=device, dtype=dtype)
+        stW = m.weight.data.mul(text_scale.view(1, -1))
+        weight_quantizer = UniformAffineQuantizer(**weight_quant_params, shape=stW.shape)
+        qstW = weight_quantizer(stW)
+        smW = m.weight.data.mul(multimodal_scale.view(1, -1))
+        if quant_cmc: #补偿到量化权重
+            qsmW = weight_quantizer(smW)
+        else: #补偿到浮点权重
+            qsmW = smW
+        projection = projections.get(name) if projections is not None else None
+        target = cmc_target(qsmW, qstW, projection)
+        u, sigma, v = _svd(T, target)
+        if spectra is not None:
+            spectra[name] = sigma.cpu()
+        effective_rank, min_dim, erank_ratio,  = get_effectivate_rank(sigma, target)
+        print(f"[{name}] Effective Rank: {erank_ratio}")
 
-            if rank_rows is not None:
-                raw_sigma = torch.linalg.svdvals(modality_err.double(), driver=SVD_DRIVER) if T is not None else sigma
-                before, _, _ = get_effectivate_rank(raw_sigma, modality_err)
-                rank_rows.append((name, modality, min_dim, before.item(), effective_rank.item()))
+        if rank_rows is not None:
+            raw_sigma = torch.linalg.svdvals(target.T.double(), driver=SVD_DRIVER) if T is not None else sigma
+            before, _, _ = get_effectivate_rank(raw_sigma, target)
+            rank_rows.append((name, modality, min_dim, before.item(), effective_rank.item()))
 
-            l, r, rank_svd = _low_rank(u, sigma, v, T, rank, torch.float64) #高精度存储
-            reconstruct = torch.matmul(l,r)
-            e = reconstruct - modality_err.T
-            print("矩阵重构误差: ", e.mean().item())
-            adapters = {"L": l.to(device="cpu", dtype=dtype), "R": r.to(device="cpu", dtype=dtype), "rank": rank_svd}
-            low_rank_adapters[name] = adapters
+        module_rank = allocated_ranks[name] if allocated_ranks is not None else fixed_rank(rank, min_dim)
+        l, r, rank_svd = _low_rank(u, sigma, v, T, module_rank, torch.float64) #高精度存储
+        reconstruct = torch.matmul(l,r)
+        e = reconstruct - target
+        print("矩阵重构误差: ", e.mean().item())
+        adapters = {"L": l.to(device="cpu", dtype=dtype), "R": r.to(device="cpu", dtype=dtype), "rank": rank_svd}
+        low_rank_adapters[name] = adapters
     return low_rank_adapters
 
 def compute_sqnr(original, quantized):
