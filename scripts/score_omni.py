@@ -33,7 +33,7 @@ def edits(a, b):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=["omnibench", "libri_test_other", "wenetspeech_test_net"])
+    parser.add_argument("task", choices=["omnibench", "libri_test_other", "wenetspeech_test_net", "wenetspeech_test_net_every12"])
     parser.add_argument("responses")
     args = parser.parse_args()
     total = numerator = samples = 0
@@ -47,7 +47,7 @@ def main():
                 numerator += int(bool(match and match[1].upper() == row["reference"]))
                 total += 1
             else:
-                zh = args.task == "wenetspeech_test_net"
+                zh = args.task.startswith("wenetspeech")
                 ref = words(row["reference"], zh)
                 numerator += edits(ref, words(row["response"], zh))
                 total += len(ref)

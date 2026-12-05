@@ -149,7 +149,7 @@ evaluate() {
         case "$task" in
             ppl) args+=(--eval_ppl --ppl_result "$job/ppl.csv") ;;
             sqnr) args+=(--eval_sqnr --sqnr_result "$job/sqnr.csv" --input_file "$MASQUANT_DATA_ROOT/jsonls/$sqnr_data.jsonl") ;;
-            omnibench|libri_test_other|wenetspeech_test_net)
+            omnibench|libri_test_other|wenetspeech_test_net|wenetspeech_test_net_every12)
                 [[ $model == *Omni* ]] || { echo "$task requires Omni" >&2; return 2; }
                 "$MASQUANT_PYTHON" "${cmd[@]}" --limit "$limit" --eval_omni_task \
                     --input_file "$MASQUANT_DATA_ROOT/jsonls/$task.jsonl" --output_file "$job/$task.jsonl"

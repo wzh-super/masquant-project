@@ -53,6 +53,8 @@ tar -xzf "$MASQUANT_DATA_ROOT/test-other.tar.gz" -C "$MASQUANT_DATA_ROOT"
 
 The builder writes portable media paths under `jsonls/` and extracts embedded media under `media/` relative to the data root. Use `--only sharegpt|libri_test_other|omnibench|wenetspeech_test_net|mas_mix_dataset` to rebuild one manifest. The mixed manifest needs the first three source manifests. It interleaves one ShareGPT image/text, one LibriSpeech audio/text and one OmniBench image/audio/text prompt per round until the shortest stream ends. This is a reconstruction of the release's “balanced mixed dataset”. The release supplies neither its rows nor its exact proportions.
 
+Dense Qwen2.5-Omni-3B needs about three GPU hours for all 24,774 WenetSpeech records, and fake-quantized decoding is roughly 2.5 times slower. To score every 12th record (2,065 utterances) instead, run `awk 'NR % 12 == 1' jsonls/wenetspeech_test_net.jsonl > jsonls/wenetspeech_test_net_every12.jsonl` in the data root, then pass the task `wenetspeech_test_net_every12`.
+
 VL calibration uses the **first N** shipped ShareGPT rows, the last human turn with the image marker and newlines removed, and the named COCO image. VL MBQ includes the GPT caption from that row for gradient supervision and the caption-token reconstruction loss. Other methods use the user prompt. Omni calibration uses the first N OmniBench prompts by default. The release selects prefixes without shuffling. Its OmniBench calibration therefore overlaps the full evaluation and the first 32 SQNR inputs. Omni calibration reads only prompt content, including when regenerating MBQ gradients. The original evaluation prompts, subsets and ASR normalization were unpublished.
 
 ### Hugging Face cache for evaluation
