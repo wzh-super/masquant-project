@@ -114,12 +114,31 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
         else:
             multimodal_token_index = model.config.audio_token_index
 
+    use_salience = 'Qwen2.5-VL' in args.model and output_type == "vision" and args.salience_gamma > 0
+    hooks = []
+    if use_salience:
+        from quantize.salience import salience_weights
+
+        def capture_salience(attn, _, kwargs):
+            nonlocal vision_weights, previous_score
+            vision_weights, previous_score = salience_weights(
+                attn, kwargs["hidden_states"], kwargs["position_embeddings"],
+                multimodal_mask, previous_score, args.salience_gamma,
+            )
+
+        for layer in model.model.language_model.layers:
+            hooks.append(layer.self_attn.register_forward_pre_hook(capture_salience, with_kwargs=True))
+
     def stat_tensor(name, tensor, multimodal_mask=None):
         tmp_tensor = tensor.div(multimodal_scales[name]) #先除以vision_token_scale,这是vision_token的真实激活
-        multimodal_mask = multimodal_mask.squeeze().unsqueeze(-1).expand_as(tensor).cuda()
-        multimodal_tensor = (tmp_tensor * multimodal_mask).float()
-        adds = torch.matmul(multimodal_tensor.transpose(1, 2), multimodal_tensor)
-        adds_sum = torch.sum(adds, dim=0)
+        if use_salience:
+            vision = tmp_tensor[multimodal_mask].float()
+            adds_sum = vision.T @ (vision_weights[:, None] * vision)
+        else:
+            multimodal_mask = multimodal_mask.squeeze().unsqueeze(-1).expand_as(tensor).cuda()
+            multimodal_tensor = (tmp_tensor * multimodal_mask).float()
+            adds = torch.matmul(multimodal_tensor.transpose(1, 2), multimodal_tensor)
+            adds_sum = torch.sum(adds, dim=0)
         if name in covs:
             covs[name] = covs[name] + adds_sum
         else:
@@ -130,7 +149,6 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
             x = x[0]
         stat_tensor(name, x, multimodal_mask=multimodal_mask)
 
-    hooks = []
     filter_modules = ['visual', 'lm_head', 'audio', 'down']
     for name, m in model.named_modules():
         if isinstance(m, nn.Linear) and not any(f in name for f in filter_modules):
@@ -143,13 +161,17 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
     else:
         if 'qwen' in args.net.lower():
             calibration_dataset = prepare_dataset(n_sample=args.n_cali_samples, data_type=data_type, data_root=args.data_root)
-            dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=args.batch_size, is_qwen_vl="vl" in args.net.lower())
+            batch_size = 1 if use_salience else args.batch_size
+            dataloader = prepare_dataset_before_quant(processor, calibration_dataset, batch_size=batch_size, is_qwen_vl="vl" in args.net.lower())
         else:
             raise ValueError
         save_tensor_file(dataloader, cache_dataloader)
 
     for i in tqdm(range(args.n_cali_samples), desc="Collecting activation stats"):
         multimodal_mask = (dataloader[i]['input_ids'] == multimodal_token_index)
+        if use_salience:
+            multimodal_mask = multimodal_mask.to(device)
+            previous_score = vision_weights = None
         inputs = {k: v.to(device) for k, v in dataloader[i].items()}
         with torch.no_grad():
             model(**inputs)

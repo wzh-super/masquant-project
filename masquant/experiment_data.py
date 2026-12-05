@@ -16,6 +16,8 @@ def add_runtime_args(parser):
     parser.add_argument("--data-root", type=Path, default=DATA_ROOT)
     parser.add_argument("--attn_implementation", choices=["sdpa", "flash_attention_2"],
                         default=os.getenv("MASQUANT_ATTN", "flash_attention_2"))
+    parser.add_argument("--salience-gamma", type=float, default=0.0,
+                        help="Image-token salience weight for Qwen2.5-VL calibration")
 
 
 def sharegpt_rows(with_captions=False):
