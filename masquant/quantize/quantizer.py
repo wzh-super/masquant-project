@@ -22,8 +22,26 @@ import pdb
 import math
 
 CLIPMIN = 1e-5
+CMC_FACTOR_BITS_OFF = 16
 
 
+def quantize_factors(L, R, bits):
+    """Balance the rank components and fake-quantize each factor by column."""
+    if bits == CMC_FACTOR_BITS_OFF:
+        return L, R
+
+    left, right = L.float(), R.float()
+    left_norm = left.norm(dim=0)
+    right_norm = right.norm(dim=1)
+    balance = torch.where((left_norm > 0) & (right_norm > 0), (right_norm / left_norm).sqrt(), 1.0)
+    qmax = 2 ** (bits - 1) - 1
+
+    def quantize_columns(x, dtype):
+        scale = x.abs().amax(dim=0) / qmax
+        scale = scale.masked_fill(scale == 0, 1)
+        return ((x / scale).round().clamp(-qmax, qmax) * scale).to(dtype)
+
+    return quantize_columns(left * balance, L.dtype), quantize_columns(right / balance[:, None], R.dtype)
 
 
 def round_ste(x: torch.Tensor):

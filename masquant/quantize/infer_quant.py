@@ -16,11 +16,16 @@ import torch
 from torch.nn import functional as F
 from tqdm import tqdm
 from quantize.int_linear import QuantLinear
+from quantize.quantizer import CMC_FACTOR_BITS_OFF, quantize_factors
 
 
-def set_vision_adapter(module, adapter):
-    module.Lv = adapter["L"].to(module.weight)
-    module.Rv = adapter["R"].to(module.weight)
+def set_adapters(module, adapters, name, bits):
+    def load_pair(modality):
+        pair = adapters[modality][name]
+        return quantize_factors(pair["L"].to(module.weight), pair["R"].to(module.weight), bits)
+
+    module.Lv, module.Rv = load_pair("vision")
+    module.La, module.Ra = load_pair("audio") if "audio" in adapters else (None, None)
 
 
 @torch.no_grad()
@@ -68,7 +73,7 @@ def vision_adapter_importance(model, adapters, dataloader, image_token_id):
 
 
 def mas_quantize_model(
-        model, low_rank_adapters, text_scales, vision_scales, audio_scales, args
+        model, low_rank_adapters, text_scales, vision_scales, audio_scales, args, factor_bits=CMC_FACTOR_BITS_OFF
 ):
     dev = 'cuda'
     if "omni" in args.model.lower():
@@ -93,13 +98,7 @@ def mas_quantize_model(
         #复制低秩分支
         if isinstance(m, QuantLinear) and not any(f in name for f in filter_modules):
             if name in low_rank_adapters.get("vision", {}):
-                set_vision_adapter(m, low_rank_adapters["vision"][name])
-                if "audio" in low_rank_adapters.keys():
-                    m.La = low_rank_adapters["audio"][name]["L"].to(m.weight)
-                    m.Ra = low_rank_adapters["audio"][name]["R"].to(m.weight)
-                else:
-                    m.La = None
-                    m.Ra = None
+                set_adapters(m, low_rank_adapters, name, factor_bits)
             m.text_smooth_scale = text_scales[name]
             m.vision_smooth_scale = vision_scales[name]
             m.audio_smooth_scale = audio_scales[name]

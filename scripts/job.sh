@@ -116,6 +116,7 @@ infer=(infer_mas.py "${common[@]}" --abits "$abits" --wbits "$wbits"
        --rank "$rank" --rank-mode "$rank_mode" --cmc-target "$cmc_target"
        --cali_data_type "$white" --save_white_matrix_path "$white_path"
        --save_low_rank_adapters "$cmc/adapters.pt" --output_dir "$job")
+if [[ -n ${CMC_FACTOR_BITS:-} ]]; then infer+=(--cmc-factor-bits "$CMC_FACTOR_BITS"); fi
 
 scales() {
     "$MASQUANT_PYTHON" generate_act_scale_shift.py "${common[@]}" --dataset-type "$dataset" \

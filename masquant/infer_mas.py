@@ -33,7 +33,8 @@ from transformers import (
     AutoTokenizer,
     AutoProcessor,
 )
-from quantize.infer_quant import mas_quantize_model, set_vision_adapter, vision_adapter_importance
+from quantize.infer_quant import mas_quantize_model, set_adapters, vision_adapter_importance
+from quantize.quantizer import CMC_FACTOR_BITS_OFF
 
 
 from experiment_data import add_runtime_args
@@ -69,6 +70,8 @@ parser.add_argument("--n_samples", type=int, default=None)  # 评测ppl测试集
 parser.add_argument("--rank", type=float, default=0.1)  # 低秩分解的rank
 parser.add_argument("--rank-mode", choices=["fixed", "dynamic"], default=DEFAULT_OPTIONS[0])
 parser.add_argument("--cmc-target", choices=["weight", "act"], default=DEFAULT_OPTIONS[1])
+parser.add_argument("--cmc-factor-bits", type=int, choices=range(2, CMC_FACTOR_BITS_OFF + 1),
+                    default=CMC_FACTOR_BITS_OFF)
 parser.add_argument("--quant_cmc", type=int, default=0)  # 白化矩阵存储
 parser.add_argument("--save_white_matrix_path", type=str, default="")  # 白化矩阵存储
 parser.add_argument("--save_low_rank_adapters", type=str, default="")  # 低秩适配器存储
@@ -265,8 +268,8 @@ def fit_adapters():
         ranks, used, budget = allocate_ranks(spectra, importance, fixed, costs)
         adapters["vision"] = fit_vision(allocated_ranks=ranks)
         if args.quantize:
-            for name, adapter in adapters["vision"].items():
-                set_vision_adapter(probe_model.get_submodule(name), adapter)
+            for name in adapters["vision"]:
+                set_adapters(probe_model.get_submodule(name), adapters, name, args.cmc_factor_bits)
         path = Path(save_low_rank_adapters)
         with path.with_name(f"{path.stem}-allocation.csv").open("w", newline="") as output:
             writer = csv.writer(output)
@@ -296,7 +299,7 @@ if args.LR:
 
 if args.quantize:
     if not already_quantized:
-        quantize_model(llm.model, low_rank_adapters)
+        quantize_model(llm.model, low_rank_adapters, factor_bits=args.cmc_factor_bits)
     del low_rank_adapters
     import gc
     gc.collect()
