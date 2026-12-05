@@ -42,7 +42,7 @@ class LMClass(BaseLM):
             args.model, attn_implementation=args.attn_implementation, trust_remote_code=True
         )
         self.tokenizer = AutoTokenizer.from_pretrained(args.model, use_fast=False,legacy=False, trust_remote_code=True)
-        dtype = torch.float16 if args.wbits == args.abits == 16 else torch.bfloat16
+        dtype = torch.bfloat16  # upstream dtype; FP16 overflows in dense Qwen2.5-VL-3B decoding
         # 注意，我们只使用 omni 的 thinker 模块
         if 'Qwen2.5-Omni' in args.model:
             # from transformers import Qwen2_5OmniForConditionalGeneration
