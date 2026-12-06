@@ -66,7 +66,7 @@ def style_run(run, size, bold=False, ink=INK):
 
 
 def fill_text(frame, content, size, bold=False, ink=INK, align=PP_ALIGN.LEFT,
-              anchor=MSO_ANCHOR.MIDDLE, wrap=True, leading=1.08):
+              anchor=MSO_ANCHOR.MIDDLE, wrap=True, leading=1.08, cited=False):
     frame.clear()
     frame.auto_size, frame.word_wrap = MSO_AUTO_SIZE.NONE, wrap
     frame.vertical_anchor = anchor
@@ -75,11 +75,13 @@ def fill_text(frame, content, size, bold=False, ink=INK, align=PP_ALIGN.LEFT,
         p = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
         p.alignment, p.line_spacing = align, leading
         p.space_before = p.space_after = Pt(0)
-        for fragment in re.split("(待补)", line):
+        # cited 表格中，全角括号内的论文值用灰色，与复现值区分。
+        for fragment in re.split("(待补|（[^）]*）)" if cited else "(待补)", line):
             if fragment:
                 run = p.add_run()
                 run.text = fragment
-                style_run(run, size, bold, MUTED if fragment == "待补" else ink)
+                gray = fragment == "待补" or (cited and fragment.startswith("（"))
+                style_run(run, size, bold, MUTED if gray else ink)
 
 
 def text(slide, x, y, w, h, content, size=21, **style):
@@ -168,7 +170,7 @@ def equation(slide, latex, x, y, w, h, size=34):
     add_image(slide, png, x, y, w, h)
 
 
-def table(slide, x, y, widths, heights, data, size=18, leftcols=(0,), highlight=()):
+def table(slide, x, y, widths, heights, data, size=18, leftcols=(0,), highlight=(), cited=False):
     tab = slide.shapes.add_table(len(data), len(widths), Inches(x), Inches(y),
                                  Inches(sum(widths)), Inches(sum(heights))).table
     for col, width in zip(tab.columns, widths):
@@ -185,7 +187,7 @@ def table(slide, x, y, widths, heights, data, size=18, leftcols=(0,), highlight=
             fill_text(cell.text_frame, value, size, bold=(i == 0 or i in highlight),
                       ink=(BLUE if i in highlight and j == 0 else INK),
                       align=(PP_ALIGN.LEFT if j in leftcols else PP_ALIGN.CENTER),
-                      leading=1.00)
+                      leading=1.00, cited=cited and i > 0 and j > 0)
             cell.margin_left = cell.margin_right = Inches(.075)
             cell.margin_top = cell.margin_bottom = Inches(.005)
             # 只保留横线，使并列数值便于比较。
@@ -342,7 +344,7 @@ bullets(s, 7.83, 2.60, 7.45, [
 ], step=1.25, size=20)
 equation(s, r"\Delta\mathbf{W}=\mathbf{S}_v\mathbf{W}-Q(\mathbf{S}_t\mathbf{W})\approx\mathbf{L}_1\mathbf{L}_2",
          .90, 6.24, 6.37, .55)
-band(s, LEFT, 7.25, 14.56, .76, "秩比例 r/d：我们复现取 0.1；论文图 6 在 0–1 间扫描", 21)
+band(s, LEFT, 7.25, 14.56, .76, "秩比例 r/d：论文图 6 在 0–1 间扫描，作者脚本取 0.2；复现用了 0.2、0.1、0.02 三档", 21)
 note(s, "1:00", "使用文本主权重时，视觉目标权重与它之间有一个差矩阵。CMC 用两个小矩阵的乘积近似这项差异，额外参数随秩 r 增加。文本解码不经过补偿分支，因此选文本作为基准模态。")
 
 # 9　定理 2 的适用目标及两条推理路径
@@ -387,15 +389,15 @@ note(s, "1:30", "音频激活范围较小，统一因子容易损害转写结果
 # 11　硬件、校准、评测和四项复现观察
 s = title("我们的复现 · 实验设置", "两个 3B 模型均用 128 条样本校准，主设置为 W4A8")
 heading(s, LEFT, 1.72, 9.38, "模型、校准与评测")
-table(s, LEFT, 2.27, [1.65,7.71], [.45,.68,.77,.83,.71,1.06,.98,.60], [
+table(s, LEFT, 2.27, [1.65,7.71], [.45,.62,.62,.83,.75,1.06,.98,.77], [
     ["项目", "复现设置"],
     ["模型", "Qwen2.5-VL-3B-Instruct；Qwen2.5-Omni-3B 仅量化 Thinker LLM。"],
     ["量化", "PyTorch 伪量化。权重按输出通道对称量化，激活按 token 量化。"],
     ["校准数据", "VL 用 ShareGPT4V 的前 128 条 COCO 图像提示；Omni 按官方代码默认设置用 OmniBench 前 128 条。"],
-    ["MAS / CMC", "MAS 训练 2 轮，λ = 1。CMC 在校准数据上白化，秩比例为 0.1。"],
+    ["MAS / CMC", "MAS 训练 2 轮，λ = 1。CMC 秩比例：我们取 0.1；同学按作者脚本取 0.2，另测 0.02。"],
     ["VL 评测", "lmms-eval 0.4.0：MMMU val（900）、OCRBench（1000）、\nVizWiz val（4319）、ScienceQA-img（2017）、TextVQA val（5000）。"],
     ["Omni 评测", "MMMU val、LibriSpeech test-other（2939）、WenetSpeech test_net 每 12 条取 1 条（2065 / 24774）、OmniBench（1142）。"],
-    ["运行环境", "NVIDIA A100 80GB，BF16，FlashAttention 2，transformers 4.52.4。"]
+    ["运行环境", "我们：A100 80GB，BF16，FlashAttention 2。同学：独立实现，RTX 5090。"]
 ], 16.5, leftcols=(0,1))
 rect(s, 10.40, 1.85, 4.88, 6.37, LIGHT)
 text(s, 10.64, 2.02, 4.40, .40, "评测中影响解读的四项观察", 18, bold=True)
@@ -408,11 +410,10 @@ observations = [
 for label, detail, y, h in observations:
     text(s, 10.64, y, 4.40, .28, label, 16, bold=True, ink=BLUE)
     text(s, 10.64, y+.33, 4.40, h, detail, 16, anchor=MSO_ANCHOR.TOP, leading=1.00)
-note(s, "1:25", "两个模型各取 128 条校准样本，Omni 只量化 Thinker，MAS 训练两轮，CMC 的秩比例为 0.1。音频转写沿用 Qwen 官方提示和 Qwen2-Audio 的计分协议，前 300 条 WenetSpeech 上的协议差异就达到 3.5 个百分点。OmniBench 的校准样本与评测有重叠，剔除后两组分数变化很小。")
+note(s, "1:00", "复现由我们和同学两边独立完成。两个模型各取 128 条校准样本，Omni 只量化 Thinker，MAS 训练两轮。CMC 的秩比例我们取 0.1，同学按作者脚本取 0.2，另测了 0.02。音频转写沿用 Qwen 官方提示和 Qwen2-Audio 的计分协议，前 300 条 WenetSpeech 上的协议差异就达到 3.5 个百分点。OmniBench 的校准样本与评测有重叠，剔除后两组分数变化很小。")
 
 # 12　W4A8 复现与论文对照
 WEIGHTING = "显著性加权"
-WEIGHTED_METHOD = f"MASQuant + {WEIGHTING}"
 
 
 def reproduction_tables(filename):
@@ -421,150 +422,178 @@ def reproduction_tables(filename):
         rows = [[field.strip() for field in line.strip("|").split("|")] for line in section.splitlines()
                 if line.startswith("|") and "---" not in line]
         for row in rows[1:]:
-            for i, field in enumerate(row[1:], 1):
-                measured, cited = field.rstrip("）").split("（")
-                if row[0] == "RTN" and measured in ("未跑完*", ""):
-                    measured = "停跑"
-                elif measured in ("运行中", "排队", ""):
-                    measured = "待补"
-                row[i] = f"{measured}（{cited.replace('无', '—')}）"
+            row[1:] = [field.replace("（无）", "（—）").replace("运行中", "待补") for field in row[1:]]
         groups.append(rows)
     return groups
 
 
-def measured_scores(rows, method):
+def rows_of(rows, *methods):
+    return [rows[0]] + [row for row in rows[1:] if row[0] in methods]
+
+
+def measured(rows, method):
     cells = next(row for row in rows[1:] if row[0] == method)
     return [cell.partition("（")[0] for cell in cells[1:]]
 
 
 vl, omni = reproduction_tables("w4a8_table.md")
-s = title("我们的复现 · W4A8", "复现的 MASQuant 低于论文，也低于复现的 MBQ")
-text(s, LEFT, 1.50, 14.55, .44, "每格为复现值（论文值）。“—”表示论文未报告该项。", 18, ink=GRAY)
-heading(s, LEFT, 2.04, 14.5, "Qwen2.5-VL-3B · 准确率（%）")
-table(s, LEFT, 2.51, [2.30,2.06,2.10,1.95,2.12,2.10,1.93], [.37]+[.345]*(len(vl)-1),
-      vl, 16, highlight=(6,))
-heading(s, LEFT, 5.15, 14.55, "Qwen2.5-Omni-3B · 语音识别与问答（%）")
-omni_header = [omni[0][0]] + [name + (" ↓" if "WER" in name else " ↑") for name in omni[0][1:]]
-table(s, LEFT, 5.63, [2.65,3.03,3.44,2.63,2.81], [.37]+[.345]*(len(omni)-1),
-      [omni_header]+omni[1:], 16, highlight=(6,))
-text(s, LEFT, 8.12, 14.55, .28, "RTN 量化后输出乱码、评测极慢，已停跑，括号内为论文值；其余“待补”项仍在运行。", 15, ink=GRAY)
-note(s, "1:25", "VL-3B 原始 BF16 模型五项均分为 70.2，论文为 70.1，评测设置与论文吻合。"
-     "MASQuant 复现为 61.9，论文为 64.7。复现的 MBQ 为 65.4，高于我们的 MASQuant。"
-     "SmoothQuant 复现为 61.5，论文为 57.4，论文中的基线可能偏弱。"
-     "队友独立实现的 MASQuant 得到 62.2，部分任务取 500 题子集，结果与我们接近。"
-     "Omni-3B 上，MBQ 在 WenetSpeech、MMMU 和 OmniBench 三项都优于 MASQuant。LibriSpeech 的 WER 也略低，为 5.5 对 5.6。"
-     "RTN 量化后持续输出乱码，评测极慢，因此停跑。模型崩溃的现象与论文一致。")
-
-# 13　白化与只用 MAS 的消融
-s = title("我们的复现 · 白化与消融", "Omni 加补偿后与只用 MAS 表现接近，差距主要在平滑系数")
-heading(s, LEFT, 1.62, 6.48, "论文按投影展示有效秩")
-heading(s, 7.30, 1.62, 8.00, "复现按层对 6 个投影取平均")
-for x, name, model in [(LEFT,"effective_rank_3B.png","VL-3B"),
-                       (3.92,"effective_rank_3B_omni.png","Omni-3B")]:
-    text(s, x, 2.13, 3.04, .28, model, 15.5, bold=True, align=PP_ALIGN.CENTER)
-    figure(s, PAPER/name, x, 2.48, 3.04, 2.55, source(5))
-figure(s, OURS/"fig5_effective_rank.png", 7.32, 2.35, 7.94, 2.68, "我们的复现", crop=(0,.093,1,1))
-rect(s, LEFT, 5.16, 14.55, .012, RULE)
-heading(s, LEFT, 5.34, 3.33, "论文秩比例扫描")
-figure(s, PAPER/"CMC_SQNR.png", LEFT, 5.85, 2.65, 2.46, "论文图 6 · Omni-3B，W4A6")
-heading(s, 3.58, 5.34, 11.70, "W4A8 消融 · 复现值")
-ablation = [["方法", "VL-3B\nOCRBench", "VL-3B\n五项均分", "Omni-3B\nLibriSpeech WER ↓",
-             "Omni-3B\nWenetSpeech WER ↓", "Omni-3B\nMMMU", "Omni-3B\nOmniBench"]]
-for method_name in ("只用 MAS", "MASQuant"):
-    scores = measured_scores(vl, method_name)
-    ablation.append([method_name, scores[1], scores[-1], *measured_scores(omni, method_name)])
-table(s, 3.58, 5.90, [1.42,1.43,1.32,2.28,2.42,1.26,1.57], [.59,.39,.39], ablation, 15)
-text(s, 3.58, 7.40, 11.70, .85,
-     "只用 MAS 分存文本和图像的量化权重，不用补偿矩阵。补偿逼近未量化的图像权重，可修正部分舍入误差。\n"
-     "因此，加补偿可追平或超过只用 MAS。Omni 上两者四项都落后于 MBQ。VL 还要等其余四项。", 15, leading=1.12)
-note(s, "1:05", "先看上排。论文按投影画有效秩，我们按层对六个投影取平均，都能看到白化后有效秩占维度的比例下降。"
-     "左下是论文的秩比例扫描。右下直接比较两种存储方式。只用 MAS 时，文本和图像各存一份量化权重，不用补偿矩阵。"
-     "MASQuant 让两者共享文本主权重。补偿的目标是未量化的图像权重，因此还能修正部分舍入误差，得分可以追平或超过只用 MAS。"
-     "Omni 的四个任务上，两种设置互有高低、整体接近，都低于 MBQ。差距主要来自 MAS 学到的平滑系数。"
-     "VL 目前只完成 OCRBench，五项均分要等其余四项。")
-
 (w4a6,) = reproduction_tables("w4a6_table.md")
-weighted_avg = measured_scores(w4a6, WEIGHTED_METHOD)[-1]
-# 在此补录尚未出分的均分。加权均分默认取自 W4A6 表。
-PENDING = {
-    "weighted_avg": None if weighted_avg == "待补" else float(weighted_avg),
-    "dyn_same": None,
-    "dyn_half": None,
-}
+OURS_CMC = "MASQuant 秩 0.1"
+LEGEND = "黑色为复现值，灰色括号内为论文值；“—”表示论文未报告。"
+TASK_WIDTHS = [3.20, 1.89, 1.89, 1.89, 1.89, 1.89, 1.91]
 
+s = title("复现与论文对照 · W4A8", "两个模型上，复现的 MASQuant 都低于论文，也低于复现的 MBQ")
+text(s, LEFT, 1.50, 14.55, .44, LEGEND, 18, ink=GRAY)
+heading(s, LEFT, 2.04, 14.5, "Qwen2.5-VL-3B · 准确率（%）")
+table(s, LEFT, 2.51, TASK_WIDTHS, [.37]+[.345]*6,
+      rows_of(vl, "原始模型（BF16）", "RTN", "SmoothQuant", "MBQ", "MASQuant 秩 0.2（同学）", OURS_CMC),
+      16, highlight=(5, 6), cited=True)
+heading(s, LEFT, 5.15, 14.55, "Qwen2.5-Omni-3B · 语音识别与问答（%）")
+omni_rows = rows_of(omni, "原始模型（BF16）", "RTN", "SmoothQuant", "MBQ", OURS_CMC)
+omni_rows[0] = [omni_rows[0][0]] + [name + (" ↓" if "WER" in name else " ↑") for name in omni_rows[0][1:]]
+table(s, LEFT, 5.63, [3.20, 2.90, 3.10, 2.60, 2.76], [.37]+[.345]*5, omni_rows, 16,
+      highlight=(5,), cited=True)
+text(s, LEFT, 7.86, 14.55, .50, "秩 0.2 一行由同学按作者 W4A8 示例设置跑出。RTN 和 Omni 的 SmoothQuant 量化后输出乱码、"
+     "评测极慢，已停跑，只列论文值。", 15, ink=GRAY)
+note(s, "1:15", "上表是 VL-3B。原始模型均分 70.2，论文 70.1，说明模型和评测流程没问题。"
+     "SmoothQuant 和 MBQ 也对上或高于论文，只有 MASQuant 对不上。"
+     "我们按秩 0.1 跑出 61.9，同学按作者脚本的秩 0.2 跑出 62.6，都低于论文的 64.7，也低于复现的 MBQ 65.4。"
+     "下表是 Omni-3B，MBQ 四项都优于 MASQuant。RTN 和 Omni 的 SmoothQuant 量化后崩溃，与论文一致，所以停跑。")
 
-def pending_score(key):
-    value = PENDING[key]
-    return "待补" if value is None else f"{value:.1f}"
+# 13　W4A6 复现与论文对照
+s = title("复现与论文对照 · W4A6", "激活降到 6 位后，MASQuant 比论文低 6–11 分")
+text(s, LEFT, 1.50, 14.55, .44, LEGEND, 18, ink=GRAY)
+heading(s, LEFT, 2.04, 14.5, "Qwen2.5-VL-3B · 准确率（%）")
+table(s, LEFT, 2.51, TASK_WIDTHS, [.37]+[.345]*4, w4a6, 16, highlight=(3, 4), cited=True)
+rect(s, LEFT, 4.52, 14.56, .012, RULE)
+heading(s, LEFT, 4.72, 7.6, "掉分集中在 VizWiz 和 TextVQA：模型会复读")
+bullets(s, LEFT, 5.30, 7.6, [
+    "例如答“22 22 22 …”，一直写到 128 个词的上限。",
+    "这两项要求与标准答案完全一致，复读直接判错。",
+    "OCRBench 只看是否包含答案，ScienceQA 只看选项，受影响小。",
+], step=.62, size=17)
+heading(s, 8.90, 4.72, 6.38, "TextVQA 的平均答案长度")
+table(s, 8.90, 5.30, [3.80, 2.58], [.42, .40, .40], [
+    ["方法", "平均词数"],
+    ["MBQ", "1.5"],
+    [OURS_CMC, "9.8"],
+], 17)
+band(s, LEFT, 7.30, 14.56, .82, "同学的独立实现在两种校准设置下也只有 52.0 和 53.7，差距不是某一份代码的问题。", 19)
+note(s, "1:00", "激活降到 6 位，论文里 MASQuant 59.9，略高于 MBQ。我们复现的 MBQ 59.5，与论文一致；"
+     "MASQuant 同学得 53.7，我们得 48.7，比 SmoothQuant 还低。"
+     "掉分集中在 VizWiz 和 TextVQA。模型会复读，比如一直输出 22 22 22，写满 128 个词。"
+     "这两项按完全匹配计分，复读直接算错：我们的 TextVQA 平均答案 9.8 个词，MBQ 只有 1.5 个词。"
+     "同学的独立实现也只有 52 到 54 分，所以不是某一份代码的问题。")
 
+# 14　诊断：只用 MAS 的消融与秩比例
+s = title("复现 · 诊断", "差距出在 MAS 学到的平滑系数，不在补偿矩阵")
+heading(s, LEFT, 1.70, 7.3, "证据一：不用补偿，分数也一样")
+text(s, LEFT, 2.15, 7.3, .40, "Omni-3B · W4A8。只用 MAS：文本和图像各存一份量化权重。", 16, ink=GRAY)
+ablation = [["方法", "LibriSpeech\nWER ↓", "WenetSpeech\nWER ↓", "MMMU\n↑", "OmniBench\n↑"]]
+for name in ("MBQ", "只用 MAS", OURS_CMC):
+    ablation.append([name.replace(" 秩 0.1", ""), *measured(omni, name)])
+table(s, LEFT, 2.75, [1.55, 1.50, 1.75, 1.05, 1.45], [.66, .42, .42, .42], ablation, 16)
+text(s, LEFT, 4.88, 7.3, .95, "两者互有高低、整体持平，都低于 MBQ。\n"
+     f"VL 只测完 OCRBench：只用 MAS {measured(vl, '只用 MAS')[1]}，MASQuant {measured(vl, OURS_CMC)[1]}。",
+     17, anchor=MSO_ANCHOR.TOP, leading=1.12)
+heading(s, 8.30, 1.70, 6.98, "证据二：补偿缩到十分之一，只降 1.3 分")
+text(s, 8.30, 2.15, 6.98, .40, "VL-3B · W4A8 五项均分。", 16, ink=GRAY)
+table(s, 8.30, 2.75, [2.00, 1.65, 1.65, 1.68], [.66, .42, .42, .42], [
+    ["秩比例", "补偿参数", "补偿内存", "五项均分"],
+    ["0.2（同学）", "5.1 亿", "980 MiB", measured(vl, "MASQuant 秩 0.2（同学）")[-1]],
+    ["0.1", "2.6 亿", "491 MiB", measured(vl, OURS_CMC)[-1]],
+    ["0.02（同学）", "0.55 亿", "104 MiB", "61.3"],
+], 16)
+text(s, 8.30, 4.88, 6.98, .95, "补偿再大，也追不上论文的 64.7 和 MBQ 的 65.4。", 17,
+     anchor=MSO_ANCHOR.TOP, leading=1.12)
+band(s, LEFT, 6.10, 14.56, 1.55, "MASQuant = MAS 平滑 + CMC 补偿。去掉补偿或把它缩小，分数都变化不大。\n"
+     "所以与论文、与 MBQ 的差距，主要来自 MAS 学到的平滑系数。改进方向也由此而来。", 20)
+note(s, "1:10", "MASQuant 分两步，差距出在哪一步？我们用两组数据判断。"
+     "左边是 Omni-3B 的消融：只用 MAS，文本和图像各存一份量化权重，不用补偿矩阵。它和 MASQuant 四项互有高低、整体持平，都低于 MBQ。"
+     "右边是 VL-3B 的秩比例：补偿矩阵从 0.2 缩到 0.02，参数少了九成，均分只降 1.3 分；反过来补偿给得再多，也追不上论文和 MBQ。"
+     "两条证据都说明，补偿这一步基本到位，差距来自 MAS 学到的平滑系数。")
 
-# 14　改进动机与方法
+# 15　改进动机与方法
 BF16_MIB, INT8_MIB = 491, 245
 s = title("我们的改进 · 动机与方法", "四个改进方向都在 VL-3B 上验证")
 heading(s, LEFT, 2.13, 4.46, "白化后的有效秩")
 figure(s, OURS/"fig_rank_heatmap.png", LEFT, 2.80, 4.40, 3.29,
        "解码层 × 投影类型（我们的复现）", crop=(0,.07,1,1))
 text(s, LEFT, 6.36, 4.40, .87, "颜色越深，有效秩占维度的比例越高。", 18, ink=GRAY)
-table(s, 5.41, 1.77, [1.53,2.56,5.78], [.51,1.92,2.03,1.02,1.02], [
+table(s, 5.41, 1.77, [1.53,2.56,5.78], [.51,1.85,1.95,1.02,1.17], [
     ["方向", "动机", "做法"],
     [WEIGHTING, "差距主要在平滑系数。图像 token 的重要性各不相同。",
      "取图像之后的文本 token 对各图像 token 的注意力，跨层做指数滑动平均，归一化后上限为 5。\n"
      "权重 = (1−γ) + γ × 归一化值，γ = 0.5。\n用它加权 MAS 损失的视觉项和白化统计量。"],
     ["动态秩", "各层、各投影的有效秩不同。固定比例让 K、V 投影都只分到下限 32 秩。",
      "在 16 条校准样本上逐个去掉补偿矩阵，以输出 KL 散度衡量重要性。"
-     "每个矩阵先分 8 秩，再以 4 秩为一块，按“重要性 × 能量增益 / 参数量”贪心分配。总参数量取固定秩的全额或一半。"],
+     "每个矩阵先分 8 秩，再以 4 秩为一块，按“重要性 × 能量增益 / 参数量”贪心分配。"
+     "总参数量等于固定秩 0.2 或 0.1。"],
     ["激活感知补偿\n（方向 B）", "原补偿只拟合权重差，忽略激活量化误差。",
      "用闭式最小二乘把激活量化误差纳入补偿目标，再做白化和截断 SVD。"],
     ["INT8\n补偿矩阵", f"秩比例为 0.1 时，BF16 补偿矩阵占 {BF16_MIB} MiB。",
      "先平衡每个秩分量 L、R 的尺度，再逐列做对称 INT8 量化。加载时反量化。"],
 ], 16, leftcols=(0,1,2))
-note(s, "1:35", "四项改进都用 VL-3B。第一项针对平滑系数。图像后面的文本更关注哪些图像 token，就给哪些 token 更高权重。"
-     "我们跨层平滑注意力，把同一组权重同时用于 MAS 的视觉损失和白化统计量。"
-     "第二项用左边的热图解释动态秩。固定比例给 K、V 的秩都卡在下限。我们逐个移除补偿矩阵，测量输出分布的变化，"
-     "再按每增加一个参数能带来的加权能量增益分秩，比较同预算和半预算。"
-     "第三项把激活量化误差也放进补偿的拟合目标。第四项保留原有补偿目标，只把 L、R 平衡尺度后按 INT8 存储，加载时还原。")
+note(s, "1:15", "上一页说明差距在平滑系数，所以第一项改进直接针对平滑系数：图像后面的问题文字更关注哪些图像 token，"
+     "就给哪些 token 更高权重，同时用于 MAS 的视觉损失和白化统计量。"
+     "第二项是动态秩。左边热图显示各层、各投影的有效秩差别很大，固定比例却一刀切。我们逐个移除补偿矩阵、测量输出分布的变化来衡量重要性，"
+     "再按每个参数能带来的加权能量增益分秩。同学最初的版本有单矩阵上限、也不看重要性，这两处我们做了修正。"
+     "第三项把激活量化误差也放进补偿目标。第四项把补偿矩阵存成 INT8，降低部署开销。")
 
-# 15　两种位宽下的改进结果
-s = title("我们的改进 · VL-3B 结果", "INT8 补偿矩阵保住了五项均分，方向 B 没有收益")
-left_w, right_x = 9.48, 10.54
+# 16　改进结果
+DYN = {"same": None, "half": None}  # 修正版动态秩出分后，在此填入五项均分。
+
+
+def dyn(key):
+    return "待补" if DYN[key] is None else f"{DYN[key]:.1f}"
+
+
+s = title("我们的改进 · VL-3B 结果", "显著性加权在 W4A6 提升 3.3 分，INT8 补偿矩阵内存减半不掉分")
+left_w, right_x = 8.60, 9.70
 right_w = RIGHT - right_x
-heading(s, LEFT, 1.69, left_w, f"{WEIGHTING} · W4A6")
-text(s, LEFT, 2.10, left_w, .35, "五项准确率与均分（%），括号内为论文值。", 16, ink=GRAY)
-stacked_scores = [[row[0].replace(" + ", " +\n"), *[v.replace("（", "\n（") for v in row[1:]]]
-                  for row in w4a6[1:]]
-table(s, LEFT, 2.52, [1.98,1.20,1.35,1.22,1.36,1.23,1.14],
-      [.39]+[.58]*len(stacked_scores), [w4a6[0]]+stacked_scores, 14)
+heading(s, LEFT, 1.69, left_w, f"{WEIGHTING} · 同学，2,000 道新题")
+text(s, LEFT, 2.10, left_w, .35, "固定秩 0.02，五项均分（%）。", 16, ink=GRAY)
+table(s, LEFT, 2.52, [1.60, 2.20, 2.40, 2.40], [.42, .42, .42], [
+    ["位宽", "固定秩", f"+ {WEIGHTING}", "变化"],
+    ["W4A8", "62.7", "62.0", "−0.7"],
+    ["W4A6", "52.0", "55.3", "+3.3"],
+], 17, highlight=(2,))
+text(s, LEFT, 3.92, left_w, .70, "W4A6 逐项：MMMU +3.5，OCRBench +4.5，VizWiz +6.6，ScienceQA −0.3，TextVQA +2.2。",
+     16, ink=GRAY, anchor=MSO_ANCHOR.TOP)
 
-heading(s, right_x, 1.69, right_w, "动态秩 · W4A8")
-text(s, right_x, 2.10, right_w, .35, "以固定秩的补偿参数量为 100%。", 16, ink=GRAY)
-bf16_scores = measured_scores(vl, "MASQuant")
-table(s, right_x, 2.52, [2.14,1.24,1.36], [.39,.77,.77,.78], [
-    ["秩分配", "参数量", "五项均分"],
-    ["固定比例 0.1", "100%", bf16_scores[-1]],
-    ["动态 · 同预算", "100%", pending_score("dyn_same")],
-    ["动态 · 半预算", "约 50%", pending_score("dyn_half")],
+heading(s, right_x, 1.69, right_w, "动态秩（修正版）· W4A8")
+text(s, right_x, 2.10, right_w, .35, "同一行补偿参数相同的两组互为对照。", 16, ink=GRAY)
+table(s, right_x, 2.52, [2.55, 1.45, 1.58], [.42]+[.40]*4, [
+    ["秩分配", "补偿参数", "五项均分"],
+    ["固定 0.2（同学）", "5.1 亿", measured(vl, "MASQuant 秩 0.2（同学）")[-1]],
+    ["动态 · 同预算", "5.1 亿", dyn("same")],
+    ["固定 0.1", "2.6 亿", measured(vl, OURS_CMC)[-1]],
+    ["动态 · 半预算", "2.6 亿", dyn("half")],
 ], 16)
+text(s, right_x, 4.62, right_w, .55, "原版（同学 E4，500 题）：W4A8 −1.3，W4A6 −3.3。", 15, ink=GRAY)
 
-heading(s, LEFT, 5.54, left_w, "INT8 补偿矩阵 · W4A8")
-table(s, LEFT, 6.15, [1.13,.94,1.29,1.10,1.31,1.13,.90,1.68], [.46,.51,.51], [
+bf16_scores = measured(vl, OURS_CMC)
+heading(s, LEFT, 5.34, left_w, "INT8 补偿矩阵 · W4A8，秩 0.1")
+table(s, LEFT, 5.92, [.85, .80, 1.25, .95, 1.30, 1.15, .80, 1.50], [.46, .48, .48], [
     ["存储", *vl[0][1:], "补偿内存"],
     ["BF16", *bf16_scores, f"{BF16_MIB} MiB"],
     ["INT8", "39.6", "69.5", "58.0", "77.4", "65.1", "61.9", f"{INT8_MIB} MiB"],
-], 15)
-text(s, LEFT, 7.83, left_w, .45, "INT4 分组量化后，L × R 的相对误差仍为 17%–23%，未做任务评测。", 16, ink=GRAY)
+], 14)
+text(s, LEFT, 7.48, left_w, .70, "INT4 分组量化后，L × R 的相对误差仍为 17%–23%，未做任务评测。", 16, ink=GRAY)
 
-heading(s, right_x, 5.54, right_w, "激活感知补偿（方向 B）· W4A6")
-text(s, right_x, 6.12, right_w, 1.05,
-     "32 条留出样本上，末层 SQNR 从原补偿的 5.70 dB 变为 5.71 dB，因此未做全量评测。", 18, leading=1.03)
-text(s, right_x, 7.36, right_w, .92,
-     "只用 2 条校准样本时，方向 B 把量化噪声当作信号拟合，五项得分均为 0。", 17, leading=1.03)
-note(s, "1:30", "先看上排。图像 token 加权在 W4A6 下与同位宽的基线比较。"
-     "动态秩只改补偿秩的分配，先比较相同参数量，再看只有约一半参数量时的五项均分。"
-     f"下排左侧，INT8 把补偿矩阵从 {BF16_MIB} MiB 减到 {INT8_MIB} MiB。单项分数有升有降，五项平均仍为 61.9。"
-     "再降到 INT4，即使分组量化，L 与 R 乘积的相对误差仍较大，所以没有做任务评测。"
-     "方向 B 在 32 条留出样本上的末层 SQNR 几乎不变。单独用 2 条样本做校准时还会拟合噪声，五项得分都为 0。")
+heading(s, right_x, 5.34, right_w, "激活感知补偿（方向 B）· W4A6")
+text(s, right_x, 5.92, right_w, 1.05,
+     "32 条留出样本上，末层 SQNR 从原补偿的 5.70 dB 变为 5.71 dB，因此未做全量评测。", 17, leading=1.03)
+text(s, right_x, 7.10, right_w, .95,
+     "只用 2 条校准样本时，方向 B 把量化噪声当作信号拟合，五项得分均为 0。", 16, leading=1.03)
+note(s, "1:20", "左上是同学做的显著性加权，在 2000 道新题上测：6 位激活提升 3.3 分，8 位激活基本不变。"
+     "6 位时量化误差大，保护重要的图像区域才有用；也印证了差距在平滑系数。"
+     "右上是修正版动态秩，同一参数预算下和固定秩比较，看按需分配能否提分，或者用一半参数保持分数。"
+     "同学的原版在 500 题上两种位宽都掉分，原因是 K、V 投影分到的秩反而更少，我们已修正。"
+     f"左下，INT8 把补偿矩阵从 {BF16_MIB} MiB 减到 {INT8_MIB} MiB，五项均分不变；INT4 误差太大，没做评测。"
+     "右下，方向 B 的末层 SQNR 几乎不变，校准样本太少时还会拟合噪声，所以排除。")
 
-# 16　论文、复现与改进结论
+# 17　论文、复现与改进结论
 s = title("总结", "MAS 按模态平滑，CMC 让各模态共享一份主权重")
 headings = ["问题", "模态感知平滑（MAS）", "跨模态补偿（CMC）"]
 messages = [
@@ -579,15 +608,16 @@ for i, (label, message) in enumerate(zip(headings, messages)):
     rect(s, LEFT, y+.86, 14.56, .012, RULE)
 heading(s, LEFT, 5.32, 7.05, "复现结论")
 band(s, LEFT, 5.94, 7.05, 2.06,
-     "VL-3B 原始模型均分与论文吻合。MASQuant 比论文低 2.8 分，也低于复现的 MBQ。论文中的基线可能偏弱。RTN 量化后崩溃，与论文一致。", 19)
+     "原始模型、SmoothQuant、MBQ 与论文吻合或更高。MASQuant 在两个模型上都低于论文和 MBQ："
+     "W4A8 按作者设置 62.6（论文 64.7），W4A6 因复读差距更大。差距来自 MAS 的平滑系数。", 17)
 heading(s, 8.13, 5.32, 7.15, "改进结论")
 band(s, 8.13, 5.94, 7.15, 2.06,
-     "INT8 让补偿矩阵内存减半，五项均分不变。方向 B 没有收益。\n"
-     f"{WEIGHTING}（W4A6）均分 {pending_score('weighted_avg')}。\n"
-     f"动态秩（W4A8）同预算 {pending_score('dyn_same')}，半预算 {pending_score('dyn_half')}。", 19)
+     f"{WEIGHTING}：W4A6 +3.3 分，W4A8 不变。INT8 补偿矩阵内存减半，均分不变。方向 B 无收益。\n"
+     f"修正版动态秩：同预算 {dyn('same')}，半预算 {dyn('half')}。", 17)
 note(s, "0:30", "论文用 MAS 分模态学习平滑系数，再用 CMC 共享一份主权重。"
-     "复现中，VL-3B 原始模型的均分对上了论文，MASQuant 的均分低于论文和复现的 MBQ。"
-     "改进中，INT8 补偿矩阵以一半的存储保住了五项均分，激活感知补偿没有收益。")
+     "复现中，原始模型和两个对照方法都对上了论文，MASQuant 低于论文和 MBQ，差距来自平滑系数。"
+     "改进中，显著性加权在低比特下有效，INT8 补偿矩阵以一半存储保住了分数，动态秩看最后的结果，方向 B 没有收益。")
+
 
 prs.save(PPTX)
 PREVIEW.mkdir(exist_ok=True)
