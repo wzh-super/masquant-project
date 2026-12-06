@@ -1,0 +1,642 @@
+"""用 python-pptx 生成 MASQuant 课程汇报，导出 PDF 和 60 dpi 逐页预览。"""
+from io import BytesIO
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.dml import MSO_LINE_DASH_STYLE
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.oxml.xmlchemy import OxmlElement
+from pptx.util import Inches, Pt
+
+OUT = Path(__file__).resolve().parent
+ROOT = OUT.parents[1]
+PAPER = ROOT / "docs/paper/figures"
+OURS = ROOT / "results/figures"
+PREVIEW = OUT / "preview"
+PPTX = OUT / "masquant_report.pptx"
+work = TemporaryDirectory(prefix=".render-", dir=OUT)
+scratch = Path(work.name)
+os.environ["MPLCONFIGDIR"] = str(scratch / "matplotlib")
+os.environ["TMPDIR"] = str(scratch)
+
+import matplotlib as mpl
+from matplotlib.font_manager import FontProperties
+from matplotlib.mathtext import math_to_image
+
+mpl.use("Agg")
+mpl.rcParams.update({"mathtext.fontset": "stix", "savefig.transparent": True})
+
+W, H = 16, 9
+LEFT, RIGHT = .72, 15.28
+BLUE, INK, GRAY = "257DE0", "20242A", "515963"
+MUTED, RULE, LIGHT, WHITE = "707780", "D4D8DC", "F4F5F6", "FFFFFF"
+LATIN, CJK = "Arial", "Microsoft YaHei"
+FOOT = "MASQuant 论文解读、复现与改进 · 视觉与语言课程汇报"
+PAPER_TITLE = "MASQuant: Modality-Aware Smoothing Quantization for Multimodal Large Language Models"
+FIG3 = PAPER / "MASQuant_new.png"
+prs = Presentation()
+prs.slide_width, prs.slide_height = Inches(W), Inches(H)
+prs.core_properties.title = PAPER_TITLE
+prs.core_properties.subject = "论文解读、复现与改进"
+prs.core_properties.author = "视觉与语言课程汇报"
+prs.core_properties.last_modified_by = "视觉与语言课程汇报"
+prs.core_properties.comments = ""
+
+
+def color(hexcode):
+    return RGBColor.from_string(hexcode)
+
+
+def style_run(run, size, bold=False, ink=INK):
+    run.font.name, run.font.size = LATIN, Pt(size)
+    run.font.bold, run.font.color.rgb = bold, color(ink)
+    props = run._r.get_or_add_rPr()
+    props.set("lang", "zh-CN")
+    east = OxmlElement("a:ea")
+    east.set("typeface", CJK)
+    props.append(east)
+
+
+def fill_text(frame, content, size, bold=False, ink=INK, align=PP_ALIGN.LEFT,
+              anchor=MSO_ANCHOR.MIDDLE, wrap=True, leading=1.08):
+    frame.clear()
+    frame.auto_size, frame.word_wrap = MSO_AUTO_SIZE.NONE, wrap
+    frame.vertical_anchor = anchor
+    frame.margin_left = frame.margin_right = frame.margin_top = frame.margin_bottom = 0
+    for index, line in enumerate(content.split("\n")):
+        p = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
+        p.alignment, p.line_spacing = align, leading
+        p.space_before = p.space_after = Pt(0)
+        for fragment in re.split("(待补)", line):
+            if fragment:
+                run = p.add_run()
+                run.text = fragment
+                style_run(run, size, bold, MUTED if fragment == "待补" else ink)
+
+
+def text(slide, x, y, w, h, content, size=21, **style):
+    shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    fill_text(shape.text_frame, content, size, **style)
+    return shape
+
+
+def rect(slide, x, y, w, h, fill=WHITE, edge=None, dashed=False):
+    box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    box.shadow.inherit = False
+    box._element.xpath("./p:style/a:effectRef")[0].set("idx", "0")
+    box.fill.solid()
+    box.fill.fore_color.rgb = color(fill)
+    if edge:
+        box.line.color.rgb, box.line.width = color(edge), Pt(1)
+        if dashed:
+            box.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    else:
+        box.line.fill.background()
+    return box
+
+
+def page():
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = color(WHITE)
+    rect(slide, LEFT, 8.46, RIGHT - LEFT, .012, RULE)
+    text(slide, LEFT, 8.55, 12.4, .24, FOOT, 11.3, ink=GRAY)
+    text(slide, 14.4, 8.53, .88, .27, str(len(prs.slides)), 12,
+         bold=True, ink=GRAY, align=PP_ALIGN.RIGHT)
+    return slide
+
+
+def title(section, claim):
+    slide = page()
+    text(slide, LEFT, .30, 14.5, .29, section, 15, bold=True, ink=BLUE)
+    text(slide, LEFT, .76, 14.65, .68, claim, 34, bold=True)
+    return slide
+
+
+def heading(slide, x, y, w, content):
+    text(slide, x, y, w, .40, content, 21, bold=True)
+
+
+def bullets(slide, x, y, w, items, step=.74, size=21):
+    for i, item in enumerate(items):
+        row_y = y + i * step
+        rect(slide, x, row_y + .16, .07, .07, BLUE)
+        text(slide, x + .24, row_y, w - .24, step - .07, item, size,
+             anchor=MSO_ANCHOR.TOP)
+
+
+def note(slide, time, content):
+    fill_text(slide.notes_slide.notes_text_frame, f"建议用时 {time}\n{content}", 17,
+              anchor=MSO_ANCHOR.TOP)
+
+
+def add_image(slide, stream, x, y, w, h):
+    im = Image.open(stream)
+    scale = min(w / im.width, h / im.height)
+    iw, ih = im.width * scale, im.height * scale
+    if hasattr(stream, "seek"):
+        stream.seek(0)
+    slide.shapes.add_picture(stream, Inches(x + (w-iw)/2), Inches(y + (h-ih)/2),
+                             width=Inches(iw), height=Inches(ih))
+
+
+def figure(slide, path, x, y, w, h, caption, crop=None):
+    source = str(path)
+    if crop:
+        with Image.open(path) as im:
+            source = BytesIO()
+            coords = [round(a*b) for a, b in zip(crop, (im.width, im.height)*2)]
+            im.crop(coords).save(source, "PNG")
+            source.seek(0)
+    add_image(slide, source, x, y, w, h - .32)
+    text(slide, x, y + h - .30, w, .28, caption, 12, ink=GRAY, align=PP_ALIGN.CENTER)
+
+
+def equation(slide, latex, x, y, w, h, size=34):
+    png = BytesIO()
+    math_to_image(f"${latex}$", png, prop=FontProperties(size=size), dpi=300,
+                  format="png", color="#" + INK)
+    png.seek(0)
+    add_image(slide, png, x, y, w, h)
+
+
+def table(slide, x, y, widths, heights, data, size=18, leftcols=(0,), highlight=()):
+    tab = slide.shapes.add_table(len(data), len(widths), Inches(x), Inches(y),
+                                 Inches(sum(widths)), Inches(sum(heights))).table
+    for col, width in zip(tab.columns, widths):
+        col.width = Inches(width)
+    tab.first_row = tab.banded_rows = False
+    for i, (row, values, height) in enumerate(zip(tab.rows, data, heights)):
+        row.height = Inches(height)
+        for j, value in enumerate(values):
+            cell = tab.cell(i, j)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = color(LIGHT if i == 0 else WHITE)
+            cell.margin_left = cell.margin_right = Inches(.075)
+            cell.margin_top = cell.margin_bottom = Inches(.005)
+            fill_text(cell.text_frame, value, size, bold=(i == 0 or i in highlight),
+                      ink=(BLUE if i in highlight and j == 0 else INK),
+                      align=(PP_ALIGN.LEFT if j in leftcols else PP_ALIGN.CENTER),
+                      leading=1.00)
+            cell.margin_left = cell.margin_right = Inches(.075)
+            cell.margin_top = cell.margin_bottom = Inches(.005)
+            # 只保留横线，使并列数值便于比较。
+            props = cell._tc.get_or_add_tcPr()
+            for side in ("L", "R", "T", "B"):
+                line = OxmlElement("a:ln" + side)
+                line.set("w", "7000")
+                if side == "B":
+                    solid = OxmlElement("a:solidFill")
+                    rgb = OxmlElement("a:srgbClr")
+                    rgb.set("val", RULE)
+                    solid.append(rgb)
+                    line.append(solid)
+                else:
+                    line.append(OxmlElement("a:noFill"))
+                props.append(line)
+    return tab
+
+
+def placeholder(slide, x, y, w, h, label):
+    rect(slide, x, y, w, h, WHITE, RULE, dashed=True)
+    text(slide, x+.15, y+.08, w-.3, h-.16, label, 20, ink=MUTED, align=PP_ALIGN.CENTER)
+
+
+def band(slide, x, y, w, h, content, size=20):
+    rect(slide, x, y, w, h, LIGHT)
+    rect(slide, x, y, .045, h, BLUE)
+    text(slide, x+.25, y+.05, w-.47, h-.10, content, size)
+
+
+def source(n):
+    return f"图源：MASQuant 论文图 {n}"
+
+
+# 1　封面
+s = page()
+text(s, LEFT, 1.14, 14.5, .45, "CVPR 2026   ·   arXiv 2603.04800", 21,
+     bold=True, ink=BLUE)
+text(s, LEFT, 2.02, 14.5, 2.12, PAPER_TITLE.replace(" for Multimodal", "\nfor Multimodal"),
+     39, bold=True, leading=1.01)
+text(s, LEFT, 4.52, 14.5, .70, "论文解读、复现与改进", 34, bold=True)
+text(s, LEFT, 5.48, 14.5, .45, "阿里云团队  ·  2026 年 3 月发布预印本，代码已开源", 20, ink=GRAY)
+rect(s, LEFT, 6.73, 14.56, .014, RULE)
+text(s, LEFT, 7.08, 7.3, .55, "汇报人：（待填）", 21)
+text(s, 9.1, 7.08, 6.18, .55, "2026-12-08", 21, align=PP_ALIGN.RIGHT)
+note(s, "0:30", "这篇论文研究多模态大模型中的通道平滑和训练后量化。先用一个离群值说明为什么需要平滑，再看视觉、文本和音频共用平滑因子时会遇到什么问题。最后对照论文结果与我们的复现实验，讨论改进方向。")
+
+# 2　对称逐 token 量化示例
+s = title("量化基础", "一个离群值就能让同一行的小值舍入为零")
+heading(s, LEFT, 1.83, 7.2, "按 token 量化的激活矩阵")
+data = [["", "通道 1", "通道 2", "通道 3", "通道 4"],
+        ["token 1", "0.5", "−1.2", "100", "0.1"],
+        ["token 2", "0.8", "0.4", "86", "−0.3"],
+        ["token 3", "−0.4", "0.7", "92", "0.2"]]
+tab = table(s, LEFT, 2.47, [1.27, 1.16, 1.16, 1.16, 1.16], [.52,.66,.66,.66], data, 20)
+for i in range(4):
+    for run in tab.cell(i, 3).text_frame.paragraphs[0].runs:
+        run.font.color.rgb, run.font.bold = color(BLUE), True
+text(s, LEFT, 5.19, 5.92, 1.05, "示例中，3 个 token 的最大绝对值\n都出现在通道 3。", 20, ink=GRAY)
+heading(s, 7.10, 1.83, 8.1, "以第一行为例")
+bullets(s, 7.10, 2.48, 8.10, [
+    "对称 INT4 取整数 −7 至 7。该行的量化步长为 100 / 7 ≈ 14.3。",
+    "除以步长 → 四舍五入 → 截断至整数范围 → 乘回步长。",
+    "还原后得到 [0, 0, 100, 0]。权重则按输出通道分别确定步长。"
+], step=1.14, size=21)
+band(s, LEFT, 6.98, 14.56, .94, "7B 个权重按 FP16 存储约需 14 GB，按 INT4 约需 3.5 GB（仅计权重本体）。")
+note(s, "1:00", "FP16 每个权重占 2 字节，INT4 占半个字节，支持低精度整数矩阵乘法的硬件还能利用这种表示加速计算。例子里，第一行的最大值决定整行步长，三个小数全部舍入为零。大模型的激活离群值常集中在少数通道，这就给逐通道平滑提供了切入点。")
+
+# 3　通过单通道算例说明公式
+s = title("量化基础", "SmoothQuant 在保持乘积的同时缩小激活范围")
+equation(s, r"\mathbf{Y}=\mathbf{X}\mathbf{W}=(\mathbf{X}\mathbf{S}^{-1})(\mathbf{S}\mathbf{W})",
+         1.8, 1.72, 12.4, .64)
+text(s, LEFT, 2.63, 14.56, .49, "S 是逐通道的对角缩放矩阵。取第 i 个通道的因子 s = 10。", 21)
+# 蓝色列与蓝色行对应同一个输入通道。
+for x, label, axis, calculation in [
+    (LEFT, "激活 X 的第 i 列", "column", "100 ÷ 10 = 10"),
+    (7.99, "权重 W 的第 i 行", "row", "1 × 10 = 10")
+]:
+    heading(s, x, 3.50, 6.78, label)
+    rows, cols = (3, 4) if axis == "column" else (4, 3)
+    dx, dy = 2.04 / cols, 1.26 / rows
+    for row in range(rows):
+        for col in range(cols):
+            selected = col == 1 if axis == "column" else row == 1
+            rect(s, x + col*dx, 4.22 + row*dy, dx-.045, dy-.045, BLUE if selected else "E5E8EB")
+    text(s, x+2.43, 4.12, 4.01, .42, "该通道的最大绝对值", 17, ink=GRAY)
+    text(s, x+2.43, 4.68, 4.31, .66, calculation, 32, bold=True)
+text(s, LEFT+.04, 6.02, 14.45, .61, "当 β = 0.5 时，s = √(激活最大绝对值 / 权重最大绝对值)，两侧的范围相等。", 22)
+band(s, LEFT, 7.03, 14.56, .91, "可融合的相邻层中，S 预先乘入权重，S⁻¹ 并入前一层 RMSNorm，推理时无需单独缩放。", 20)
+note(s, "1:00", "同一通道的激活除以十，再把权重乘以十，完整精度下的线性层输出相同。这样激活和权重的最大绝对值从一百和一，变成十和十，缩放后的两端再分别量化。平滑因子可以提前融合进相邻算子。")
+
+# 4　方法对照
+s = title("论文方法对照", "MASQuant 为每种模态单独学习平滑因子")
+table(s, LEFT, 1.96, [2.68, 6.47, 5.41], [.65,.91,.91,.91,.91,.98], [
+    ["方法", "如何处理量化误差", "平滑因子如何确定"],
+    ["RTN", "直接舍入到最近的量化值。", "无平滑因子"],
+    ["AWQ", "放大重要通道的权重，主要用于仅权重量化。", "用激活统计量计算，搜索指数 β"],
+    ["SmoothQuant", "缩小激活离群通道，放大对应权重。", "用公式计算，固定指数 β"],
+    ["MBQ", "在重建误差中为不同模态赋予不同权重。", "按加权误差搜索 β，各模态共用 S"],
+    ["MASQuant", "按模态优化重建误差，再补偿跨模态权重差。", "梯度优化，每种模态各有一个 Sₘ"]
+], 19, leftcols=(0,1,2), highlight=(5,))
+text(s, LEFT, 7.62, 14.56, .35, "依据：MASQuant 论文第 4.1–4.3 节。", 15, ink=GRAY)
+note(s, "1:00", "RTN 提供直接舍入的基线，AWQ 和 SmoothQuant 根据统计量计算平滑因子。MBQ 把模态差异纳入重建损失，但最后仍共用一组因子。MASQuant 直接优化各模态自己的逐通道因子。")
+
+# 5　完整的论文图 1
+s = title("平滑错位", "同一张卡车图片在两种 W4A8 方案下得到不同答案")
+figure(s, PAPER/"Figure1.png", .92, 1.69, 14.16, 5.53, source(1))
+band(s, LEFT, 7.32, 14.56, .77, "图中 FP16 与 MASQuant 均回答 Coca-Cola，MBQ + SmoothQuant 回答 Fox。", 21)
+note(s, "1:15", "图中问题要求读出卡车上红底白字的品牌，原模型答对了 Coca-Cola。图 1(a) 的注意力输出投影由文本主导，而 MLP 由视觉主导，主导模态会随模块改变。右侧的统一平滑方案把答案改成了 Fox，MASQuant 在同一例子上答对。")
+
+# 6　左侧为两通道例子和定理，右侧为两组测量
+s = title("平滑错位", "通道间的模态范围比越不均匀，共用因子的代价越高")
+heading(s, LEFT, 1.68, 7.4, "两个通道，文本激活均为 [1, 1]")
+text(s, LEFT, 2.22, 7.20, .84, "为说明机制，取各通道的视觉范围作为除数。", 20)
+table(s, LEFT, 3.16, [1.70, 2.34, 2.81], [.59,.72,.72], [
+    ["范围比", "视觉范围", "缩放后的文本"],
+    ["相同", "[100, 100]", "[0.01, 0.01]"],
+    ["不同", "[100, 10]", "[0.01, 0.1]"]], 18)
+text(s, LEFT, 5.48, 6.85, 1.25, "第二行的文本通道相差 10 倍。按 token 确定步长时，较小通道更容易产生舍入误差。", 20)
+band(s, LEFT, 7.01, 6.86, 1.06, "定理 1：在其近似条件下，各通道范围比相同时，SQNR 无损失。", 17)
+heading(s, 7.90, 1.68, 7.35, "查询和 MLP 上投影多由视觉主导")
+for x, name, model in [(7.93,"fig_2.png","Omni-3B"), (11.65,"modality_dominance_vl.png","VL-3B")]:
+    text(s, x, 2.12, 3.52, .32, model, 16, bold=True, align=PP_ALIGN.CENTER)
+    figure(s, PAPER/name, x, 2.46, 3.55, 1.98, source(4), crop=(0,0,1,.592))
+rect(s, 7.86, 4.50, 7.36, .012, RULE)
+figure(s, PAPER/"MASQuant_Introduction_SQNR_per_token_new.png",
+       7.85, 4.62, 4.78, 3.58, source(2))
+text(s, 12.79, 4.61, 2.46, 3.01, "Omni-3B\n\n32 条样本的逐层平均值。SQNR 越高，量化噪声越小。", 17)
+note(s, "1:45", "两个例子的文本完全一样，视觉范围的通道间比例不同，导致第二种缩放拉大了文本通道之间的差距。定理 1 用范围比解释了弱势模态的信号量化噪声比损失，各通道范围比相等时损失为零。图 4 给出主导模态分布，图 2 比较了统一平滑与逐模态最优平滑的逐层 SQNR。")
+
+# 7　图 3(a) 左侧
+s = title("模态感知平滑（MAS）", "每种模态用自己的 token 优化重建误差")
+heading(s, LEFT, 1.90, 6.05, "按模态拆分通道缩放")
+figure(s, FIG3, 1.14, 2.47, 5.26, 4.94, source(3), crop=(.008,.016,.381,.402))
+heading(s, 7.10, 1.90, 8.11, "从通道统计量开始学习")
+bullets(s, 7.10, 2.57, 8.05, [
+    "初始化时，仅用本模态 token 的通道范围计算 SmoothQuant 因子。",
+    "用梯度更新各模态的 Sₘ，使量化输出接近原始输出。论文以平均绝对误差衡量偏差。"
+], step=1.12, size=21)
+text(s, 7.10, 4.99, 8.1, .35, "单个模态 m 的损失（论文式 14）", 17, bold=True, ink=GRAY)
+equation(s, r"\mathcal{L}_m=\left\Vert Q(\mathbf{X}_m\mathbf{S}_m^{-1})\,Q(\mathbf{S}_m\mathbf{W})-\mathbf{X}_m\mathbf{W}\right\Vert",
+         7.12, 5.50, 8.06, .63)
+band(s, 7.10, 6.67, 8.12, 1.13, "各模态的 SₘW 不同。直接部署时，每种模态都要存一份量化权重。", 19)
+note(s, "2:00", "左图把文本和视觉 token 分开统计，各自得到一组通道平滑因子。训练从本模态的 SmoothQuant 初始化出发，用校准数据直接更新因子，目标是减小量化前后的输出误差。这样做解决了平滑错位，但同时产生多份量化权重，引出下一步的跨模态补偿。")
+
+# 8　图 3(a) 右侧
+s = title("跨模态补偿（CMC）", "共享文本量化权重，用低秩分支补偿视觉残差")
+figure(s, FIG3, LEFT, 1.70, 6.71, 4.43, source(3), crop=(.382,.007,.998,.485))
+heading(s, 7.83, 1.96, 7.45, "保留一份主权重")
+bullets(s, 7.83, 2.60, 7.45, [
+    "各模态共用文本量化权重 Q(SₜW)。视觉分支补偿它与视觉目标权重的差。",
+    "当主权重为 d × d 时，两个补偿矩阵的形状分别为 d × r 和 r × d。",
+    "逐 token 生成文本时只使用主权重，解码阶段无需执行补偿分支（论文表 6）。"
+], step=1.25, size=20)
+equation(s, r"\Delta\mathbf{W}=\mathbf{S}_v\mathbf{W}-Q(\mathbf{S}_t\mathbf{W})\approx\mathbf{L}_1\mathbf{L}_2",
+         .90, 6.24, 6.37, .55)
+band(s, LEFT, 7.25, 14.56, .76, "秩比例 r/d：我们复现取 0.1；论文图 6 在 0–1 间扫描", 21)
+note(s, "1:00", "使用文本主权重时，视觉目标权重与它之间有一个差矩阵。CMC 用两个小矩阵的乘积近似这项差异，额外参数随秩 r 增加。文本解码不经过补偿分支，因此选文本作为基准模态。")
+
+# 9　定理 2 的适用目标及两条推理路径
+s = title("跨模态补偿（CMC）", "白化后截断 SVD，使给定秩下的输出残差最小")
+heading(s, LEFT, 1.74, 6.80, "从权重误差转向输出误差")
+text(s, LEFT, 2.29, 6.76, .82, "直接分解 ΔW 只逼近权重。白化变换 T 来自校准激活，分解 TΔW 可计入输入方向的权重。", 19)
+figure(s, PAPER/"effective_rank_3B.png", .95, 3.34, 6.08, 4.55, source(5))
+heading(s, 7.72, 1.74, 7.55, "推理时按 token 选择计算分支")
+text(s, 7.72, 2.29, 7.52, .82, "文本只走共享量化路径。视觉额外计算低秩分支，将两路输出相加。", 19)
+figure(s, FIG3, 7.72, 3.34, 7.52, 3.72, source(3), crop=(.001,.507,.999,.997))
+text(s, 7.72, 7.17, 7.50, .31, "视觉输出（v 表示视觉）", 16, bold=True, ink=GRAY)
+equation(s, r"\mathbf{Y}_v=Q(\mathbf{X}_v\mathbf{S}_v^{-1})\,Q(\mathbf{S}_t\mathbf{W})+\mathbf{X}_v\mathbf{S}_v^{-1}\mathbf{L}_1\mathbf{L}_2",
+         7.74, 7.63, 7.50, .44)
+note(s, "1:30", "如果一个输入方向几乎没有激活，该方向的权重误差对输出的影响就小。定理 2 说明，在给定秩与校准激活的条件下，对加权残差做截断奇异值分解，可以最小化输出残差的平方和。右图的视觉 token 在共享主分支之外多走一条低秩旁路，两项相加得到视觉输出。")
+
+# 10　论文表 1、2、7
+s = title("论文结果", "Omni-3B 用 MASQuant 量化后，LibriSpeech 词错误率为 3.6%")
+heading(s, LEFT, 1.77, 8.15, "Omni-3B · W4A8（论文表 2）")
+text(s, LEFT, 2.23, 8.10, .39, "语音识别报告词错误率（WER），问答报告准确率。", 16.5, ink=GRAY)
+table(s, LEFT, 2.89, [1.67,1.69,1.76,1.38,1.56], [.84,.59,.59,.59,.59,.59], [
+    ["方法", "LibriSpeech\nWER ↓", "WenetSpeech\nWER ↓", "MMMU\n↑", "OmniBench\n↑"],
+    ["原始模型", "3.9", "7.5", "43.3", "43.8"],
+    ["RTN","109.7","105.6","28.9","29.7"],
+    ["SQ","77.4","94.2","30.0","27.3"],
+    ["MBQ","9.5","8.5","27.8","36.7"],
+    ["MASQuant","3.6","8.7","36.7","41.4"]
+], 17.5, highlight=(5,))
+heading(s, 9.00, 1.77, 6.35, "VL · 五项平均准确率（论文表 1）")
+text(s, 9.00, 2.23, 6.27, .39, "SQ 为 SmoothQuant。表内“—”表示未列出。", 16.5, ink=GRAY)
+table(s, 9.00, 2.89, [1.79,1.10,1.11,1.11,1.17], [.84,.59,.59,.59,.59,.59], [
+    ["方法", "3B\nW8A8", "3B\nW4A8", "3B\nW4A6", "7B\nW4A8"],
+    ["原始模型","70.1","70.1","70.1","74.5"],
+    ["RTN","69.8","5.1","—","67.4"],
+    ["SQ","69.9","57.4","53.6","64.8"],
+    ["MBQ","70.1","64.6","59.7","68.5"],
+    ["MASQuant","70.9","64.7","59.9","69.0"]
+], 17.5, highlight=(5,))
+band(s, LEFT, 6.93, 14.56, .69, "VL-3B 的 W4A8 平均准确率为 64.7%（MASQuant）与 64.6%（MBQ），仅差 0.1 个百分点。", 19)
+text(s, LEFT, 7.80, 14.56, .39, "论文表 7：VL-7B 在 RTX 4090 上运行 W4A4 时，预填充延迟比 MBQ 高约 5–10%，解码延迟相同。", 16)
+note(s, "1:30", "音频激活范围较小，统一因子容易损害转写结果，LibriSpeech 上原模型、SmoothQuant、MBQ 和 MASQuant 的词错误率分别是 3.9%、77.4%、9.5% 和 3.6%。视觉语言任务上，W8A8 的均分接近原模型，VL-3B 在 W4A8 下的两个多模态方法仅差 0.1 个百分点。论文的融合算子在预填充时增加少量延迟，解码延迟相同。")
+
+# 11　硬件、校准、评测和四项复现观察
+s = title("我们的复现 · 实验设置", "两个 3B 模型均用 128 条样本校准，主设置为 W4A8")
+heading(s, LEFT, 1.72, 9.38, "模型、校准与评测")
+table(s, LEFT, 2.27, [1.65,7.71], [.45,.68,.77,.83,.71,1.06,.98,.60], [
+    ["项目", "复现设置"],
+    ["模型", "Qwen2.5-VL-3B-Instruct；Qwen2.5-Omni-3B 仅量化 Thinker LLM。"],
+    ["量化", "PyTorch 伪量化。权重按输出通道对称量化，激活按 token 量化。"],
+    ["校准数据", "VL 用 ShareGPT4V 的前 128 条 COCO 图像提示；Omni 按官方代码默认设置用 OmniBench 前 128 条。"],
+    ["MAS / CMC", "MAS 训练 2 轮，λ = 1。CMC 在校准数据上白化，秩比例为 0.1。"],
+    ["VL 评测", "lmms-eval 0.4.0：MMMU val（900）、OCRBench（1000）、\nVizWiz val（4319）、ScienceQA-img（2017）、TextVQA val（5000）。"],
+    ["Omni 评测", "MMMU val、LibriSpeech test-other（2939）、WenetSpeech test_net 每 12 条取 1 条（2065 / 24774）、OmniBench（1142）。"],
+    ["运行环境", "NVIDIA A100 80GB，BF16，FlashAttention 2，transformers 4.52.4。"]
+], 16.5, leftcols=(0,1))
+rect(s, 10.40, 1.85, 4.88, 6.37, LIGHT)
+text(s, 10.64, 2.02, 4.40, .40, "评测中影响解读的四项观察", 18, bold=True)
+observations = [
+    ("转写提示", "通用对话提示会让 Omni 评论音频，WER 达 74%–760%。改用 Qwen 官方 ASR 提示后可正常转写。", 2.62, 1.11),
+    ("评分协议", "WenetSpeech 前 300 条的 WER：简单归一化 11.1%，Qwen2-Audio 的 evaluate_asr.py 为 7.6%；论文为 7.5%。", 4.03, 1.30),
+    ("校准集重叠", "OmniBench 剔除校准用的 128 条后，原始模型 42.4→42.2，MASQuant 33.8→33.8。", 5.66, 1.02),
+    ("论文披露范围", "论文未说明精度评测子集，也未给出主结果使用的秩比例。", 7.02, .78),
+]
+for label, detail, y, h in observations:
+    text(s, 10.64, y, 4.40, .28, label, 16, bold=True, ink=BLUE)
+    text(s, 10.64, y+.33, 4.40, h, detail, 16, anchor=MSO_ANCHOR.TOP, leading=1.00)
+note(s, "1:25", "两个模型各取 128 条校准样本，Omni 只量化 Thinker，MAS 训练两轮，CMC 的秩比例为 0.1。音频转写沿用 Qwen 官方提示和 Qwen2-Audio 的计分协议，前 300 条 WenetSpeech 上的协议差异就达到 3.5 个百分点。OmniBench 的校准样本与评测有重叠，剔除后两组分数变化很小。")
+
+# 12　W4A8 复现与论文对照
+WEIGHTING = "显著性加权"
+WEIGHTED_METHOD = f"MASQuant + {WEIGHTING}"
+
+
+def reproduction_tables(filename):
+    groups = []
+    for section in (OURS / filename).read_text().split("## ")[1:]:
+        rows = [[field.strip() for field in line.strip("|").split("|")] for line in section.splitlines()
+                if line.startswith("|") and "---" not in line]
+        for row in rows[1:]:
+            for i, field in enumerate(row[1:], 1):
+                measured, cited = field.rstrip("）").split("（")
+                if row[0] == "RTN" and measured in ("未跑完*", ""):
+                    measured = "停跑"
+                elif measured in ("运行中", "排队", ""):
+                    measured = "待补"
+                row[i] = f"{measured}（{cited.replace('无', '—')}）"
+        groups.append(rows)
+    return groups
+
+
+def measured_scores(rows, method):
+    cells = next(row for row in rows[1:] if row[0] == method)
+    return [cell.partition("（")[0] for cell in cells[1:]]
+
+
+vl, omni = reproduction_tables("w4a8_table.md")
+s = title("我们的复现 · W4A8", "复现的 MASQuant 低于论文，也低于复现的 MBQ")
+text(s, LEFT, 1.50, 14.55, .44, "每格为复现值（论文值）。“—”表示论文未报告该项。", 18, ink=GRAY)
+heading(s, LEFT, 2.04, 14.5, "Qwen2.5-VL-3B · 准确率（%）")
+table(s, LEFT, 2.51, [2.30,2.06,2.10,1.95,2.12,2.10,1.93], [.37]+[.345]*(len(vl)-1),
+      vl, 16, highlight=(6,))
+heading(s, LEFT, 5.15, 14.55, "Qwen2.5-Omni-3B · 语音识别与问答（%）")
+omni_header = [omni[0][0]] + [name + (" ↓" if "WER" in name else " ↑") for name in omni[0][1:]]
+table(s, LEFT, 5.63, [2.65,3.03,3.44,2.63,2.81], [.37]+[.345]*(len(omni)-1),
+      [omni_header]+omni[1:], 16, highlight=(6,))
+text(s, LEFT, 8.12, 14.55, .28, "RTN 量化后输出乱码、评测极慢，已停跑，括号内为论文值；其余“待补”项仍在运行。", 15, ink=GRAY)
+note(s, "1:25", "VL-3B 原始 BF16 模型五项均分为 70.2，论文为 70.1，评测设置与论文吻合。"
+     "MASQuant 复现为 61.9，论文为 64.7。复现的 MBQ 为 65.4，高于我们的 MASQuant。"
+     "SmoothQuant 复现为 61.5，论文为 57.4，论文中的基线可能偏弱。"
+     "队友独立实现的 MASQuant 得到 62.2，部分任务取 500 题子集，结果与我们接近。"
+     "Omni-3B 上，MBQ 在 WenetSpeech、MMMU 和 OmniBench 三项都优于 MASQuant。LibriSpeech 的 WER 也略低，为 5.5 对 5.6。"
+     "RTN 量化后持续输出乱码，评测极慢，因此停跑。模型崩溃的现象与论文一致。")
+
+# 13　白化与只用 MAS 的消融
+s = title("我们的复现 · 白化与消融", "Omni 加补偿后与只用 MAS 表现接近，差距主要在平滑系数")
+heading(s, LEFT, 1.62, 6.48, "论文按投影展示有效秩")
+heading(s, 7.30, 1.62, 8.00, "复现按层对 6 个投影取平均")
+for x, name, model in [(LEFT,"effective_rank_3B.png","VL-3B"),
+                       (3.92,"effective_rank_3B_omni.png","Omni-3B")]:
+    text(s, x, 2.13, 3.04, .28, model, 15.5, bold=True, align=PP_ALIGN.CENTER)
+    figure(s, PAPER/name, x, 2.48, 3.04, 2.55, source(5))
+figure(s, OURS/"fig5_effective_rank.png", 7.32, 2.35, 7.94, 2.68, "我们的复现", crop=(0,.093,1,1))
+rect(s, LEFT, 5.16, 14.55, .012, RULE)
+heading(s, LEFT, 5.34, 3.33, "论文秩比例扫描")
+figure(s, PAPER/"CMC_SQNR.png", LEFT, 5.85, 2.65, 2.46, "论文图 6 · Omni-3B，W4A6")
+heading(s, 3.58, 5.34, 11.70, "W4A8 消融 · 复现值")
+ablation = [["方法", "VL-3B\nOCRBench", "VL-3B\n五项均分", "Omni-3B\nLibriSpeech WER ↓",
+             "Omni-3B\nWenetSpeech WER ↓", "Omni-3B\nMMMU", "Omni-3B\nOmniBench"]]
+for method_name in ("只用 MAS", "MASQuant"):
+    scores = measured_scores(vl, method_name)
+    ablation.append([method_name, scores[1], scores[-1], *measured_scores(omni, method_name)])
+table(s, 3.58, 5.90, [1.42,1.43,1.32,2.28,2.42,1.26,1.57], [.59,.39,.39], ablation, 15)
+text(s, 3.58, 7.40, 11.70, .85,
+     "只用 MAS 分存文本和图像的量化权重，不用补偿矩阵。补偿逼近未量化的图像权重，可修正部分舍入误差。\n"
+     "因此，加补偿可追平或超过只用 MAS。Omni 上两者四项都落后于 MBQ。VL 还要等其余四项。", 15, leading=1.12)
+note(s, "1:05", "先看上排。论文按投影画有效秩，我们按层对六个投影取平均，都能看到白化后有效秩占维度的比例下降。"
+     "左下是论文的秩比例扫描。右下直接比较两种存储方式。只用 MAS 时，文本和图像各存一份量化权重，不用补偿矩阵。"
+     "MASQuant 让两者共享文本主权重。补偿的目标是未量化的图像权重，因此还能修正部分舍入误差，得分可以追平或超过只用 MAS。"
+     "Omni 的四个任务上，两种设置互有高低、整体接近，都低于 MBQ。差距主要来自 MAS 学到的平滑系数。"
+     "VL 目前只完成 OCRBench，五项均分要等其余四项。")
+
+(w4a6,) = reproduction_tables("w4a6_table.md")
+weighted_avg = measured_scores(w4a6, WEIGHTED_METHOD)[-1]
+# 在此补录尚未出分的均分。加权均分默认取自 W4A6 表。
+PENDING = {
+    "weighted_avg": None if weighted_avg == "待补" else float(weighted_avg),
+    "dyn_same": None,
+    "dyn_half": None,
+}
+
+
+def pending_score(key):
+    value = PENDING[key]
+    return "待补" if value is None else f"{value:.1f}"
+
+
+# 14　改进动机与方法
+BF16_MIB, INT8_MIB = 491, 245
+s = title("我们的改进 · 动机与方法", "四个改进方向都在 VL-3B 上验证")
+heading(s, LEFT, 2.13, 4.46, "白化后的有效秩")
+figure(s, OURS/"fig_rank_heatmap.png", LEFT, 2.80, 4.40, 3.29,
+       "解码层 × 投影类型（我们的复现）", crop=(0,.07,1,1))
+text(s, LEFT, 6.36, 4.40, .87, "颜色越深，有效秩占维度的比例越高。", 18, ink=GRAY)
+table(s, 5.41, 1.77, [1.53,2.56,5.78], [.51,1.92,2.03,1.02,1.02], [
+    ["方向", "动机", "做法"],
+    [WEIGHTING, "差距主要在平滑系数。图像 token 的重要性各不相同。",
+     "取图像之后的文本 token 对各图像 token 的注意力，跨层做指数滑动平均，归一化后上限为 5。\n"
+     "权重 = (1−γ) + γ × 归一化值，γ = 0.5。\n用它加权 MAS 损失的视觉项和白化统计量。"],
+    ["动态秩", "各层、各投影的有效秩不同。固定比例让 K、V 投影都只分到下限 32 秩。",
+     "在 16 条校准样本上逐个去掉补偿矩阵，以输出 KL 散度衡量重要性。"
+     "每个矩阵先分 8 秩，再以 4 秩为一块，按“重要性 × 能量增益 / 参数量”贪心分配。总参数量取固定秩的全额或一半。"],
+    ["激活感知补偿\n（方向 B）", "原补偿只拟合权重差，忽略激活量化误差。",
+     "用闭式最小二乘把激活量化误差纳入补偿目标，再做白化和截断 SVD。"],
+    ["INT8\n补偿矩阵", f"秩比例为 0.1 时，BF16 补偿矩阵占 {BF16_MIB} MiB。",
+     "先平衡每个秩分量 L、R 的尺度，再逐列做对称 INT8 量化。加载时反量化。"],
+], 16, leftcols=(0,1,2))
+note(s, "1:35", "四项改进都用 VL-3B。第一项针对平滑系数。图像后面的文本更关注哪些图像 token，就给哪些 token 更高权重。"
+     "我们跨层平滑注意力，把同一组权重同时用于 MAS 的视觉损失和白化统计量。"
+     "第二项用左边的热图解释动态秩。固定比例给 K、V 的秩都卡在下限。我们逐个移除补偿矩阵，测量输出分布的变化，"
+     "再按每增加一个参数能带来的加权能量增益分秩，比较同预算和半预算。"
+     "第三项把激活量化误差也放进补偿的拟合目标。第四项保留原有补偿目标，只把 L、R 平衡尺度后按 INT8 存储，加载时还原。")
+
+# 15　两种位宽下的改进结果
+s = title("我们的改进 · VL-3B 结果", "INT8 补偿矩阵保住了五项均分，方向 B 没有收益")
+left_w, right_x = 9.48, 10.54
+right_w = RIGHT - right_x
+heading(s, LEFT, 1.69, left_w, f"{WEIGHTING} · W4A6")
+text(s, LEFT, 2.10, left_w, .35, "五项准确率与均分（%），括号内为论文值。", 16, ink=GRAY)
+stacked_scores = [[row[0].replace(" + ", " +\n"), *[v.replace("（", "\n（") for v in row[1:]]]
+                  for row in w4a6[1:]]
+table(s, LEFT, 2.52, [1.98,1.20,1.35,1.22,1.36,1.23,1.14],
+      [.39]+[.58]*len(stacked_scores), [w4a6[0]]+stacked_scores, 14)
+
+heading(s, right_x, 1.69, right_w, "动态秩 · W4A8")
+text(s, right_x, 2.10, right_w, .35, "以固定秩的补偿参数量为 100%。", 16, ink=GRAY)
+bf16_scores = measured_scores(vl, "MASQuant")
+table(s, right_x, 2.52, [2.14,1.24,1.36], [.39,.77,.77,.78], [
+    ["秩分配", "参数量", "五项均分"],
+    ["固定比例 0.1", "100%", bf16_scores[-1]],
+    ["动态 · 同预算", "100%", pending_score("dyn_same")],
+    ["动态 · 半预算", "约 50%", pending_score("dyn_half")],
+], 16)
+
+heading(s, LEFT, 5.54, left_w, "INT8 补偿矩阵 · W4A8")
+table(s, LEFT, 6.15, [1.13,.94,1.29,1.10,1.31,1.13,.90,1.68], [.46,.51,.51], [
+    ["存储", *vl[0][1:], "补偿内存"],
+    ["BF16", *bf16_scores, f"{BF16_MIB} MiB"],
+    ["INT8", "39.6", "69.5", "58.0", "77.4", "65.1", "61.9", f"{INT8_MIB} MiB"],
+], 15)
+text(s, LEFT, 7.83, left_w, .45, "INT4 分组量化后，L × R 的相对误差仍为 17%–23%，未做任务评测。", 16, ink=GRAY)
+
+heading(s, right_x, 5.54, right_w, "激活感知补偿（方向 B）· W4A6")
+text(s, right_x, 6.12, right_w, 1.05,
+     "32 条留出样本上，末层 SQNR 从原补偿的 5.70 dB 变为 5.71 dB，因此未做全量评测。", 18, leading=1.03)
+text(s, right_x, 7.36, right_w, .92,
+     "只用 2 条校准样本时，方向 B 把量化噪声当作信号拟合，五项得分均为 0。", 17, leading=1.03)
+note(s, "1:30", "先看上排。图像 token 加权在 W4A6 下与同位宽的基线比较。"
+     "动态秩只改补偿秩的分配，先比较相同参数量，再看只有约一半参数量时的五项均分。"
+     f"下排左侧，INT8 把补偿矩阵从 {BF16_MIB} MiB 减到 {INT8_MIB} MiB。单项分数有升有降，五项平均仍为 61.9。"
+     "再降到 INT4，即使分组量化，L 与 R 乘积的相对误差仍较大，所以没有做任务评测。"
+     "方向 B 在 32 条留出样本上的末层 SQNR 几乎不变。单独用 2 条样本做校准时还会拟合噪声，五项得分都为 0。")
+
+# 16　论文、复现与改进结论
+s = title("总结", "MAS 按模态平滑，CMC 让各模态共享一份主权重")
+headings = ["问题", "模态感知平滑（MAS）", "跨模态补偿（CMC）"]
+messages = [
+    "通道间的模态范围比不一致时，共用平滑因子会降低弱势模态的 SQNR（定理 1）。",
+    "各模态分别学习通道因子，使量化后的输出接近原输出（式 13–14）。",
+    "保留文本量化主权重，通过白化和低秩分解补偿其他模态的输出残差（定理 2）。"
+]
+for i, (label, message) in enumerate(zip(headings, messages)):
+    y = 1.97 + i*1.02
+    text(s, LEFT, y, 3.76, .68, label, 21, bold=True, ink=BLUE)
+    text(s, 4.52, y, 10.75, .68, message, 20)
+    rect(s, LEFT, y+.86, 14.56, .012, RULE)
+heading(s, LEFT, 5.32, 7.05, "复现结论")
+band(s, LEFT, 5.94, 7.05, 2.06,
+     "VL-3B 原始模型均分与论文吻合。MASQuant 比论文低 2.8 分，也低于复现的 MBQ。论文中的基线可能偏弱。RTN 量化后崩溃，与论文一致。", 19)
+heading(s, 8.13, 5.32, 7.15, "改进结论")
+band(s, 8.13, 5.94, 7.15, 2.06,
+     "INT8 让补偿矩阵内存减半，五项均分不变。方向 B 没有收益。\n"
+     f"{WEIGHTING}（W4A6）均分 {pending_score('weighted_avg')}。\n"
+     f"动态秩（W4A8）同预算 {pending_score('dyn_same')}，半预算 {pending_score('dyn_half')}。", 19)
+note(s, "0:30", "论文用 MAS 分模态学习平滑系数，再用 CMC 共享一份主权重。"
+     "复现中，VL-3B 原始模型的均分对上了论文，MASQuant 的均分低于论文和复现的 MBQ。"
+     "改进中，INT8 补偿矩阵以一半的存储保住了五项均分，激活感知补偿没有收益。")
+
+prs.save(PPTX)
+PREVIEW.mkdir(exist_ok=True)
+# 将字体替代、字体缓存和 LibreOffice 的工作文件都限定在输出目录中。
+font_config = scratch / "fonts.conf"
+font_config.write_text(f'''<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <include>/etc/fonts/fonts.conf</include>
+  <alias binding="strong"><family>Microsoft YaHei</family>
+    <prefer><family>Noto Sans CJK SC</family></prefer></alias>
+  <alias binding="strong"><family>Arial</family>
+    <prefer><family>Liberation Sans</family></prefer></alias>
+  <cachedir>{scratch}/fontcache</cachedir>
+</fontconfig>''')
+render_env = dict(os.environ, FONTCONFIG_FILE=str(font_config), SAL_USE_VCLPLUGIN="svp",
+                  XDG_CACHE_HOME=str(scratch/"cache"), XDG_CONFIG_HOME=str(scratch/"config"),
+                  XDG_DATA_HOME=str(scratch/"data"), XDG_RUNTIME_DIR=str(scratch))
+office_cmd = ["soffice", "-env:UserInstallation=" + (scratch/"lo").as_uri(), "--headless",
+              "--convert-to", "pdf", "--outdir", str(PREVIEW), str(PPTX)]
+pdf = PREVIEW / "masquant_report.pdf"
+if subprocess.run(office_cmd, env=render_env, cwd=scratch).returncode:
+    # 受限环境不能绑定 LibreOffice 的单实例套接字。用同一 Impress 引擎在进程内导出。
+    kit_export = """
+import ctypes as c
+import os, sys
+from pathlib import Path
+
+program = "/usr/lib/libreoffice/program"
+kit = c.CDLL(program + "/libmergedlo.so")
+kit.libreofficekit_hook_2.restype = c.c_void_p
+kit.libreofficekit_hook_2.argtypes = [c.c_char_p, c.c_char_p]
+office = kit.libreofficekit_hook_2(program.encode(), Path("kit").resolve().as_uri().encode())
+
+def method(obj, slot, result, *args):
+    # LibreOfficeKit 的公开 C 接口：前两项为结构体大小与 destroy 方法。
+    address = c.cast(obj, c.POINTER(c.POINTER(c.c_void_p))).contents[slot]
+    return c.CFUNCTYPE(result, c.c_void_p, *args)(address)
+
+load_document = method(office, 2, c.c_void_p, c.c_char_p)
+doc = load_document(office, sys.argv[1].encode())
+save_as = method(doc, 2, c.c_int, c.c_char_p, c.c_char_p, c.c_char_p)
+saved = save_as(doc, sys.argv[2].encode(), b"pdf", None)
+method(doc, 1, None)(doc)
+method(office, 1, None)(office)
+os._exit(0 if saved else 1)
+"""
+    subprocess.run([sys.executable, "-B", "-c", kit_export, PPTX.as_uri(), pdf.as_uri()],
+                   env=render_env, cwd=scratch, check=True)
+subprocess.run(["pdftoppm", "-r", "60", "-png", str(PREVIEW/"masquant_report.pdf"),
+                str(PREVIEW/"slide")], env=render_env, check=True)
+work.cleanup()

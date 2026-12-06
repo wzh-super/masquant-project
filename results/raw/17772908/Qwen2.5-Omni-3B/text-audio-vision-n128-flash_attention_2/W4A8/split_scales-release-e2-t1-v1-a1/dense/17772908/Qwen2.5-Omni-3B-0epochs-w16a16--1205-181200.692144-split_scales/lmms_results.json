@@ -1,0 +1,11 @@
+{
+  "mmmu_val": {
+    "alias": "mmmu_val",
+    "mmmu_acc,none": 0.44111,
+    "mmmu_acc_stderr,none": "N/A",
+    "mmmu_acc_pass_at_k,none": [],
+    "mmmu_acc_pass_at_k_stderr,none": [],
+    "submission,none": [],
+    "submission_stderr,none": []
+  }
+}

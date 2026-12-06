@@ -1,0 +1,35 @@
+{
+  "mmmu_val": {
+    "alias": "mmmu_val",
+    "mmmu_acc,none": 0.39889,
+    "mmmu_acc_stderr,none": "N/A",
+    "mmmu_acc_pass_at_k,none": [],
+    "mmmu_acc_pass_at_k_stderr,none": [],
+    "submission,none": [],
+    "submission_stderr,none": []
+  },
+  "ocrbench": {
+    "alias": "ocrbench",
+    "ocrbench_accuracy,none": 0.704,
+    "ocrbench_accuracy_stderr,none": "N/A"
+  },
+  "vizwiz_vqa_val": {
+    "alias": "vizwiz_vqa_val",
+    "exact_match,none": 0.577842093077101,
+    "exact_match_stderr,none": 0.006906251210507094,
+    "submission,none": [],
+    "submission_stderr,none": []
+  },
+  "scienceqa_img": {
+    "alias": "scienceqa_img",
+    "exact_match,none": 0.7669806643529995,
+    "exact_match_stderr,none": 0.009415489940742459
+  },
+  "textvqa_val": {
+    "alias": "textvqa_val",
+    "exact_match,none": 0.6487400000000031,
+    "exact_match_stderr,none": 0.00643552372951368,
+    "submission,none": null,
+    "submission_stderr,none": "N/A"
+  }
+}

@@ -1,0 +1,18 @@
+######################### OCRBench #############################
+Text Recognition(Total 300): 217
+---------------- Details of Recognition Score ------------------
+Regular Text Recognition(Total 50): 43
+Irregular Text Recognition(Total 50): 43
+Artistic Text Recognition(Total 50): 37
+Handwriting Recognition(Total 50): 30
+Digit String Recognition(Total 50): 28
+Non-Semantic Text Recognition(Total 50): 36
+----------------------------------------------------------------
+Scene Text-centric VQA(Total 200): 143
+----------------------------------------------------------------
+Doc-oriented VQA(Total 200): 110
+----------------------------------------------------------------
+Key Information Extraction(Total 200): 160
+Handwritten Mathematical Expression Recognition(Total 100): 18
+--------------------- Final Score ------------------------------
+Final Score(Total 1000): 648

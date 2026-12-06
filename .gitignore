@@ -6,3 +6,5 @@ hpc.env
 slurm-*.out
 docs/paper/
 CLAUDE.md
+results/slides/.render-*/
+results/slides/制作导图.md
