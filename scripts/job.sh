@@ -171,11 +171,43 @@ evaluate() {
             *) visual+=("$task") ;;
         esac
     done
+    if [[ -n ${EVAL_GROUPS:-} ]] && (( ${#visual[@]} )); then
+        parallel_visual "${cmd[@]}"
+        visual=()
+    fi
     if (( ${#visual[@]} )); then
         local IFS=,
         args+=(--tasks_multimodal "${visual[*]}" --limit_multimodal "$mm_limit")
     fi
     if (( ${#args[@]} )); then "$MASQUANT_PYTHON" "${cmd[@]}" --limit "$limit" "${args[@]}"; fi
+}
+# EVAL_GROUPS="textvqa_val;vizwiz_vqa_val;mmmu_val,ocrbench,scienceqa_img" runs one process per group
+# on the same GPU. Each process answers one question at a time, so scores match a serial run.
+parallel_visual() {
+    if [[ $method == cmc && ! -f $cmc/adapters.pt ]]; then compensate; fi  # Fit once before the groups load it.
+    local groups i=0 pids=()
+    IFS=';' read -ra groups <<< "$EVAL_GROUPS"
+    for group in "${groups[@]}"; do
+        mkdir -p "$job/g$i"
+        OMP_NUM_THREADS=$((16 / ${#groups[@]})) "$MASQUANT_PYTHON" "$@" --limit "$limit" \
+            --tasks_multimodal "$group" --limit_multimodal "$mm_limit" \
+            --output_dir "$job/g$i" --cache_dir "$job/g$i/cache" > "$job/g$i/eval.log" 2>&1 &
+        pids+=($!)
+        i=$((i + 1))
+    done
+    for _ in "${pids[@]}"; do
+        wait -n || { kill "${pids[@]}" 2>/dev/null; echo "An evaluation group failed; see $job/g*/eval.log" >&2; return 1; }
+    done
+    "$MASQUANT_PYTHON" - "$job" <<'PY'
+import json, sys
+from pathlib import Path
+job = Path(sys.argv[1])
+merged = {}
+for path in sorted(job.glob("g*/**/lmms_results.json")):
+    merged.update(json.loads(path.read_text()))
+(job / "lmms_results.json").write_text(json.dumps(merged, indent=2))
+print(json.dumps(merged, indent=2))
+PY
 }
 
 case "$stage" in
