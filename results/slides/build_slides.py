@@ -453,12 +453,13 @@ omni_rows = rows_of(omni, "原始模型（BF16）", "RTN", "SmoothQuant", "MBQ",
 omni_rows[0] = [omni_rows[0][0]] + [name + (" ↓" if "WER" in name else " ↑") for name in omni_rows[0][1:]]
 table(s, LEFT, 5.63, [3.20, 2.90, 3.10, 2.60, 2.76], [.37]+[.345]*5, omni_rows, 16,
       highlight=(5,), cited=True)
-text(s, LEFT, 7.86, 14.55, .50, "秩 0.2 一行由同学按作者 W4A8 示例设置跑出。RTN 和 Omni 的 SmoothQuant 量化后输出乱码、"
-     "评测极慢，已停跑，只列论文值。", 15, ink=GRAY)
+text(s, LEFT, 7.80, 14.55, .62, "秩 0.2 一行由同学按作者 W4A8 示例设置跑出。RTN 和 Omni 的 SmoothQuant 量化后输出乱码、评测极慢，已停跑；"
+     "* 为停跑前测完的部分题目（LibriSpeech 2760 条、WenetSpeech 261 条）。", 14, ink=GRAY, leading=1.0)
 note(s, "1:15", "上表是 VL-3B。原始模型均分 70.2，论文 70.1，说明模型和评测流程没问题。"
      "SmoothQuant 和 MBQ 也对上或高于论文，只有 MASQuant 对不上。"
      "我们按秩 0.1 跑出 61.9，同学按作者脚本的秩 0.2 跑出 62.6，都低于论文的 64.7，也低于复现的 MBQ 65.4。"
-     "下表是 Omni-3B，MBQ 四项都优于 MASQuant。RTN 和 Omni 的 SmoothQuant 量化后崩溃，与论文一致，所以停跑。")
+     "下表是 Omni-3B，MBQ 四项都优于 MASQuant。RTN 和 Omni 的 SmoothQuant 量化后崩溃，与论文一致，所以停跑；"
+     "停跑前测完的部分也是崩溃：VL 的 RTN 在 OCRBench 上 1000 题只对 1 题，Omni 的 RTN 词错误率 111%，SmoothQuant 在 WenetSpeech 上达 954%。")
 
 # 13　W4A6 复现与论文对照
 s = title("复现与论文对照 · W4A6", "激活降到 6 位后，MASQuant 比论文低 6–11 分")
