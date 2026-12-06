@@ -487,8 +487,9 @@ def evaluate(llm, args, logger):
                 cli_args=SimpleNamespace(output_path=args.output_dir, process_with_media=False),
             )
             results.update(t_results["results"])
-        with open(Path(args.output_dir) / "lmms_results.json", "w") as dest:
-            json.dump(results, dest, indent=2, default=str)
+            # Rewrite after every task so a time limit keeps the finished scores.
+            with open(Path(args.output_dir) / "lmms_results.json", "w") as dest:
+                json.dump(results, dest, indent=2, default=str)
         logger.info(results)
     return results
 

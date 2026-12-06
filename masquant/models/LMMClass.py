@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
 import transformers
 import torch
 from .models_utils import BaseLM, find_layers
@@ -86,11 +87,12 @@ class LMMClass(lmms):
             self.model = self._model.to('cuda')
             self._config = self._model.config
             self.processor = AutoProcessor.from_pretrained(model_path)
+            self.processor.tokenizer.padding_side = "left"  # Batched generation appends after the prompt.
             self._tokenizer = self.processor.tokenizer
             self.tokenizer = self._tokenizer
             self.system_prompt = "You are a helpful assistant."
             
-            self.batch_size_per_gpu = 1
+            self.batch_size_per_gpu = int(os.environ.get("EVAL_BATCH", 1))
             self.max_num_frames = 768
             self.vocab_size = self._tokenizer.vocab_size
             self.device_map = 'auto'
@@ -268,15 +270,6 @@ class LMMClass(lmms):
 
                 messages.append(message)
 
-            texts = [self.processor.apply_chat_template(msg, tokenize=False, add_generation_prompt=True) for msg in messages]
-            image_inputs, video_inputs = process_vision_info(messages)
-            inputs = self.processor(text=texts, images=image_inputs, videos=video_inputs, padding=True, return_tensors="pt")
-
-            if self.device_map == "auto":
-                inputs = inputs.to("cuda")
-            else:
-                inputs = inputs.to(self.device)
-
             if "max_new_tokens" not in gen_kwargs:
                 gen_kwargs["max_new_tokens"] = 128
             if "temperature" not in gen_kwargs:
@@ -285,24 +278,7 @@ class LMMClass(lmms):
                 gen_kwargs["top_p"] = None
             if "num_beams" not in gen_kwargs:
                 gen_kwargs["num_beams"] = 1
-
-            pad_token_id = self.tokenizer.pad_token_id
-            # if inputs['input_ids'].device != self.model.model.layers[0].self_attn.q_proj.weight.device:
-            #     self.model.to(inputs['input_ids'].device)
-            cont = self.model.generate(
-                **inputs,
-                eos_token_id=self.tokenizer.eos_token_id,
-                pad_token_id=pad_token_id,
-                do_sample=True if gen_kwargs["temperature"] > 0 else False,
-                temperature=gen_kwargs["temperature"],
-                top_p=gen_kwargs["top_p"],
-                num_beams=gen_kwargs["num_beams"],
-                max_new_tokens=gen_kwargs["max_new_tokens"],
-                use_cache=self.use_cache,
-            )
-
-            generated_ids_trimmed = [out_ids[len(in_ids) :] for in_ids, out_ids in zip(inputs.input_ids, cont)]
-            answers = self.processor.batch_decode(generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)
+            answers = self._answer(messages, gen_kwargs)
             for i, ans in enumerate(answers):
                 for term in until:
                     if len(term) > 0:
@@ -319,6 +295,35 @@ class LMMClass(lmms):
         pbar.close()
         return res    
     
+    def _answer(self, messages, gen_kwargs):
+        try:
+            return self._generate_batch(messages, gen_kwargs)
+        except torch.cuda.OutOfMemoryError:
+            if len(messages) == 1:
+                raise
+        torch.cuda.empty_cache()
+        half = len(messages) // 2
+        return self._answer(messages[:half], gen_kwargs) + self._answer(messages[half:], gen_kwargs)
+
+    def _generate_batch(self, messages, gen_kwargs):
+        texts = [self.processor.apply_chat_template(msg, tokenize=False, add_generation_prompt=True) for msg in messages]
+        image_inputs, video_inputs = process_vision_info(messages)
+        inputs = self.processor(text=texts, images=image_inputs, videos=video_inputs, padding=True, return_tensors="pt")
+        inputs = inputs.to("cuda" if self.device_map == "auto" else self.device)
+        cont = self.model.generate(
+            **inputs,
+            eos_token_id=self.tokenizer.eos_token_id,
+            pad_token_id=self.tokenizer.pad_token_id,
+            do_sample=True if gen_kwargs["temperature"] > 0 else False,
+            temperature=gen_kwargs["temperature"],
+            top_p=gen_kwargs["top_p"],
+            num_beams=gen_kwargs["num_beams"],
+            max_new_tokens=gen_kwargs["max_new_tokens"],
+            use_cache=self.use_cache,
+        )
+        generated_ids_trimmed = [out_ids[len(in_ids) :] for in_ids, out_ids in zip(inputs.input_ids, cont)]
+        return self.processor.batch_decode(generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)
+
     def generate_until_bak(self, requests: List[Instance]) -> List[str]:
         res = []
         current_use_audio = False  # Flag to check whether we are using video or not

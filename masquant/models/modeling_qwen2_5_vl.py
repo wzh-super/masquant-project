@@ -1867,6 +1867,7 @@ class Qwen2_5_VLForConditionalGeneration(Qwen2_5_VLPreTrainedModel, GenerationMi
         rope_deltas: Optional[torch.LongTensor] = None,
         cache_position: Optional[torch.LongTensor] = None,
         second_per_grid_ts: Optional[torch.Tensor] = None,
+        logits_to_keep: int = 0,
     ) -> Union[Tuple, Qwen2_5_VLCausalLMOutputWithPast]:
         r"""
         labels (`torch.LongTensor` of shape `(batch_size, sequence_length)`, *optional*):
@@ -1942,7 +1943,8 @@ class Qwen2_5_VLForConditionalGeneration(Qwen2_5_VLPreTrainedModel, GenerationMi
         )
 
         hidden_states = outputs[0]
-        logits = self.lm_head(hidden_states)
+        # generate() passes 1, so prefill skips vocabulary logits for every prompt position.
+        logits = self.lm_head(hidden_states[:, -logits_to_keep:, :])
 
         loss = None
         if labels is not None:
