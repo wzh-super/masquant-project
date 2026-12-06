@@ -67,7 +67,7 @@ parser.add_argument("--limit", type=int, default=-1)
 parser.add_argument("--n_cali_samples", type=int, default=8)  # 白化校准集样本数
 parser.add_argument("--cali_data_type", type=str, default="text-audio-vision")  # 白化校准集类型
 parser.add_argument("--n_samples", type=int, default=None)  # 评测ppl测试集样本数
-parser.add_argument("--rank", type=float, default=0.1)  # 低秩分解的rank
+parser.add_argument("--rank", type=float, default=0.2)  # 低秩分解的rank
 parser.add_argument("--rank-mode", choices=["fixed", "dynamic"], default=DEFAULT_OPTIONS[0])
 parser.add_argument("--cmc-target", choices=["weight", "act"], default=DEFAULT_OPTIONS[1])
 parser.add_argument("--cmc-factor-bits", type=int, choices=range(2, CMC_FACTOR_BITS_OFF + 1),
@@ -261,8 +261,10 @@ def fit_adapters():
         # QuantLinear retains the original weight for the final SVD.
         probe_model = quantize_model(llm.model if args.quantize else deepcopy(llm.model), adapters).eval()
         image_id = probe_model.config.image_token_id if model_type == "vl" else probe_model.config.image_token_index
+        # The probe scores text after the image, so image-only whitening data cannot drive it.
+        probe_data = {"vl": "text-vision", "omni": "text-audio-vision"}[model_type] if vision_data == "vision-only" else vision_data
         importance = vision_adapter_importance(
-            probe_model, adapters["vision"], load_calibration(processor, args, vision_data), image_id)
+            probe_model, adapters["vision"], load_calibration(processor, args, probe_data), image_id)
         fixed = {name: adapter["L"].shape[1] for name, adapter in adapters["vision"].items()}
         costs = {name: sum(probe_model.get_submodule(name).weight.shape) for name in fixed}
         ranks, used, budget = allocate_ranks(spectra, importance, fixed, costs)

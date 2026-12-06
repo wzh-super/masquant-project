@@ -30,10 +30,12 @@ model=${2:?use the Hugging Face model directory name}
 bits=${3:-W4A8}
 method=${4:-cmc}
 gamma=0
+default_white=
 case "$model" in
     Qwen2.5-VL-[37]B-Instruct)
         gamma=${SALIENCE_GAMMA:-0}
         dataset=text-vision
+        default_white=vision-audio-only  # Upstream VL CMC script whitens on images only.
         sqnr_data=sharegpt
         default_tasks=mmmu_val,ocrbench,vizwiz_vqa_val,scienceqa_img,textvqa_val
         ;;
@@ -74,10 +76,10 @@ if [[ ${SMOKE:-0} == 1 ]]; then
     limit=2
     mm_limit=0.01
 fi
-rank=${RANK_RATIO:-0.1}
+rank=${RANK_RATIO:-0.2}  # Upstream VL CMC script.
 rank_mode=${RANK_MODE:-fixed}
 cmc_target=${CMC_TARGET:-weight}
-white=${WHITENING:-$dataset}
+white=${WHITENING:-${default_white:-$dataset}}
 lt=${LAMBDA_TEXT:-1}
 lv=${LAMBDA_VISION:-1}
 la=${LAMBDA_AUDIO:-1}

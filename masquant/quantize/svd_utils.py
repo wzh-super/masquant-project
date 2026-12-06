@@ -158,7 +158,7 @@ def get_white_matrix(model, processor, multimodal_scales, args, seq_len=512, dat
             multimodal_token_index = model.config.audio_token_index
 
     hooks = []
-    use_salience = uses_salience(args, output_type)
+    use_salience = uses_salience(args, output_type) and "text" in data_type  # Salience needs text after the image.
     if use_salience:
         from quantize.salience import salience_weights
 
