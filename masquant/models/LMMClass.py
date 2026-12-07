@@ -12,7 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import json
 import os
+from pathlib import Path
 import transformers
 import torch
 from .models_utils import BaseLM, find_layers
@@ -186,6 +188,32 @@ class LMMClass(lmms):
         raise NotImplementedError("Loglikelihood is not implemented for Qwen2.5_Omni")
     
     def generate_until(self, requests: List[Instance]) -> List[str]:
+        # job.sh EVAL_PROCS: each process answers every n-th document (EVAL_SHARD="i/n") and saves the
+        # answers under EVAL_ANSWERS. A final pass without EVAL_SHARD scores the saved answers.
+        folder = os.environ.get("EVAL_ANSWERS")
+        if not folder:
+            return self._generate_all(requests)
+        keys = [f"{req.args[4]}/{req.args[3]}" for req in requests]
+        shard = os.environ.get("EVAL_SHARD")
+        if shard is None:
+            saved = {}
+            for path in Path(folder).glob("*.json"):
+                saved.update(json.loads(path.read_text()))
+            return [saved[key] for key in keys]
+        index, count = map(int, shard.split("/"))
+        mine = [i for i, req in enumerate(requests) if req.args[3] % count == index]
+        answers = [""] * len(requests)
+        if mine:
+            for i, answer in zip(mine, self._generate_all([requests[i] for i in mine])):
+                answers[i] = answer
+        path = Path(folder) / f"{index}.json"
+        saved = json.loads(path.read_text()) if path.exists() else {}
+        saved.update({keys[i]: answers[i] for i in mine})
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(saved))
+        return answers
+
+    def _generate_all(self, requests: List[Instance]) -> List[str]:
         res = []
 
         def _collate(x):

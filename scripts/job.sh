@@ -171,9 +171,10 @@ evaluate() {
             *) visual+=("$task") ;;
         esac
     done
-    if [[ -n ${EVAL_GROUPS:-} ]] && (( ${#visual[@]} )); then
-        parallel_visual "${cmd[@]}"
-        visual=()
+    if [[ -n ${EVAL_PROCS:-} ]] && (( ${#visual[@]} )); then
+        [[ $model == *VL* ]] || { echo "EVAL_PROCS supports Qwen2.5-VL only" >&2; return 2; }
+        parallel_visual "$(IFS=,; echo "${visual[*]}")" "${cmd[@]}"
+        export EVAL_ANSWERS="$job/answers"  # The pass below scores the saved answers.
     fi
     if (( ${#visual[@]} )); then
         local IFS=,
@@ -181,33 +182,41 @@ evaluate() {
     fi
     if (( ${#args[@]} )); then "$MASQUANT_PYTHON" "${cmd[@]}" --limit "$limit" "${args[@]}"; fi
 }
-# EVAL_GROUPS="textvqa_val;vizwiz_vqa_val;mmmu_val,ocrbench,scienceqa_img" runs one process per group
-# on the same GPU. Each process answers one question at a time, so scores match a serial run.
+# EVAL_PROCS=3 runs three evaluation processes on each of the job's GPUs. Process i of n answers
+# documents with doc_id % n == i, one at a time, so answers match a serial run.
 parallel_visual() {
-    if [[ $method == cmc && ! -f $cmc/adapters.pt ]]; then compensate; fi  # Fit once before the groups load it.
-    local groups i=0 pids=()
-    IFS=';' read -ra groups <<< "$EVAL_GROUPS"
-    for group in "${groups[@]}"; do
-        mkdir -p "$job/g$i"
-        OMP_NUM_THREADS=$((16 / ${#groups[@]})) "$MASQUANT_PYTHON" "$@" --limit "$limit" \
-            --tasks_multimodal "$group" --limit_multimodal "$mm_limit" \
-            --output_dir "$job/g$i" --cache_dir "$job/g$i/cache" > "$job/g$i/eval.log" 2>&1 &
+    local visual_tasks=$1 gpus pids=() i n
+    shift
+    IFS=, read -ra gpus <<< "${CUDA_VISIBLE_DEVICES:-0}"
+    # device_map="auto" would split the model over all visible GPUs. The fit and the scoring pass use one.
+    export CUDA_VISIBLE_DEVICES=${gpus[0]}
+    if [[ $method == cmc && ! -f $cmc/adapters.pt ]]; then compensate; fi  # Fit once before the processes load it.
+    n=$((EVAL_PROCS * ${#gpus[@]}))
+    echo "Evaluating on GPUs ${gpus[*]} with $n processes"
+    for ((i = 0; i < n; i++)); do
+        mkdir -p "$job/p$i"
+        EVAL_ANSWERS="$job/answers" EVAL_SHARD="$i/$n" CUDA_VISIBLE_DEVICES=${gpus[i % ${#gpus[@]}]} \
+            OMP_NUM_THREADS=$((16 / EVAL_PROCS)) "$MASQUANT_PYTHON" "$@" --limit "$limit" \
+            --tasks_multimodal "$visual_tasks" --limit_multimodal "$mm_limit" \
+            --output_dir "$job/p$i" --cache_dir "$job/p$i/cache" > "$job/p$i/eval.log" 2>&1 &
         pids+=($!)
-        i=$((i + 1))
     done
-    for _ in "${pids[@]}"; do
-        wait -n || { kill "${pids[@]}" 2>/dev/null; echo "An evaluation group failed; see $job/g*/eval.log" >&2; return 1; }
+    # wait -n misses children that exit between calls, so poll and collect each status with wait PID.
+    local left=("${pids[@]}") still pid
+    while (( ${#left[@]} )); do
+        sleep 20
+        still=()
+        for pid in "${left[@]}"; do
+            if kill -0 "$pid" 2>/dev/null; then
+                still+=("$pid")
+            elif ! wait "$pid"; then
+                kill "${pids[@]}" 2>/dev/null || true
+                echo "An evaluation process failed; see $job/p*/eval.log" >&2
+                return 1
+            fi
+        done
+        left=("${still[@]}")
     done
-    "$MASQUANT_PYTHON" - "$job" <<'PY'
-import json, sys
-from pathlib import Path
-job = Path(sys.argv[1])
-merged = {}
-for path in sorted(job.glob("g*/**/lmms_results.json")):
-    merged.update(json.loads(path.read_text()))
-(job / "lmms_results.json").write_text(json.dumps(merged, indent=2))
-print(json.dumps(merged, indent=2))
-PY
 }
 
 case "$stage" in
