@@ -14,7 +14,10 @@
 
 import json
 import os
+from collections import Counter
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
+from time import perf_counter
 import transformers
 import torch
 from .models_utils import BaseLM, find_layers
@@ -52,11 +55,35 @@ from tqdm import tqdm
 from qwen_omni_utils import process_mm_info
 from transformers import Qwen2_5OmniForConditionalGeneration, Qwen2_5OmniProcessor
 
+
+class EvalProfile:
+    def __init__(self):
+        self.seconds = Counter()
+
+    @contextmanager
+    def span(self, name):
+        torch.cuda.synchronize()
+        start = perf_counter()
+        try:
+            yield
+        finally:
+            torch.cuda.synchronize()
+            self.seconds[name] += perf_counter() - start
+
+    def report(self, task, count):
+        cpu, vision, generate = (self.seconds[key] for key in ("preprocess", "vision", "generate"))
+        print(f"EVAL_PROFILE {task} ({count} questions), ms/question: "
+              f"preprocess={1000 * cpu / count:.1f} vision={1000 * vision / count:.1f} "
+              f"generate_rest={1000 * (generate - vision) / count:.1f}", flush=True)
+        self.seconds.clear()
+
+
 class LMMClass(lmms):
     def __init__(self, model_path, quant_model=None, attention="sdpa"):
         super().__init__()
         self._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model_name = model_path
+        self.eval_profile = None
 
         # 注意，我们只使用 omni 的 thinker 模块
         if 'Qwen2.5-Omni' in model_path:
@@ -95,6 +122,13 @@ class LMMClass(lmms):
             self.system_prompt = "You are a helpful assistant."
             
             self.batch_size_per_gpu = int(os.environ.get("EVAL_BATCH", 1))
+            if os.getenv("EVAL_PROFILE") == "1":
+                self.eval_profile = EvalProfile()
+            self.model.model.eval_profile = self.eval_profile
+            # main.py builds one LMMClass per task around the same model; hash the vision weights once.
+            if os.getenv("VISION_CACHE") and self.model.model.vision_cache is None:
+                from .vision_cache import VisionCache
+                self.model.model.vision_cache = VisionCache(os.environ["VISION_CACHE"], model_path, self.model.visual, attention)
             self.max_num_frames = 768
             self.vocab_size = self._tokenizer.vocab_size
             self.device_map = 'auto'
@@ -321,6 +355,8 @@ class LMMClass(lmms):
         res = re_ords.get_original(res)
 
         pbar.close()
+        if self.eval_profile and requests:
+            self.eval_profile.report(task, len(requests))
         return res    
     
     def _answer(self, messages, gen_kwargs):
@@ -334,21 +370,24 @@ class LMMClass(lmms):
         return self._answer(messages[:half], gen_kwargs) + self._answer(messages[half:], gen_kwargs)
 
     def _generate_batch(self, messages, gen_kwargs):
-        texts = [self.processor.apply_chat_template(msg, tokenize=False, add_generation_prompt=True) for msg in messages]
-        image_inputs, video_inputs = process_vision_info(messages)
-        inputs = self.processor(text=texts, images=image_inputs, videos=video_inputs, padding=True, return_tensors="pt")
+        profile = self.eval_profile
+        with profile.span("preprocess") if profile else nullcontext():
+            texts = [self.processor.apply_chat_template(msg, tokenize=False, add_generation_prompt=True) for msg in messages]
+            image_inputs, video_inputs = process_vision_info(messages)
+            inputs = self.processor(text=texts, images=image_inputs, videos=video_inputs, padding=True, return_tensors="pt")
         inputs = inputs.to("cuda" if self.device_map == "auto" else self.device)
-        cont = self.model.generate(
-            **inputs,
-            eos_token_id=self.tokenizer.eos_token_id,
-            pad_token_id=self.tokenizer.pad_token_id,
-            do_sample=True if gen_kwargs["temperature"] > 0 else False,
-            temperature=gen_kwargs["temperature"],
-            top_p=gen_kwargs["top_p"],
-            num_beams=gen_kwargs["num_beams"],
-            max_new_tokens=gen_kwargs["max_new_tokens"],
-            use_cache=self.use_cache,
-        )
+        with profile.span("generate") if profile else nullcontext():
+            cont = self.model.generate(
+                **inputs,
+                eos_token_id=self.tokenizer.eos_token_id,
+                pad_token_id=self.tokenizer.pad_token_id,
+                do_sample=True if gen_kwargs["temperature"] > 0 else False,
+                temperature=gen_kwargs["temperature"],
+                top_p=gen_kwargs["top_p"],
+                num_beams=gen_kwargs["num_beams"],
+                max_new_tokens=gen_kwargs["max_new_tokens"],
+                use_cache=self.use_cache,
+            )
         generated_ids_trimmed = [out_ids[len(in_ids) :] for in_ids, out_ids in zip(inputs.input_ids, cont)]
         return self.processor.batch_decode(generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)
 

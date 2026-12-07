@@ -25,6 +25,7 @@
 # limitations under the License.
 
 import math
+from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -1401,6 +1402,8 @@ class Qwen2_5_VLModel(Qwen2_5_VLPreTrainedModel):
     def __init__(self, config):
         super().__init__(config)
         self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config)
+        self.vision_cache = None
+        self.eval_profile = None
         self.language_model = Qwen2_5_VLTextModel._from_config(config.text_config)
         self.rope_deltas = None  # cache rope_deltas here
 
@@ -1621,6 +1624,12 @@ class Qwen2_5_VLModel(Qwen2_5_VLPreTrainedModel):
             image_grid_thw (`torch.LongTensor` of shape `(num_images, 3)`, *optional*):
                 The temporal, height and width of feature shape of each image in LLM.
         """
+        with self.eval_profile.span("vision") if self.eval_profile else nullcontext():
+            if self.vision_cache is not None:
+                return self.vision_cache.get_or_encode(pixel_values, image_grid_thw, self._encode_image)
+            return self._encode_image(pixel_values, image_grid_thw)
+
+    def _encode_image(self, pixel_values, image_grid_thw):
         pixel_values = pixel_values.type(self.visual.dtype)
         image_embeds = self.visual(pixel_values, grid_thw=image_grid_thw)
         return image_embeds

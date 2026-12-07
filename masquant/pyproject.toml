@@ -30,5 +30,8 @@ dependencies = [
 [tool.setuptools.packages.find]
 exclude = ["results*", "scripts*", "examples*"]
 
+[tool.setuptools.package-data]
+quantize = ["activation.cu"]
+
 [tool.wheel]
 exclude = ["results*", "scripts*", "examples*"]

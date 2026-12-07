@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -22,6 +24,8 @@ import pdb
 import math
 
 CLIPMIN = 1e-5
+CLIPMAX = 1e4
+FAST_AQ_BITS = (6, 8)
 CMC_FACTOR_BITS_OFF = 16
 
 
@@ -113,6 +117,11 @@ class UniformAffineQuantizer(nn.Module):
 
         self.enable = True
         self.group_size = group_size
+        self.fast_aq = None
+        if (os.getenv("FAST_AQ") == "1" and dynamic_method == "per_token" and symmetric
+                and not (group_size or lwc or disable_zero_point)):
+            from .fast_aq import fake_quant
+            self.fast_aq = fake_quant
 
     def change_n_bits(self, n_bits):
         self.n_bits = n_bits
@@ -152,6 +161,8 @@ class UniformAffineQuantizer(nn.Module):
             return x
         if self.metric == "fix0to1":
             return x.mul_(2**self.n_bits-1).round_().div_(2**self.n_bits-1)
+        if self.fast_aq and self.n_bits in FAST_AQ_BITS and not (x.requires_grad and torch.is_grad_enabled()):
+            return self.fast_aq(x, self.n_bits)
 
         if self.dynamic_method == "per_token" or self.dynamic_method == "per_channel":
             self.per_token_dynamic_calibration(x)
@@ -178,12 +189,12 @@ class UniformAffineQuantizer(nn.Module):
         if self.symmetric:
             abs_max = torch.max(xmax.abs(),xmin.abs())
             scale = abs_max / (2**(self.n_bits-1)-1)
-            self.scale = scale.clamp(min=CLIPMIN, max=1e4)
+            self.scale = scale.clamp(min=CLIPMIN, max=CLIPMAX)
             zero_point = (2**(self.n_bits-1)-1)*torch.ones_like(self.scale)
         else:
             range = xmax - xmin
             scale = range / (2**self.n_bits-1)
-            self.scale = scale.clamp(min=CLIPMIN, max=1e4)
+            self.scale = scale.clamp(min=CLIPMIN, max=CLIPMAX)
             zero_point = -(xmin) / (self.scale)
         if self.disable_zero_point:
             self.round_zero_point = None
