@@ -23,19 +23,21 @@
 | 17777173 | VL-3B | W4A8 | MASQuant + INT8 补偿矩阵 | 复用 17744632 的补偿矩阵，加载时逐列 INT8；目录 `l1l2-17744632` | 均分 61.9 | 7aceada |
 | 17797599、17797601 | VL-3B | W4A8 | MASQuant 动态秩 | 补偿参数与秩 0.2 相同；复用 17744632 的平滑系数，白化只用图像；两个作业各答一半题，后完成的打分；目录 `dynrank-17744632` | 均分 62.5 | 292c218 |
 | 17797603、17797605 | VL-3B | W4A8 | MASQuant 动态秩 | 同上，补偿参数与秩 0.1 相同 | 均分 62.3 | 292c218 |
+| 17772934 | VL-3B | W4A8 | RTN | 输出乱码，只测完 OCRBench 后停止 | OCRBench 0.1（1000 题对 1 题） | c7ed73c |
 | 17776909 | VL-3B | W4A6 | SmoothQuant | | 均分 57.2 | c7ed73c |
 | 17776910 | VL-3B | W4A6 | MBQ | | 均分 59.5 | c7ed73c |
 | 17776911 | VL-3B | W4A6 | MASQuant | 秩 0.1；TextVQA、VizWiz 出现复读 | 均分 48.7 | c7ed73c |
 | 17777128 | VL-3B | W4A6 | 方向 B 检查 | 复用 17776911 的平滑系数，在 ShareGPT 第 1001–1032 条留出数据上测末层 SQNR；目录 `bcheck-17776911` | 原补偿 5.70 dB，方向 B 5.71 dB | ca95cb2 |
 | 17772908 | Omni-3B | BF16 | 原始模型 | | 4.5 / 6.4 / 44.1 / 42.2 | c7ed73c |
-| 17772914 | Omni-3B | W4A8 | SmoothQuant | 撞 24 小时时限，只跑完 LibriSpeech | LibriSpeech 290.2 | c7ed73c |
+| 17772914 | Omni-3B | W4A8 | SmoothQuant | 撞 24 小时时限，只跑完 LibriSpeech；WenetSpeech 测了 261 / 2065 条 | LibriSpeech 290.2，WenetSpeech* 954.4 | c7ed73c |
+| 17772935 | Omni-3B | W4A8 | RTN | 输出乱码，LibriSpeech 测了 2760 / 2939 条后停止 | LibriSpeech* 111.4 | c7ed73c |
 | 17772910 | Omni-3B | W4A8 | MBQ | | 5.5 / 8.5 / 37.8 / 37.1 | c7ed73c |
 | 17744633 | Omni-3B | W4A8 | MASQuant | 秩 0.1 | 5.6 / — / 34.7 / 33.8 | e1c19c9 |
 | 17772915 | Omni-3B | W4A8 | MASQuant | 复用 17744633，只测 WenetSpeech；结果在 `raw/17744633/` 下 | WenetSpeech 10.3 | c7ed73c |
 | 17772912 | Omni-3B | W4A8 | 只用 MAS | | 5.8 / 12.7 / 36.7 / 33.6 | c7ed73c |
 | 17722847、17722851 | Omni-3B、Omni-7B | FP16 | 原始模型 | 早期 OmniBench 结果，用于检查校准集重叠 | 见 `figures/omnibench_holdout.md` | — |
 
-RTN 在两个模型上都量化崩溃，每题输出乱码直到长度上限，作业已停，表中沿用论文数字。
+RTN 在两个模型上都量化崩溃，每题输出乱码直到长度上限，作业已停。没测完的项在汇总表和课件中沿用论文数字，标 †；带 * 的是部分题目上的 WER，逐条输出在对应作业的 `*.jsonl`，可用 `scripts/score_omni.py` 重算。
 
 ## 补偿矩阵量化的离线分析
 
