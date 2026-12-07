@@ -173,8 +173,17 @@ evaluate() {
     done
     if [[ -n ${EVAL_PROCS:-} ]] && (( ${#visual[@]} )); then
         [[ $model == *VL* ]] || { echo "EVAL_PROCS supports Qwen2.5-VL only" >&2; return 2; }
+        local part=${EVAL_PART:-0/1} parts answers="$job/answers"
+        parts=${part#*/} part=${part%/*}
+        if (( parts > 1 )); then answers="$result/answers"; fi  # Shared by the jobs of one run.
         parallel_visual "$(IFS=,; echo "${visual[*]}")" "${cmd[@]}"
-        export EVAL_ANSWERS="$job/answers"  # The pass below scores the saved answers.
+        touch "$answers/done-$part"
+        local finished=("$answers"/done-*)
+        if (( ${#finished[@]} < parts )); then
+            echo "Part $part of $parts answered; the last part to finish scores all answers"
+            visual=()
+        fi
+        export EVAL_ANSWERS=$answers  # The pass below scores the saved answers.
     fi
     if (( ${#visual[@]} )); then
         local IFS=,
@@ -183,19 +192,32 @@ evaluate() {
     if (( ${#args[@]} )); then "$MASQUANT_PYTHON" "${cmd[@]}" --limit "$limit" "${args[@]}"; fi
 }
 # EVAL_PROCS=3 runs three evaluation processes on each of the job's GPUs. Process i of n answers
-# documents with doc_id % n == i, one at a time, so answers match a serial run.
+# documents with doc_id % n == i, one at a time, so answers match a serial run. EVAL_PART=a/b
+# splits the processes over b jobs with the same GPUS; the first job to start fits the adapters.
 parallel_visual() {
     local visual_tasks=$1 gpus pids=() i n
     shift
     IFS=, read -ra gpus <<< "${CUDA_VISIBLE_DEVICES:-0}"
     # device_map="auto" would split the model over all visible GPUs. The fit and the scoring pass use one.
     export CUDA_VISIBLE_DEVICES=${gpus[0]}
-    if [[ $method == cmc && ! -f $cmc/adapters.pt ]]; then compensate; fi  # Fit once before the processes load it.
-    n=$((EVAL_PROCS * ${#gpus[@]}))
-    echo "Evaluating on GPUs ${gpus[*]} with $n processes"
-    for ((i = 0; i < n; i++)); do
+    if [[ $method == cmc ]]; then
+        if [[ ! -f $cmc/adapters.pt ]] && mkdir "$cmc/fit.lock" 2>/dev/null; then
+            compensate
+            touch "$cmc/fit.done"
+        fi
+        local waited=0  # Another job holds the lock while it writes adapters.pt.
+        while [[ -d $cmc/fit.lock && ! -f $cmc/fit.done ]]; do
+            (( waited++ < 180 )) || { echo "Timed out waiting for the adapter fit in $cmc" >&2; return 1; }
+            sleep 30
+        done
+    fi
+    local k=$((EVAL_PROCS * ${#gpus[@]}))
+    n=$((k * parts))
+    mkdir -p "$answers"
+    echo "Part $part of $parts: shards $((part * k)) to $((part * k + k - 1)) of $n on GPUs ${gpus[*]}"
+    for ((i = part * k; i < part * k + k; i++)); do
         mkdir -p "$job/p$i"
-        EVAL_ANSWERS="$job/answers" EVAL_SHARD="$i/$n" CUDA_VISIBLE_DEVICES=${gpus[i % ${#gpus[@]}]} \
+        EVAL_ANSWERS=$answers EVAL_SHARD="$i/$n" CUDA_VISIBLE_DEVICES=${gpus[i % ${#gpus[@]}]} \
             OMP_NUM_THREADS=$((16 / EVAL_PROCS)) "$MASQUANT_PYTHON" "$@" --limit "$limit" \
             --tasks_multimodal "$visual_tasks" --limit_multimodal "$mm_limit" \
             --output_dir "$job/p$i" --cache_dir "$job/p$i/cache" > "$job/p$i/eval.log" 2>&1 &
