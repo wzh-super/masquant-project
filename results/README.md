@@ -7,7 +7,7 @@
 - 模型按 BF16 加载，注意力用 FlashAttention 2。
 - 校准用 128 条样本，MAS 训练 2 轮，损失用发布代码的形式（`MODALITY_LOSS=release`）。
 - 评测用全部题目，一次一道题，最多生成 128 个词，与作者代码一致。
-- 下表 MASQuant 的补偿秩都是 0.1，白化用图文数据。仓库默认值已改为作者脚本的设置：秩 0.2，VL 白化只用图像。
+- 除动态秩两行外，下表 MASQuant 的补偿秩都是 0.1，白化用图文数据。仓库默认值已改为作者脚本的设置：秩 0.2，VL 白化只用图像。
 
 ## 作业索引
 
@@ -21,6 +21,8 @@
 | 17744632 | VL-3B | W4A8 | MASQuant | 秩 0.1 | 均分 61.9 | e1c19c9 |
 | 17772911 | VL-3B | W4A8 | 只用 MAS | 撞 24 小时时限，只剩 OCRBench | OCRBench 72.8 | c7ed73c |
 | 17777173 | VL-3B | W4A8 | MASQuant + INT8 补偿矩阵 | 复用 17744632 的补偿矩阵，加载时逐列 INT8；目录 `l1l2-17744632` | 均分 61.9 | 7aceada |
+| 17797599、17797601 | VL-3B | W4A8 | MASQuant 动态秩 | 补偿参数与秩 0.2 相同；复用 17744632 的平滑系数，白化只用图像；两个作业各答一半题，后完成的打分；目录 `dynrank-17744632` | 均分 62.5 | 292c218 |
+| 17797603、17797605 | VL-3B | W4A8 | MASQuant 动态秩 | 同上，补偿参数与秩 0.1 相同 | 均分 62.3 | 292c218 |
 | 17776909 | VL-3B | W4A6 | SmoothQuant | | 均分 57.2 | c7ed73c |
 | 17776910 | VL-3B | W4A6 | MBQ | | 均分 59.5 | c7ed73c |
 | 17776911 | VL-3B | W4A6 | MASQuant | 秩 0.1；TextVQA、VizWiz 出现复读 | 均分 48.7 | c7ed73c |
@@ -53,4 +55,5 @@ INT4 误差太大，只对 INT8 做了任务评测（17777173）。
 
 - VL：`lmms_results.json` 是五项指标，`results/ocrbench_results.txt` 是 OCRBench 分类明细，`submissions/textvqa_submission_*.json` 是 TextVQA 逐题答案。
 - Omni：`libri_test_other.json`、`wenetspeech_test_net_every12.json`、`omnibench.json` 是评分结果；`omnibench.jsonl` 是逐题输出。
+- `adapters-allocation.csv` 是动态秩给每个投影分到的秩和参数量，并列出固定秩的对应值。
 - `ranks.csv` 是每个投影白化前后的有效秩，`sqnr.csv` 是 SQNR 检查结果。
