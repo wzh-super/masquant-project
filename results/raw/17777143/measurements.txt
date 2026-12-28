@@ -1,0 +1,5 @@
+modules 216  factor params 257.2M  bf16 491 MiB  int8 245 MiB  int4 123 MiB
+INT8 balanced relative product error: median 0.0230  mean 0.0239  max 0.0465
+INT8 plain    relative product error: median 0.0389  mean 0.0430  max 0.1692
+INT4 balanced relative product error: median 0.3687  mean 0.3717  max 0.5060
+INT4 plain    relative product error: median 0.6040  mean 0.5775  max 0.8850

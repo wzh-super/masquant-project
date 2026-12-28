@@ -1,0 +1,2 @@
+model,wbits,abits,whitening,rank_ratio,final_layer_sqnr_db
+Qwen2.5-VL-3B-Instruct,4,8,text-vision,0.1,8.56852102279663

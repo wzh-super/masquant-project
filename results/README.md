@@ -1,6 +1,8 @@
 # 实验结果
 
-本目录收录我们在超算上跑完的实验：汇总表在 `figures/`，各作业的指标文件在 `raw/<作业号>/`，课件在 `slides/`。文件里的超算路径已替换为 `<超算根目录>`。
+主实验汇总表见 [W4A8](figures/w4a8_table.md) 和 [W4A6](figures/w4a6_table.md)。[超算补充实验](supplement.md)收录 VL-7B、Omni 全量语音评测、训练记录、逐题输出、诊断与测速结果，并单列中断和小样本测试。
+
+按作业查找 [原始结果和文件校验值](archive.csv) 或 [Omni 评分明细](omni_scores.csv)。课件在 `slides/`。下面的共同设置适用于主实验。
 
 ## 共同设置
 

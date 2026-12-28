@@ -1,0 +1,4 @@
+INT4 balanced, groups of 128: median 0.2311  mean 0.2327  max 0.2758
+INT4 balanced, groups of 64: median 0.1999  mean 0.2010  max 0.2268
+INT4 balanced, groups of 32: median 0.1707  mean 0.1715  max 0.1891
+INT8 balanced, groups of 128: median 0.0131  mean 0.0133  max 0.0169

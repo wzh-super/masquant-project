@@ -1,0 +1,2 @@
+model,wbits,abits,whitening,rank_ratio,final_layer_sqnr_db
+Qwen2.5-Omni-3B,4,8,text-audio-vision,0.1,4.939980983734131

@@ -1,0 +1,4 @@
+n=2048 rank=2048 {'gesvd': 1.09, 'None': 0.58, 'eigh': 0.42}
+n=2048 rank=800 {'gesvd': 0.4, 'None': 1.31, 'eigh': 0.04}
+n=3584 rank=3584 {'gesvd': 1.25, 'None': 2.86, 'eigh': 0.15}
+n=3584 rank=800 {'gesvd': 1.25, 'None': 7.62, 'eigh': 0.15}
